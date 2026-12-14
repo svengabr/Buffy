@@ -226,4 +226,51 @@ T.describe("Smoke", function()
     world.stone:GetScript("OnClick")(world.stone, "LeftButton", false)
     T.eq(world.searches, {})
   end)
+
+  local function CompactWorld()
+    local world = Started({ bags = { [13510] = 1, [13452] = 2 }, auras = {
+      { name = "Flask of the Titans", spellId = 17626, expirationTime = 1000 + 3600 } } })
+    world.env.BuffyCharDB.compact = true
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    return world
+  end
+
+  local function CellOf(world, id)
+    for _, cell in ipairs(world.ns.UI.Cells()) do
+      if cell:GetAttribute("item1") == "item:" .. id and cell:IsShown() then return cell end
+    end
+  end
+
+  T.it("keeps the compact column narrow", function()
+    local world = CompactWorld()
+    T.truthy(world.ns.UI.frame._w <= 56, "compact board is " .. tostring(world.ns.UI.frame._w) .. " px wide")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("shows the time left on the icon in the compact view", function()
+    local world = CompactWorld()
+    local flask = CellOf(world, 13510)
+    T.truthy(flask, "no flask icon")
+    T.eq(flask.time:GetText(), "1h 0m")
+    T.eq(CellOf(world, 13452).time:GetText(), "")
+  end)
+
+  T.it("keeps the time left next to the icons in the full view", function()
+    local world = CompactWorld()
+    world.env.BuffyCharDB.compact = nil
+    world.ns.Events.Refresh()
+    world.RunTimers()
+    T.eq(CellOf(world, 13510).time:GetText(), "")
+    T.truthy(world.ns.UI.frame._w >= 220)
+  end)
+
+  T.it("opens the options from the cog on the board", function()
+    local world = CompactWorld()
+    local cog = world.ns.UI.cog
+    T.truthy(cog, "no cog")
+    cog:GetScript("OnClick")(cog, "LeftButton")
+    T.truthy(world.ns.UI.Options() and world.ns.UI.Options():IsShown(), "options not open")
+    T.eq(world.errors, {})
+  end)
 end)

@@ -11,6 +11,13 @@ ns.UI = UI
 
 local ICON, GAP, ROW_GAP, PAD = 30, 4, 6, 10
 local STATUS, LABEL_W, TIMER_W, HEADER_H = 16, 132, 44, 26
+-- the compact column: smaller icons, the time left written on the icon instead of beside it
+local SIZES = {
+  full = { icon = ICON, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18 },
+  compact = { icon = 26, gap = 0, rowGap = 3, pad = 5, status = 12, header = 19, button = 14 },
+}
+local function Sizes() return ns.Char().compact and SIZES.compact or SIZES.full end
+local COG = "Interface\\Scenarios\\ScenarioIcon-Interact"
 local STATUS_TEX = { active = W.ICON_YES, ready = W.ICON_WAIT, missing = W.ICON_NO }
 local HAND_SLOT = { MH = 16, OH = 17 }
 local PARTIAL_TEX = "Interface\\COMMON\\Indicator-Yellow"
@@ -128,6 +135,23 @@ sizeButton:SetScript("OnEnter", function(self)
 end)
 sizeButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+-- The options, left of the size button
+local cog = ns.CreateFrame("Button", nil, board)
+UI.cog = cog
+cog:SetPoint("RIGHT", sizeButton, "LEFT", -2, 0)
+cog:SetNormalTexture(W.TextureExists(COG) and COG or "Interface\\Buttons\\UI-OptionsButton")
+cog:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+cog:SetScript("OnClick", function()
+  GameTooltip:Hide()
+  if UI.ToggleOptions then UI.ToggleOptions() end
+end)
+cog:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP")
+  GameTooltip:AddLine(ns.L.OPTIONS_TITLE)
+  GameTooltip:Show()
+end)
+cog:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 ---------------------------------------------------------------------------------------------------------
 -- Icons
 ---------------------------------------------------------------------------------------------------------
@@ -212,6 +236,10 @@ local function CreateCell(parent)
   b.cd:SetAllPoints()
   b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
   b.count:SetPoint("BOTTOMRIGHT", -1, 1)
+  -- the time left on the icon (compact view)
+  b.time = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+  b.time:SetPoint("TOP", 0, -1)
+  b.time:SetText("")
   b.glow = b:CreateTexture(nil, "OVERLAY")
   b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
   b.glow:SetBlendMode("ADD")
@@ -255,6 +283,7 @@ local function Paint(b, row)
   local cell = b.cell
   local icon = ns.Try(C_Item and C_Item.GetItemIconByID, cell.id) or "Interface\\Icons\\INV_Misc_QuestionMark"
   b.icon:SetTexture(icon)
+  b.time:SetText("")
   local missing = cell.count == 0 and not cell.active
   b.icon:SetDesaturated(missing)
   b.icon:SetAlpha(missing and 0.45 or 1)
@@ -336,10 +365,21 @@ local function TimeText(row)
   return ""
 end
 
+-- The time left: beside the icons, or in the compact view on the one icon
+local function PaintTime(r)
+  local text = r.row and TimeText(r.row) or ""
+  if ns.Char().compact then
+    r.timer:SetText("")
+    if r.cells[1] then r.cells[1].time:SetText(text) end
+  else
+    r.timer:SetText(text)
+  end
+end
+
 local function PaintRow(r, row)
   r.row = row
   r.status:SetTexture(STATUS_TEX[row.status] or W.ICON_NO)
-  r.timer:SetText(TimeText(row))
+  PaintTime(r)
 end
 
 -- Builds the board anew (outside of combat only)
@@ -350,7 +390,12 @@ function UI.Render(rows, specKey)
   local scale = tonumber(char.scale)
   if scale and board.SetScale then board:SetScale(scale) end
   local compact = char.compact == true
+  local m = Sizes()
   SizeArrows()
+  sizeButton:SetSize(m.button, m.button)
+  sizeButton:ClearAllPoints()
+  sizeButton:SetPoint("TOPRIGHT", compact and -3 or -6, compact and -3 or -5)
+  cog:SetSize(m.button, m.button)
   local spec = specKey and ns.Data.SPECS[specKey]
   specText:SetText(spec and (char.forcedSpec and L.SPEC_FORCED or L.SPEC_AUTO):format(L["SPEC_" .. specKey]) or L.NO_SPEC)
   specText:SetShown(not compact)
@@ -359,21 +404,25 @@ function UI.Render(rows, specKey)
   for i, row in ipairs(rows) do
     local r = GetRow(i)
     r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", PAD, -(HEADER_H + (i - 1) * (ICON + ROW_GAP)))
-    r:SetPoint("RIGHT", -PAD, 0)
+    r:SetPoint("TOPLEFT", m.pad, -(m.header + (i - 1) * (m.icon + m.rowGap)))
+    r:SetPoint("RIGHT", -m.pad, 0)
+    r:SetHeight(m.icon)
+    r.status:SetSize(m.status, m.status)
     r.label:SetText(L["ROW_" .. row.key])
     r.label:SetShown(not compact)
-    r.hit:SetWidth(compact and STATUS or STATUS + LABEL_W)
+    r.hit:SetWidth(compact and m.status or m.status + LABEL_W)
     local shown = compact and { CompactCell(row) } or row.cells
     widest = math.max(widest, #shown)
-    local left = STATUS + 4 + (compact and 0 or LABEL_W)
+    local left = m.status + (compact and 2 or 4 + LABEL_W)
     local hand = HandOf(row.key)
     local entry = { key = row.key, ids = {} }
     for j, cell in ipairs(shown) do
       local b = r.cells[j] or CreateCell(r)
       r.cells[j] = b
       b:ClearAllPoints()
-      b:SetPoint("LEFT", left + (j - 1) * (ICON + GAP), 0)
+      b:SetSize(m.icon, m.icon)
+      b.glow:SetSize(m.icon * 1.8, m.icon * 1.8)
+      b:SetPoint("LEFT", left + (j - 1) * (m.icon + m.gap), 0)
       b:SetAttribute("type1", "item")
       b:SetAttribute("item1", "item:" .. cell.id)
       b:SetAttribute("target-slot1", hand and HAND_SLOT[hand] or nil)
@@ -384,15 +433,19 @@ function UI.Render(rows, specKey)
     end
     for j = #shown + 1, #r.cells do r.cells[j]:Hide() end
     r.timer:ClearAllPoints()
-    r.timer:SetPoint("LEFT", left + #shown * (ICON + GAP) + 2, 0)
+    r.timer:SetPoint("LEFT", left + #shown * (m.icon + m.gap) + 2, 0)
     PaintRow(r, row)
     r:Show()
     layout[i] = entry
   end
   for i = #rows + 1, #rowFrames do rowFrames[i]:Hide() end
-  local cellsWidth = (compact and 1 or widest) * (ICON + GAP)
-  local width = PAD * 2 + STATUS + 4 + (compact and 0 or LABEL_W) + cellsWidth + TIMER_W
-  board:SetSize(compact and width or math.max(width, 220), HEADER_H + #rows * (ICON + ROW_GAP) + PAD - ROW_GAP + 4)
+  local height = m.header + #rows * (m.icon + m.rowGap) - m.rowGap + m.pad
+  if compact then
+    board:SetSize(m.pad * 2 + m.status + 2 + m.icon, height)
+  else
+    local width = m.pad * 2 + m.status + 4 + LABEL_W + widest * (m.icon + m.gap) + TIMER_W
+    board:SetSize(math.max(width, 220), height + 4)
+  end
 end
 
 -- Colours, counts, cooldowns and times of the board as it stands (any time, also in combat): a row whose key
@@ -402,7 +455,6 @@ function UI.Update(rows)
   for i, row in ipairs(rows) do
     local entry, r = layout[i], rowFrames[i]
     if entry and r and entry.key == row.key then
-      PaintRow(r, row)
       local byId = {}
       for _, cell in ipairs(row.cells) do byId[cell.id] = cell end
       for j, id in ipairs(entry.ids) do
@@ -412,6 +464,7 @@ function UI.Update(rows)
           Paint(b, row)
         end
       end
+      PaintRow(r, row)
     end
   end
 end
@@ -424,7 +477,7 @@ board:SetScript("OnUpdate", function(_, delta)
   elapsed = 0
   for i = 1, #layout do
     local r = rowFrames[i]
-    if r and r.row then r.timer:SetText(TimeText(r.row)) end
+    if r and r.row then PaintTime(r) end
   end
 end)
 

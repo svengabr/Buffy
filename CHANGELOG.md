@@ -9,4 +9,6 @@
   options window, minimap button, /buffy.
 - Alternatives keep to the row's own stat (no Elixir of the Owl in an agility row), flasks only as the guide
   names them, Flask of Petrification for feral tanks, Scroll of Cat Familiar for casters and healers only.
+- Compact view: smaller icons, the time left written on the icon, tighter margins. A cog on the board opens
+  the options.
 - Shift-click an icon at the auction house: Auctionator searches for it (otherwise the item link goes into chat).
