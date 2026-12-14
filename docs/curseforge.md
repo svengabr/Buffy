@@ -38,8 +38,8 @@ Buffs & Debuffs
 
 ## Logo
 
-Still to make: 400×400 or larger, square. Idea: the potion icon BuffY uses (`INV_Potion_97`) on a dark ground with a
-small green check, like the ElixirBoard art but our own. (ElixirBoard's images are not ours: do not use them.)
+`media/logo.png` (512×512), drawn by `tools/make_logo.py`: a checklist card (green check, yellow mark, red cross)
+with an elixir flask. Own artwork, no game assets.
 
 ## Description
 

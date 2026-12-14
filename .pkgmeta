@@ -9,6 +9,7 @@ ignore:
   - tools
   - docs
   - research
+  - media
   - .github
   - .gitattributes
   - .gitignore
