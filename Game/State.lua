@@ -1,0 +1,161 @@
+-- A snapshot of what Core/Board.lua needs from the game: auras, bags, weapon enchants, gear, profession,
+-- shared cooldowns. Every value that may be secret in an instance is checked before it is used.
+local _, ns = ...
+
+local State = {}
+ns.State = State
+
+local function Api(space, name)
+  local t = rawget(_G, space)
+  return type(t) == "table" and type(t[name]) == "function" and t[name] or nil
+end
+
+local function Now()
+  return ns.Try(rawget(_G, "GetTime")) or 0
+end
+
+-- The player's buffs: by spell ID and by name; an aura with any secret field is left out
+local function Auras()
+  local byId, byName = {}, {}
+  local get = Api("C_UnitAuras", "GetBuffDataByIndex")
+  if not get then return byId, byName end
+  for i = 1, 255 do
+    local aura = ns.Try(get, "player", i)
+    if type(aura) ~= "table" then break end
+    local name, id, expires = aura.name, aura.spellId, aura.expirationTime
+    if not ns.AnySecret(name, id, expires) then
+      local entry = { name = name, spellID = id, expires = type(expires) == "number" and expires > 0 and expires or nil }
+      if type(id) == "number" then byId[id] = entry end
+      if type(name) == "string" then byName[name] = entry end
+    end
+  end
+  return byId, byName
+end
+
+-- Weapon subclasses (classID 2)
+local BLADE = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [13] = true, [15] = true }
+local BLUNT = { [4] = true, [5] = true }
+local BOW = { [2] = true, [18] = true }
+local GUN = { [3] = true }
+
+local function Info(slot)
+  local id = ns.Try(rawget(_G, "GetInventoryItemID"), "player", slot)
+  if type(id) ~= "number" then return nil end
+  local _, _, _, equipLoc, _, classID, subclassID = ns.Try(Api("C_Item", "GetItemInfoInstant"), id)
+  return classID, subclassID, equipLoc
+end
+
+local function WeaponKind(classID, subclassID)
+  if classID ~= 2 then return nil end
+  if subclassID == 10 then return "staff" end
+  if BLADE[subclassID] then return "blade" end
+  if BLUNT[subclassID] then return "blunt" end
+  return "other"
+end
+
+-- { MH = kind, OH = kind|"shield"|"held", ranged = "bow"|"gun"|"other", twoHand }: kind "blade", "blunt",
+-- "staff" or "other"; a slot that is empty (or not yet known to the client) is nil
+function State.Gear()
+  local gear = { twoHand = false }
+  local classID, subclassID, equipLoc = Info(16)
+  gear.MH = WeaponKind(classID, subclassID)
+  gear.twoHand = gear.MH ~= nil and equipLoc == "INVTYPE_2HWEAPON"
+  classID, subclassID, equipLoc = Info(17)
+  if classID == 4 and subclassID == 6 then
+    gear.OH = "shield"
+  elseif equipLoc == "INVTYPE_HOLDABLE" then
+    gear.OH = "held"
+  else
+    gear.OH = WeaponKind(classID, subclassID)
+  end
+  classID, subclassID = Info(18)
+  if classID == 2 then gear.ranged = BOW[subclassID] and "bow" or GUN[subclassID] and "gun" or "other" end
+  return gear
+end
+
+-- Temporary weapon enchants per hand: { MH = { enchant, expires }, OH = ... }
+local function Weapon(now)
+  local hasMH, mhMs, _, mhID, hasOH, ohMs, _, ohID = ns.Try(rawget(_G, "GetWeaponEnchantInfo"))
+  local weapon = {}
+  if hasMH and not ns.AnySecret(mhMs, mhID) then
+    weapon.MH = { enchant = mhID, expires = type(mhMs) == "number" and now + mhMs / 1000 or nil }
+  end
+  if hasOH and not ns.AnySecret(ohMs, ohID) then
+    weapon.OH = { enchant = ohID, expires = type(ohMs) == "number" and now + ohMs / 1000 or nil }
+  end
+  return weapon
+end
+
+-- Engineering (skill line 202): the profession list has holes (Forever hands out nil for each missing one)
+local function Engineer()
+  local getProfessions, getInfo = rawget(_G, "GetProfessions"), rawget(_G, "GetProfessionInfo")
+  if not (getProfessions and getInfo) then return false end
+  local list = { n = 0 }
+  local function Collect(...)
+    list.n = select("#", ...)
+    for i = 1, list.n do list[i] = (select(i, ...)) end
+  end
+  Collect(ns.Try(getProfessions))
+  for i = 1, list.n do
+    if list[i] then
+      local name, _, _, _, _, _, skillLine = ns.Try(getInfo, list[i])
+      if skillLine == 202 or name == "Engineering" or name == "Ingenieurskunst" then return true end
+    end
+  end
+  return false
+end
+
+local function Count(id)
+  return ns.Try(Api("C_Item", "GetItemCount"), id, false, true) or 0
+end
+
+-- The shared cooldown of each stock group, read from the first carried item of the group
+local function Cooldowns()
+  local get = Api("C_Container", "GetItemCooldown")
+  local result = {}
+  if not get then return result end
+  for _, group in ipairs({ "POTION", "RUNE", "EXPLOSIVE" }) do
+    for _, id in ipairs(ns.Data.GROUPS[group].order) do
+      if Count(id) > 0 then
+        local start, duration = ns.Try(get, id)
+        if type(start) == "number" and type(duration) == "number" and not ns.AnySecret(start, duration) then
+          result[group] = { start = start, duration = duration }
+        end
+        break
+      end
+    end
+  end
+  return result
+end
+
+function State.Read()
+  local now = Now()
+  local byId, byName = Auras()
+  return {
+    now = now,
+    auras = byId,
+    auraNames = byName,
+    count = Count,
+    weapon = Weapon(now),
+    gear = State.Gear(),
+    engineer = Engineer(),
+    itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,
+    wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),
+    cooldown = Cooldowns(),
+  }
+end
+
+-- The worn pieces' stats (feral cat or bear, Core/Spec.lua)
+function State.Worn()
+  local list = {}
+  local getStats = Api("C_Item", "GetItemStats") or rawget(_G, "GetItemStats")
+  if not getStats then return list end
+  for slot = 1, 19 do
+    local link = ns.Try(rawget(_G, "GetInventoryItemLink"), "player", slot)
+    if link then
+      local stats = ns.Try(getStats, link)
+      if type(stats) == "table" then list[#list + 1] = stats end
+    end
+  end
+  return list
+end

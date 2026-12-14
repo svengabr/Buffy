@@ -19,4 +19,6 @@ Data\Specs.lua
 Core\Runtime.lua
 Core\Spec.lua
 Core\Board.lua
+Game\Talents.lua
+Game\State.lua
 Core\Init.lua
