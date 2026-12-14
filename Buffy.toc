@@ -13,5 +13,7 @@
 Locales\enUS.lua
 Locales\deDE.lua
 Locales\Locales.lua
+Data\Groups.lua
+Data\Items.lua
 Core\Runtime.lua
 Core\Init.lua

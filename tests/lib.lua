@@ -71,7 +71,7 @@ end
 
 -- Pure modules in TOC order (no WoW API at load time); later files are added as they come
 lib.PURE = {
-  "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua",
+  "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Data/Groups.lua", "Data/Items.lua",
 }
 
 function lib.pureNs()
