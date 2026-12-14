@@ -11,10 +11,12 @@ ns.UI = UI
 
 local ICON, GAP, ROW_GAP, PAD = 30, 4, 6, 10
 local STATUS, LABEL_W, TIMER_W, HEADER_H = 16, 132, 44, 26
--- the compact column: smaller icons, the time left written on the icon instead of beside it
+-- the compact column (as ElixirBoard had it): status, one icon, the time left beside it in a larger font
 local SIZES = {
-  full = { icon = ICON, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18 },
-  compact = { icon = 32, gap = 0, rowGap = 4, pad = 6, status = 14, header = 21, button = 16 },
+  full = { icon = ICON, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18,
+    timeFont = "GameFontHighlightSmall" },
+  compact = { icon = 32, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18,
+    timeFont = "GameFontHighlight" },
 }
 local function Sizes() return ns.Char().compact and SIZES.compact or SIZES.full end
 local COG = "Interface\\Scenarios\\ScenarioIcon-Interact"
@@ -237,10 +239,6 @@ local function CreateCell(parent)
   b.cd:SetAllPoints()
   b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
   b.count:SetPoint("BOTTOMRIGHT", -1, 1)
-  -- the time left on the icon (compact view)
-  b.time = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-  b.time:SetPoint("TOP", 0, -1)
-  b.time:SetText("")
   b.glow = b:CreateTexture(nil, "OVERLAY")
   b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
   b.glow:SetBlendMode("ADD")
@@ -284,7 +282,6 @@ local function Paint(b, row)
   local cell = b.cell
   local icon = ns.Try(C_Item and C_Item.GetItemIconByID, cell.id) or "Interface\\Icons\\INV_Misc_QuestionMark"
   b.icon:SetTexture(icon)
-  b.time:SetText("")
   local missing = cell.count == 0 and not cell.active
   b.icon:SetDesaturated(missing)
   b.icon:SetAlpha(missing and 0.45 or 1)
@@ -367,15 +364,9 @@ local function TimeText(row)
   return ""
 end
 
--- The time left: beside the icons, or in the compact view on the one icon
+-- The time left, beside the icons
 local function PaintTime(r)
-  local text = r.row and TimeText(r.row) or ""
-  if ns.Char().compact then
-    r.timer:SetText("")
-    if r.cells[1] then r.cells[1].time:SetText(text) end
-  else
-    r.timer:SetText(text)
-  end
+  r.timer:SetText(r.row and TimeText(r.row) or "")
 end
 
 local function PaintRow(r, row)
@@ -398,7 +389,7 @@ function UI.Render(rows, specKey)
   SizeArrows()
   sizeButton:SetSize(m.button, m.button)
   sizeButton:ClearAllPoints()
-  sizeButton:SetPoint("TOPRIGHT", compact and -3 or -6, compact and -3 or -5)
+  sizeButton:SetPoint("TOPRIGHT", -6, -5)
   cog:SetSize(m.button, m.button)
   local spec = specKey and ns.Data.SPECS[specKey]
   specText:SetText(spec and (char.forcedSpec and L.SPEC_FORCED or L.SPEC_AUTO):format(L["SPEC_" .. specKey]) or L.NO_SPEC)
@@ -417,7 +408,9 @@ function UI.Render(rows, specKey)
     r.hit:SetWidth(compact and m.status or m.status + LABEL_W)
     local shown = compact and { CompactCell(row) } or row.cells
     widest = math.max(widest, #shown)
-    local left = m.status + (compact and 2 or 4 + LABEL_W)
+    local left = m.status + 4 + (compact and 0 or LABEL_W)
+    local font = rawget(_G, m.timeFont)
+    if font and r.timer.SetFontObject then r.timer:SetFontObject(font) end
     local hand = HandOf(row.key)
     local entry = { key = row.key, ids = {} }
     for j, cell in ipairs(shown) do
@@ -445,7 +438,7 @@ function UI.Render(rows, specKey)
   for i = #rows + 1, #rowFrames do rowFrames[i]:Hide() end
   local height = m.header + #rows * (m.icon + m.rowGap) - m.rowGap + m.pad
   if compact then
-    board:SetSize(m.pad * 2 + m.status + 2 + m.icon, height)
+    board:SetSize(m.pad * 2 + m.status + 4 + m.icon + m.gap + TIMER_W, height)
   else
     local width = m.pad * 2 + m.status + 4 + LABEL_W + widest * (m.icon + m.gap) + TIMER_W
     board:SetSize(math.max(width, 220), height + 4)

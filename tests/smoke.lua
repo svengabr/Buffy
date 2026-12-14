@@ -242,19 +242,14 @@ T.describe("Smoke", function()
     end
   end
 
-  T.it("keeps the compact column narrow, with icons large enough for time and count", function()
-    local world = CompactWorld()
-    T.truthy(world.ns.UI.frame._w <= 64, "compact board is " .. tostring(world.ns.UI.frame._w) .. " px wide")
-    T.eq(CellOf(world, 13510)._w, 32)
-    T.eq(world.errors, {})
-  end)
-
-  T.it("shows the time left on the icon in the compact view", function()
+  T.it("shows the compact view as a column of status, icon and time left beside it", function()
     local world = CompactWorld()
     local flask = CellOf(world, 13510)
     T.truthy(flask, "no flask icon")
-    T.eq(flask.time:GetText(), "1h 0m")
-    T.eq(CellOf(world, 13452).time:GetText(), "")
+    T.eq(flask._w, 32)
+    T.eq(flask:GetParent().timer:GetText(), "1h 0m")
+    T.eq(CellOf(world, 13452):GetParent().timer:GetText(), "")
+    T.eq(world.errors, {})
   end)
 
   T.it("keeps the time left next to the icons in the full view", function()
@@ -262,7 +257,6 @@ T.describe("Smoke", function()
     world.env.BuffyCharDB.compact = nil
     world.ns.Events.Refresh()
     world.RunTimers()
-    T.eq(CellOf(world, 13510).time:GetText(), "")
     T.truthy(world.ns.UI.frame._w >= 220)
   end)
 
