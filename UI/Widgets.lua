@@ -204,7 +204,7 @@ local function BuildMenu()
   -- however it closes, the catcher goes with it, or it would swallow every click on the screen
   menu:SetScript("OnHide", function() if catcher then catcher:Hide() end end)
   _G.BuffyMenu = menu
-  if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "BuffyMenu") end
+  if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "BuffyMenu") end
 end
 
 -- items: {{text, onClick, checked, disabled, isTitle, color = {r, g, b}, crossed, onRightClick}}

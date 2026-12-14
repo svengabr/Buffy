@@ -101,8 +101,15 @@ return function(T, opts)
     function methods:GetObjectType() return "Frame" end
     function methods:IsOwned() return false end
     function methods:NumLines() return 0 end
-    return setmetatable(stub, { __index = function(_, key)
+    -- children the game's templates give a frame (ButtonFrameTemplate: Inset, TitleText, CloseButton)
+    local CHILDREN = { Inset = true, TitleText = true, CloseButton = true, NineSlice = true, Text = true }
+    return setmetatable(stub, { __index = function(self, key)
       if methods[key] then return methods[key] end
+      if CHILDREN[key] then
+        local child = Stub(key)
+        rawset(self, key, child)
+        return child
+      end
       if type(key) == "string" and key:match("^[%l_]") then return nil end
       return function() end
     end })

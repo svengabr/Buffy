@@ -1,0 +1,72 @@
+-- /buffy and /bfy, and the key binding (Bindings.xml)
+local _, ns = ...
+
+local function Print(...) ns.Print(table.concat({ ... }, " ")) end
+
+-- What Buffy read: class, talent points, spec, auras, weapon enchants, gear (to report a wrong board)
+local function Debug()
+  local _, classFile = ns.Try(rawget(_G, "UnitClass"), "player")
+  local points = ns.GameTalents.Points()
+  local char = ns.Char()
+  Print("class", tostring(classFile), "points", points and table.concat(points, "/") or "none",
+    "spec", tostring(ns.Events.CurrentSpec()), "forced", tostring(char.forcedSpec), "last", tostring(char.lastSpec))
+  local state = ns.State.Read()
+  for id, aura in pairs(state.auras) do
+    Print("aura", tostring(aura.name), id, aura.expires and math.floor(aura.expires - state.now) .. "s" or "-")
+  end
+  for hand, enchant in pairs(state.weapon) do
+    Print("weapon", hand, "enchant", tostring(enchant.enchant), enchant.expires and math.floor(enchant.expires - state.now) .. "s" or "-")
+  end
+  local gear = state.gear
+  Print("gear", "MH", tostring(gear.MH), "OH", tostring(gear.OH), "ranged", tostring(gear.ranged),
+    "twoHand", tostring(gear.twoHand), "engineer", tostring(state.engineer))
+end
+
+-- Consumables in the bags Buffy does not know, with their IDs (to add them to Data/Items.lua)
+local function Scan()
+  local C = rawget(_G, "C_Container") or {}
+  local info = (rawget(_G, "C_Item") or {}).GetItemInfoInstant
+  local seen, found = {}, 0
+  for bag = 0, 4 do
+    for slot = 1, ns.Try(C.GetContainerNumSlots, bag) or 0 do
+      local id = ns.Try(C.GetContainerItemID, bag, slot)
+      if id and not seen[id] and not ns.Data.ITEMS[id] then
+        seen[id] = true
+        local classID = select(6, ns.Try(info, id))
+        if classID == 0 then
+          if found == 0 then ns.Print(ns.L.SCAN_HEAD) end
+          found = found + 1
+          Print(id, tostring(ns.Try((rawget(_G, "C_Item") or {}).GetItemNameByID, id)))
+        end
+      end
+    end
+  end
+  if found == 0 then ns.Print(ns.L.SCAN_NONE) end
+end
+
+local COMMANDS = {
+  options = function() ns.UI.ToggleOptions() end,
+  reset = function() ns.UI.ResetPosition() end,
+  debug = Debug,
+  scan = Scan,
+  help = function() ns.Print(ns.L.HELP) end,
+}
+
+SLASH_BUFFY1 = "/buffy"
+SLASH_BUFFY2 = "/bfy"
+SlashCmdList.BUFFY = function(msg)
+  msg = tostring(msg or ""):lower():match("^%s*(.-)%s*$")
+  if msg == "" then
+    ns.Events.Toggle()
+  elseif COMMANDS[msg] then
+    ns.SafeCall(COMMANDS[msg])
+  else
+    ns.Print(ns.L.HELP)
+  end
+end
+
+-- Key binding (Bindings.xml)
+BINDING_HEADER_BUFFY = "Buffy"
+function BuffyBindingToggle()
+  ns.Events.Toggle()
+end

@@ -88,4 +88,60 @@ T.describe("Smoke", function()
     T.eq(found:GetAttribute("target-slot1"), 16)
     T.eq(found:GetAttribute("type2"), nil)
   end)
+
+  T.it("opens the options on every tab and toggles every box", function()
+    local world = Started()
+    world.ns.UI.ShowOptions()
+    local options = world.ns.UI.Options()
+    T.truthy(options and options:IsShown(), "options not shown")
+    for key in pairs(options.Panels) do options:Select(key) end
+    for _, check in ipairs(options.Checks) do
+      check:SetChecked(not check:GetChecked())
+      check:GetScript("OnClick")(check)
+    end
+    world.RunTimers()
+    T.eq(world.errors, {})
+  end)
+
+  T.it("lists the class's specs plus Automatic in the spec menu", function()
+    local world = Started({ class = "DRUID" })
+    local items = world.ns.UI.SpecItems()
+    T.eq(#items, 5)
+    items[4].onClick() -- automatic, balance, cat, bear, restoration
+    world.RunTimers()
+    T.eq(world.env.BuffyCharDB.forcedSpec, "DRUID_BEAR")
+    T.eq(world.ns.Events.CurrentSpec(), "DRUID_BEAR")
+    world.ns.UI.SpecItems()[1].onClick()
+    T.eq(world.env.BuffyCharDB.forcedSpec, nil)
+  end)
+
+  T.it("runs every slash command", function()
+    local world = Started({ auras = { { name = "Flask of the Titans", spellId = 17626, expirationTime = 4600 } } })
+    local slash = world.env.SlashCmdList.BUFFY
+    T.truthy(slash, "no /buffy")
+    for _, msg in ipairs({ "", "", "options", "reset", "debug", "scan", "help", "nonsense" }) do slash(msg) end
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq(world.env.SLASH_BUFFY1, "/buffy")
+    T.eq(world.env.SLASH_BUFFY2, "/bfy")
+  end)
+
+  T.it("toggles the board from the minimap button and the key binding", function()
+    local world = Started()
+    world.ns.Minimap.button:GetScript("OnClick")(world.ns.Minimap.button, "LeftButton")
+    T.eq(world.ns.UI.IsShown(), true)
+    world.env.BuffyBindingToggle()
+    T.eq(world.ns.UI.IsShown(), false)
+    world.ns.Minimap.button:GetScript("OnClick")(world.ns.Minimap.button, "RightButton")
+    T.truthy(world.ns.UI.Options():IsShown())
+    T.eq(world.errors, {})
+  end)
+
+  T.it("keeps the minimap button hidden when the player hid it", function()
+    local world = MAKE(T, {})
+    world.env.BuffyDB = { minimap = { hide = true } }
+    world.Fire("ADDON_LOADED", "Buffy")
+    T.eq(world.ns.Minimap.button:IsShown(), false)
+    T.eq(world.errors, {})
+  end)
 end)

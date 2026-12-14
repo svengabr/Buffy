@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="BUFFY_TOGGLE" header="BUFFY" category="ADDONS">
+    BuffyBindingToggle()
+  </Binding>
+</Bindings>

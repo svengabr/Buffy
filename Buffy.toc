@@ -25,4 +25,7 @@ Game\Events.lua
 UI\Skin.lua
 UI\Widgets.lua
 UI\Board.lua
+UI\Options.lua
+UI\Minimap.lua
+UI\Commands.lua
 Core\Init.lua
