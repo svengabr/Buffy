@@ -251,7 +251,7 @@ end
 
 -- Layout tab (like Cooldowny's): a card with a preview per layout, a click uses it; below, what applies to
 -- every layout (size, background, border) and the settings of the layout in use (icon size, names, time)
-local CARD_H, PREVIEW_H = 196, 128
+local CARD_H, PREVIEW_H = 196, 118 -- (the card text takes up to three lines above the preview)
 local SAMPLE_TIMES = { "57m", "46m", "", "38m", "", "21m" }
 local SAMPLE_STATUS = { "active", "active", "ready", "active", "missing", "active" }
 local MARKS = { active = W.ICON_YES, ready = W.ICON_WAIT, missing = W.ICON_NO }
