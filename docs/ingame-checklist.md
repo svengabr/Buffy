@@ -1,0 +1,39 @@
+# In-game checklist (Buffy 0.1.0)
+
+What the tests cannot see. Tick off in WoW Forever, note anything odd with the output of `/buffy debug`.
+
+## Spec detection
+- [ ] Log in with each character: the line at the top of the board names the right spec ("from your talents").
+- [ ] Feral druid: in cat gear the board says Cat, in bear gear (defense or lots of stamina) Bear.
+- [ ] Options → General → Spec: pick another spec, the board follows; "Automatic" goes back.
+- [ ] Respec at a trainer or spend a point: the board follows without /reload.
+
+## Status and stacking
+- [ ] Drink Elixir of the Mongoose: Agility + 2% Crit turns green with the time left.
+- [ ] Then hover Elixir of the Grizzly (Strength row): yellow mark, tooltip "Its 2% Crit part adds nothing".
+- [ ] Arcane Brilliance / Prayer of Spirit on you: the Intellect / Spirit row turns green.
+- [ ] Eat buff food: the Food row turns green. If it stays red, run `/buffy debug` and send the aura line of the
+      food buff (name and spell ID) — it goes into Data/Items.lua.
+- [ ] Potions and runes: the cooldown spiral runs on all icons of the row after one is used.
+
+## Clicks
+- [ ] Left-click an agility elixir: it is drunk (the bug ElixirBoard had).
+- [ ] Left-click a sharpening stone / oil on the Weapon row: it goes straight onto the main hand.
+- [ ] Rogue: Instant Poison on the Imbue row, Deadly Poison on the Off Hand Imbue row.
+- [ ] Rogue / warlock: poison or spellstone plus an oil on the same weapon light both rows separately.
+- [ ] Right-click an icon in the full view: green bar under it; the compact view shows that icon.
+
+## Weapon enchant IDs (to fill `enchant = ` in Data/Items.lua)
+- [ ] For each oil, stone, poison, spellstone and imbue scroll you use, `/buffy debug` shows
+      `weapon <GROUP> enchant <ID>`: note item and ID.
+
+## Combat and auto-show
+- [ ] Ready check out of combat: the board opens. Pull: it closes (only if it opened itself).
+- [ ] Open by hand, then pull: it stays open; icons still work in combat, nothing errors.
+- [ ] Enter a raid instance: the board opens once.
+- [ ] Options → General: switch each automatic toggle off and check it no longer happens.
+
+## Misc
+- [ ] Minimap button: left click board, right click options, drag around the minimap, hide via options.
+- [ ] `/buffy scan` lists consumables in your bags that Buffy does not know.
+- [ ] German client: texts in German; Options → Language switches and reloads.

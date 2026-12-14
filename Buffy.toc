@@ -3,7 +3,7 @@
 ## Notes: Raid consumable checklist for WoW Forever: detects your class and spec and shows the right flasks, elixirs, food, weapon buffs and potions, what is active, what you carry and what won't stack. One click to use.
 ## Notes-deDE: Raid-Consumable-Checkliste für WoW Forever: erkennt Klasse und Spec und zeigt die passenden Flasks, Elixiere, Food, Waffenbuffs und Tränke, was aktiv ist, was du dabei hast und was nicht stapelt. Ein Klick zum Benutzen.
 ## Author: Conoar
-## Version: @project-version@
+## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Potion_97
 ## SavedVariables: BuffyDB
 ## SavedVariablesPerCharacter: BuffyCharDB
