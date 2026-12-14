@@ -37,6 +37,12 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Enter a raid instance: the board opens once.
 - [ ] Options → General: switch each automatic toggle off and check it no longer happens.
 
+## Layouts
+- [ ] Options → Layout: the three cards show previews; a click switches the board (full, column, bar).
+- [ ] Background at 0 %: only icons float; border off: no frame. Settings survive a /reload.
+- [ ] Icon size, row names (full) and time left (column, bar) change only the layout in use.
+- [ ] The arrow on the board switches between the full view and the last small layout.
+
 ## Misc
 - [ ] Minimap button: left click board, right click options, drag around the minimap, hide via options.
 - [ ] `/buffy scan` lists consumables in your bags that Buffy does not know.

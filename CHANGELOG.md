@@ -9,6 +9,9 @@
   options window, minimap button, /buffy.
 - Alternatives keep to the row's own stat (no Elixir of the Owl in an agility row), flasks only as the guide
   names them, Flask of Petrification for feral tanks, Scroll of Cat Familiar for casters and healers only.
+- Three layouts: full view, column, and a bar (one icon per group side by side). Options → Layout: cards with a
+  preview to pick one, size, background opacity (0–100 %), border, and per layout icon size, row names, time left.
+- Fixed: switching "show on ready check" (and the other automatic toggles) off could not be undone.
 - Compact view as ElixirBoard had it: status, a 32 px icon and the time left beside it in a larger font. A cog on the board opens
   the options.
 - Potions, healthstones and runes, explosives and ammo show no green check while carried (green means a buff is

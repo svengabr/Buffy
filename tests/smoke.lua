@@ -45,8 +45,8 @@ T.describe("Smoke", function()
     for key, spec in pairs(world.ns.Data.SPECS) do
       world.game.class = spec.class
       char.forcedSpec = key
-      for _, compact in ipairs({ false, true }) do
-        char.compact = compact or nil
+      for _, layout in ipairs({ "full", "column", "bar" }) do
+        char.layout = layout
         world.ns.Events.SpecChanged()
         world.ns.Events.Show("manual")
         world.RunTimers()
@@ -149,9 +149,9 @@ T.describe("Smoke", function()
     local world = Started({ bags = { [13510] = 1 } })
     world.ns.Events.Show("manual")
     world.RunTimers()
-    world.ns.UI.ShowOptions("general")
+    world.ns.UI.ShowOptions("layout")
     world.game.combat = true
-    local slider = world.ns.UI.Options().Panels.general.Scale
+    local slider = world.ns.UI.Options().Panels.layout.Scale
     slider:GetScript("OnValueChanged")(slider, 1.2)
     T.eq(world.errors, {})
     T.eq(world.env.BuffyCharDB.scale, 1.2)
@@ -230,7 +230,7 @@ T.describe("Smoke", function()
   local function CompactWorld()
     local world = Started({ bags = { [13510] = 1, [13452] = 2 }, auras = {
       { name = "Flask of the Titans", spellId = 17626, expirationTime = 1000 + 3600 } } })
-    world.env.BuffyCharDB.compact = true
+    world.env.BuffyCharDB.layout = "column"
     world.ns.Events.Show("manual")
     world.RunTimers()
     return world
@@ -254,7 +254,7 @@ T.describe("Smoke", function()
 
   T.it("keeps the time left next to the icons in the full view", function()
     local world = CompactWorld()
-    world.env.BuffyCharDB.compact = nil
+    world.env.BuffyCharDB.layout = "full"
     world.ns.Events.Refresh()
     world.RunTimers()
     T.truthy(world.ns.UI.frame._w >= 220)
@@ -282,5 +282,113 @@ T.describe("Smoke", function()
     T.eq(potion.status:IsShown(), false)
     T.eq(rune.status:IsShown(), true)
     T.eq(rune.status._texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
+  end)
+
+  T.it("turns the old compact setting into the column layout", function()
+    local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
+    world.env.BuffyCharDB = { compact = true }
+    world.Fire("ADDON_LOADED", "Buffy")
+    world.Fire("PLAYER_ENTERING_WORLD")
+    world.RunTimers()
+    T.eq(world.env.BuffyCharDB.layout, "column")
+    T.eq(world.env.BuffyCharDB.compact, nil)
+  end)
+
+  local function LayoutWorld()
+    local world = Started({ bags = { [13510] = 1, [13452] = 2, [9421] = 1 } })
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    world.ns.UI.ShowOptions("layout")
+    return world, world.ns.UI.Options().Panels.layout
+  end
+
+  T.it("offers three layout cards and switches the board on a click", function()
+    local world, panel = LayoutWorld()
+    T.eq(#panel.cards, 3)
+    local bar = panel.cards[3]
+    T.eq(bar.layout, "bar")
+    bar:GetScript("OnClick")(bar)
+    world.RunTimers()
+    T.eq(world.env.BuffyCharDB.layout, "bar")
+    T.truthy(world.ns.UI.frame._w > world.ns.UI.frame._h, "the bar is not wider than high")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("draws a preview of every layout without secure buttons", function()
+    local world, panel = LayoutWorld()
+    for _, card in ipairs(panel.cards) do
+      T.truthy(card.preview and #card.preview.icons > 0, card.layout .. " preview has no icons")
+      for _, icon in ipairs(card.preview.icons) do T.eq(rawget(icon, "_protected"), nil) end
+    end
+  end)
+
+  T.it("sets the background opacity and the border", function()
+    local world, panel = LayoutWorld()
+    panel.Opacity:GetScript("OnValueChanged")(panel.Opacity, 30)
+    T.eq(world.env.BuffyCharDB.bgAlpha, 30)
+    T.eq(world.ns.UI.frame._backdrop[4], 0.3)
+    panel.Border:SetChecked(false)
+    panel.Border:GetScript("OnClick")(panel.Border)
+    T.eq(world.env.BuffyCharDB.border, false)
+    T.eq(world.ns.UI.frame._border[4], 0)
+  end)
+
+  T.it("keeps names, time and icon size per layout", function()
+    local world, panel = LayoutWorld()
+    panel.IconSize:GetScript("OnValueChanged")(panel.IconSize, 40)
+    panel.Labels:SetChecked(false)
+    panel.Labels:GetScript("OnClick")(panel.Labels)
+    world.RunTimers()
+    local opts = world.env.BuffyCharDB.layoutOpts
+    T.eq(opts.full.iconSize, 40)
+    T.eq(opts.full.labels, false)
+    T.eq(opts.column, nil)
+    local flask
+    for _, cell in ipairs(world.ns.UI.Cells()) do
+      if cell:GetAttribute("item1") == "item:13510" and cell:IsShown() then flask = cell end
+    end
+    T.eq(flask._w, 40)
+  end)
+
+  T.it("switches the layout in combat only after the fight", function()
+    local world, panel = LayoutWorld()
+    world.game.combat = true
+    panel.cards[2]:GetScript("OnClick")(panel.cards[2])
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq(world.env.BuffyCharDB.layout, "column")
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.truthy(world.ns.UI.frame._w < 200, "the column did not come after the fight")
+  end)
+
+  T.it("toggles with the arrow between the full view and the last small layout", function()
+    local world = LayoutWorld()
+    world.env.BuffyCharDB.layout = "bar"
+    world.env.BuffyCharDB.smallLayout = "bar"
+    world.ns.UI.ToggleLayout()
+    T.eq(world.env.BuffyCharDB.layout, "full")
+    world.ns.UI.ToggleLayout()
+    T.eq(world.env.BuffyCharDB.layout, "bar")
+  end)
+
+  T.it("turns the ready check showing off and on again", function()
+    local world = Started()
+    world.ns.UI.ShowOptions("general")
+    local box
+    for _, check in ipairs(world.ns.UI.Options().Checks) do
+      if check.Label and check.Label:GetText() == world.ns.L.OPT_AUTO_READY then box = check end
+    end
+    T.truthy(box, "no ready check box")
+    box:SetChecked(false)
+    box:GetScript("OnClick")(box)
+    T.eq(world.env.BuffyCharDB.auto.readyCheck, false)
+    box:SetChecked(true)
+    box:GetScript("OnClick")(box)
+    T.eq(world.env.BuffyCharDB.auto.readyCheck, nil)
+    world.Fire("READY_CHECK")
+    T.eq(world.ns.UI.IsShown(), true)
   end)
 end)

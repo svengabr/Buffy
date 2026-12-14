@@ -70,6 +70,10 @@ return function(T, opts)
     function methods:IsVisible() return self._shown end
     function methods:SetText(t) self._text = t end
     function methods:SetTexture(t) self._texture = t end
+    function methods:GetFrameLevel() return self._level or 1 end
+    function methods:SetFrameLevel(level) self._level = level end
+    function methods:SetBackdropColor(r, g, b, a) self._backdrop = { r, g, b, a } end
+    function methods:SetBackdropBorderColor(r, g, b, a) self._border = { r, g, b, a } end
     function methods:GetText() return self._text end
     function methods:SetSize(w, h)
       if game.combat and rawget(self, "_protected") then error("SetSize of a protected frame in combat") end

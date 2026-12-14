@@ -1,6 +1,7 @@
--- The board: one row per stacking group (status · name · icons · time left), or in the compact view one icon
--- per row. Every icon is a secure button: a left click uses the item like from the bags (oils, stones and
--- poisons go straight onto the row's hand), a right click pins it for the compact view.
+-- The board in one of three layouts (Core/Layout.lua): full (status · name · icons · time left per group),
+-- column (status · one icon · time left) or bar (one icon per group side by side). Every icon is a secure
+-- button: a left click uses the item like from the bags (oils, stones and poisons go straight onto the row's
+-- hand), a right click pins it for the small layouts.
 -- Secure buttons cannot change in combat: Render (layout, attributes, size) only runs outside of it; Update
 -- (colours, counts, cooldowns, times) runs any time. Show and Hide come only from Game/Events.lua.
 local _, ns = ...
@@ -9,16 +10,9 @@ local W = ns.Widgets
 local UI = {}
 ns.UI = UI
 
-local ICON, GAP, ROW_GAP, PAD = 30, 4, 6, 10
-local STATUS, LABEL_W, TIMER_W, HEADER_H = 16, 132, 44, 26
--- the compact column (as ElixirBoard had it): status, one icon, the time left beside it in a larger font
-local SIZES = {
-  full = { icon = ICON, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18,
-    timeFont = "GameFontHighlightSmall" },
-  compact = { icon = 32, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18,
-    timeFont = "GameFontHighlight" },
-}
-local function Sizes() return ns.Char().compact and SIZES.compact or SIZES.full end
+local ICON, PAD = 30, 10
+local GOLD_BORDER = 0.9
+local FONTS = { small = "GameFontHighlightSmall", large = "GameFontHighlight" }
 local COG = "Interface\\Scenarios\\ScenarioIcon-Interact"
 -- (a stocked row, potions and the like carried, shows no mark: green is for a buff that is up)
 local STATUS_TEX = { active = W.ICON_YES, ready = W.ICON_WAIT, missing = W.ICON_NO }
@@ -64,6 +58,34 @@ local function Join(list, fn)
 end
 
 ---------------------------------------------------------------------------------------------------------
+-- Settings
+---------------------------------------------------------------------------------------------------------
+
+-- The layout in use: "full", "column" or "bar" (0.1.0 had only compact = true for the column)
+function UI.CurrentLayout()
+  local char = ns.Char()
+  if char.compact ~= nil then
+    if char.compact == true and not char.layout then
+      char.layout, char.smallLayout = "column", "column"
+    end
+    char.compact = nil
+  end
+  return ns.Layout.DEFAULT_ICON[char.layout] and char.layout or "full"
+end
+
+local function Small() return UI.CurrentLayout() ~= "full" end
+
+-- The settings of one layout (iconSize, labels, time); created on first change
+function UI.LayoutOpts(layout, create)
+  local char = ns.Char()
+  if create then
+    char.layoutOpts = char.layoutOpts or {}
+    char.layoutOpts[layout] = char.layoutOpts[layout] or {}
+  end
+  return (char.layoutOpts or {})[layout] or {}
+end
+
+---------------------------------------------------------------------------------------------------------
 -- The frame
 ---------------------------------------------------------------------------------------------------------
 
@@ -102,37 +124,67 @@ local function Place()
   if scale and board.SetScale then board:SetScale(scale) end
 end
 
+-- Background opacity and border (the options' Layout tab); colours may change in combat
+function UI.ApplyLook()
+  local char = ns.Char()
+  local alpha = math.max(0, math.min(100, tonumber(char.bgAlpha) or 95)) / 100
+  if board.SetBackdropColor then board:SetBackdropColor(0.06, 0.051, 0.036, alpha) end
+  if board.SetBackdropBorderColor then
+    board:SetBackdropBorderColor(W.GOLD[1] * GOLD_BORDER, W.GOLD[2] * GOLD_BORDER, W.GOLD[3] * GOLD_BORDER,
+      char.border == false and 0 or 1)
+  end
+end
+
 local specText = W.Text(board, "GameFontNormalSmall", "")
 specText:SetPoint("TOPLEFT", PAD, -8)
 specText:SetJustifyH("LEFT")
 
--- Full or compact view; the top right corner stays where it is
+-- The full view or the small layout last used; the top right corner stays where it is
 local sizeButton = ns.CreateFrame("Button", nil, board)
 sizeButton:SetSize(18, 18)
 sizeButton:SetPoint("TOPRIGHT", -6, -5)
 local function SizeArrows()
-  local base = ns.Char().compact and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or
+  local base = Small() and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or
     "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
   sizeButton:SetNormalTexture(base .. "Up")
   sizeButton:SetPushedTexture(base .. "Down")
   sizeButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
 end
+
+-- Uses a layout; in combat it is drawn after the fight
+function UI.SetLayout(layout)
+  local char = ns.Char()
+  if not ns.Layout.DEFAULT_ICON[layout] then return end
+  UI.CurrentLayout() -- (moves an old setting out of the way first)
+  if not InCombat() then
+    local right, top = board:GetRight(), board:GetTop()
+    if right and top and board:IsShown() then
+      board:ClearAllPoints()
+      board:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", right, top)
+      char.point = { "TOPRIGHT", "BOTTOMLEFT", right, top }
+    end
+  end
+  char.layout = layout
+  if layout ~= "full" then char.smallLayout = layout end
+  if not lastRows then return end
+  if InCombat() then
+    if ns.Events then ns.Events.RenderAfterCombat() end
+  else
+    UI.Render(lastRows, lastSpec)
+  end
+end
+
+function UI.ToggleLayout()
+  UI.SetLayout(Small() and "full" or (ns.Char().smallLayout or "column"))
+end
+
 sizeButton:SetScript("OnClick", function()
   GameTooltip:Hide()
-  if InCombat() then return end
-  local char = ns.Char()
-  local right, top = board:GetRight(), board:GetTop()
-  char.compact = not char.compact or nil
-  if right and top then
-    board:ClearAllPoints()
-    board:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", right, top)
-    char.point = { "TOPRIGHT", "BOTTOMLEFT", right, top }
-  end
-  if lastRows then UI.Render(lastRows, lastSpec) end
+  UI.ToggleLayout()
 end)
 sizeButton:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_TOP")
-  GameTooltip:AddLine(ns.Char().compact and ns.L.SIZE_BIG or ns.L.SIZE_SMALL)
+  GameTooltip:AddLine(Small() and ns.L.SIZE_BIG or ns.L.SIZE_SMALL)
   GameTooltip:AddLine(ns.L.SIZE_TIP, 1, 1, 1, true)
   GameTooltip:Show()
 end)
@@ -191,7 +243,7 @@ local function CellTooltip(self)
   if item.zone then GameTooltip:AddLine(L.ZONE_NOTE, 0.7, 0.7, 0.7, true) end
   if (ns.Try(rawget(_G, "UnitLevel"), "player") or 60) < 60 then GameTooltip:AddLine(L.LEVEL_NOTE, 0.6, 0.6, 0.6, true) end
   GameTooltip:AddLine(L.SHIFT_SEARCH, 0.4, 0.8, 1)
-  if not ns.Char().compact then
+  if not Small() then
     local pinned = (ns.Char().pins or {})[self.rowKey] == cell.id
     GameTooltip:AddLine(pinned and L.UNPIN or L.PIN, 0.4, 0.8, 1)
   end
@@ -268,7 +320,7 @@ local function CreateCell(parent)
       UI.SearchOrLink(self.cell.id)
       return
     end
-    if button ~= "RightButton" or ns.Char().compact then return end
+    if button ~= "RightButton" or Small() then return end
     TogglePin(self.rowKey, self.cell.id)
     if lastRows and not InCombat() then UI.Render(lastRows, lastSpec) end
     if GameTooltip:IsOwned(self) then CellTooltip(self) end
@@ -289,7 +341,7 @@ local function Paint(b, row)
   b.glow:SetShown(cell.active == true)
   b.clash:SetShown(cell.clash ~= nil and #cell.clash > 0)
   b.partial:SetShown(cell.partial ~= nil and #cell.partial > 0)
-  b.pin:SetShown(not ns.Char().compact and (ns.Char().pins or {})[row.key] == cell.id)
+  b.pin:SetShown(not Small() and (ns.Char().pins or {})[row.key] == cell.id)
   local cd = row.cooldown
   if cd and cd.duration and cd.duration > 0 then b.cd:SetCooldown(cd.start, cd.duration) else b.cd:Clear() end
 end
@@ -321,22 +373,20 @@ end
 local function GetRow(i)
   local r = rowFrames[i]
   if r then return r end
+  -- a row spans the board; everything in it is placed from the board's top left (Core/Layout.lua)
   r = ns.CreateFrame("Frame", nil, board)
-  r:SetHeight(ICON)
-  r.status = r:CreateTexture(nil, "ARTWORK")
-  r.status:SetSize(STATUS, STATUS)
-  r.status:SetPoint("LEFT", 0, 0)
+  r:SetAllPoints(board)
+  -- status mark and time above the icons (in the bar the mark sits on the icon's corner)
+  r.over = ns.CreateFrame("Frame", nil, r)
+  r.over:SetAllPoints(r)
+  r.over:SetFrameLevel(r:GetFrameLevel() + 10)
+  r.status = r.over:CreateTexture(nil, "OVERLAY")
   r.label = W.Text(r, "GameFontHighlightSmall", "")
-  r.label:SetPoint("LEFT", r.status, "RIGHT", 6, 0)
-  r.label:SetWidth(LABEL_W - 8)
   r.label:SetJustifyH("LEFT")
   r.label:SetWordWrap(false)
-  r.timer = W.Text(r, "GameFontHighlightSmall", "")
-  r.timer:SetJustifyH("LEFT")
+  r.timer = W.Text(r.over, "GameFontHighlightSmall", "")
   -- the status and name answer the mouse (tooltip) and let the board be dragged
   r.hit = ns.CreateFrame("Button", nil, r)
-  r.hit:SetPoint("TOPLEFT")
-  r.hit:SetPoint("BOTTOMLEFT")
   r.hit:RegisterForDrag("LeftButton")
   r.hit:SetScript("OnDragStart", StartMove)
   r.hit:SetScript("OnDragStop", StopMove)
@@ -347,7 +397,7 @@ local function GetRow(i)
   return r
 end
 
--- The icon of a row in the compact view: the pinned one, else the first carried or active, else the first
+-- The icon of a row in the small layouts: the pinned one, else the first carried or active, else the first
 local function CompactCell(row)
   local pin = (ns.Char().pins or {})[row.key]
   for _, cell in ipairs(row.cells) do
@@ -377,6 +427,11 @@ local function PaintRow(r, row)
   PaintTime(r)
 end
 
+local function At(region, place)
+  region:ClearAllPoints()
+  region:SetPoint("TOPLEFT", board, "TOPLEFT", place.x, -place.y)
+end
+
 -- Builds the board anew (outside of combat only)
 function UI.Render(rows, specKey)
   lastRows, lastSpec = rows, specKey
@@ -384,42 +439,55 @@ function UI.Render(rows, specKey)
   local L, char = ns.L, ns.Char()
   local scale = tonumber(char.scale)
   if scale and board.SetScale then board:SetScale(scale) end
-  local compact = char.compact == true
-  local m = Sizes()
+  UI.ApplyLook()
+  local layoutKey = UI.CurrentLayout()
+  local small, bar = layoutKey ~= "full", layoutKey == "bar"
   SizeArrows()
-  sizeButton:SetSize(m.button, m.button)
+  local button = bar and 16 or 18
+  sizeButton:SetSize(button, button)
   sizeButton:ClearAllPoints()
-  sizeButton:SetPoint("TOPRIGHT", -6, -5)
-  cog:SetSize(m.button, m.button)
+  sizeButton:SetPoint("TOPRIGHT", bar and -4 or -6, bar and -3 or -5)
+  cog:SetSize(button, button)
   local spec = specKey and ns.Data.SPECS[specKey]
   specText:SetText(spec and (char.forcedSpec and L.SPEC_FORCED or L.SPEC_AUTO):format(L["SPEC_" .. specKey]) or L.NO_SPEC)
-  specText:SetShown(not compact)
-  layout = {}
-  local widest = 1
+  specText:SetShown(not small)
+
+  local shownOf, counts = {}, {}
   for i, row in ipairs(rows) do
-    local r = GetRow(i)
-    r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", m.pad, -(m.header + (i - 1) * (m.icon + m.rowGap)))
-    r:SetPoint("RIGHT", -m.pad, 0)
-    r:SetHeight(m.icon)
-    r.status:SetSize(m.status, m.status)
-    r.label:SetText(L["ROW_" .. row.key])
-    r.label:SetShown(not compact)
-    r.hit:SetWidth(compact and m.status or m.status + LABEL_W)
-    local shown = compact and { CompactCell(row) } or row.cells
-    widest = math.max(widest, #shown)
-    local left = m.status + 4 + (compact and 0 or LABEL_W)
-    local font = rawget(_G, m.timeFont)
-    if font and r.timer.SetFontObject then r.timer:SetFontObject(font) end
+    shownOf[i] = small and { CompactCell(row) } or row.cells
+    counts[i] = { count = #shownOf[i] }
+  end
+  local opts = UI.LayoutOpts(layoutKey)
+  local g = ns.Layout.Compute(layoutKey, counts, { iconSize = opts.iconSize, labels = opts.labels, time = opts.time })
+  local icon = g.iconSize
+
+  layout = {}
+  for i, row in ipairs(rows) do
+    local r, place = GetRow(i), g.rows[i]
+    r.status:SetSize(place.status.size, place.status.size)
+    At(r.status, place.status)
+    if place.label then
+      r.label:SetText(L["ROW_" .. row.key])
+      r.label:SetSize(place.label.w, place.label.h)
+      At(r.label, place.label)
+    end
+    r.label:SetShown(place.label ~= nil)
+    if bar then
+      r.hit:Hide()
+    else
+      local right = place.label and (place.label.x + place.label.w) or (place.status.x + place.status.size)
+      r.hit:SetSize(right - place.status.x, icon)
+      At(r.hit, { x = place.status.x, y = place.cells[1] and place.cells[1].y or place.status.y })
+      r.hit:Show()
+    end
     local hand = HandOf(row.key)
     local entry = { key = row.key, ids = {} }
-    for j, cell in ipairs(shown) do
+    for j, cell in ipairs(shownOf[i]) do
       local b = r.cells[j] or CreateCell(r)
       r.cells[j] = b
-      b:ClearAllPoints()
-      b:SetSize(m.icon, m.icon)
-      b.glow:SetSize(m.icon * 1.8, m.icon * 1.8)
-      b:SetPoint("LEFT", left + (j - 1) * (m.icon + m.gap), 0)
+      b:SetSize(icon, icon)
+      b.glow:SetSize(icon * 1.8, icon * 1.8)
+      At(b, place.cells[j])
       b:SetAttribute("type1", "item")
       b:SetAttribute("item1", "item:" .. cell.id)
       b:SetAttribute("target-slot1", hand and HAND_SLOT[hand] or nil)
@@ -428,21 +496,22 @@ function UI.Render(rows, specKey)
       b:Show()
       entry.ids[j] = cell.id
     end
-    for j = #shown + 1, #r.cells do r.cells[j]:Hide() end
-    r.timer:ClearAllPoints()
-    r.timer:SetPoint("LEFT", left + #shown * (m.icon + m.gap) + 2, 0)
+    for j = #shownOf[i] + 1, #r.cells do r.cells[j]:Hide() end
+    if place.time then
+      local font = rawget(_G, FONTS[place.time.font])
+      if font and r.timer.SetFontObject then r.timer:SetFontObject(font) end
+      r.timer:SetSize(place.time.w, place.time.h)
+      r.timer:SetJustifyH(place.time.align)
+      r.timer:SetJustifyV(bar and "TOP" or "MIDDLE")
+      At(r.timer, place.time)
+    end
+    r.timer:SetShown(place.time ~= nil)
     PaintRow(r, row)
     r:Show()
     layout[i] = entry
   end
   for i = #rows + 1, #rowFrames do rowFrames[i]:Hide() end
-  local height = m.header + #rows * (m.icon + m.rowGap) - m.rowGap + m.pad
-  if compact then
-    board:SetSize(m.pad * 2 + m.status + 4 + m.icon + m.gap + TIMER_W, height)
-  else
-    local width = m.pad * 2 + m.status + 4 + LABEL_W + widest * (m.icon + m.gap) + TIMER_W
-    board:SetSize(math.max(width, 220), height + 4)
-  end
+  board:SetSize(g.width, g.height)
 end
 
 -- Colours, counts, cooldowns and times of the board as it stands (any time, also in combat): a row whose key
