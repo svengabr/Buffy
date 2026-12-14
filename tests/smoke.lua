@@ -242,9 +242,10 @@ T.describe("Smoke", function()
     end
   end
 
-  T.it("keeps the compact column narrow", function()
+  T.it("keeps the compact column narrow, with icons large enough for time and count", function()
     local world = CompactWorld()
-    T.truthy(world.ns.UI.frame._w <= 56, "compact board is " .. tostring(world.ns.UI.frame._w) .. " px wide")
+    T.truthy(world.ns.UI.frame._w <= 64, "compact board is " .. tostring(world.ns.UI.frame._w) .. " px wide")
+    T.eq(CellOf(world, 13510)._w, 32)
     T.eq(world.errors, {})
   end)
 

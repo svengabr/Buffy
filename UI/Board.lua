@@ -14,7 +14,7 @@ local STATUS, LABEL_W, TIMER_W, HEADER_H = 16, 132, 44, 26
 -- the compact column: smaller icons, the time left written on the icon instead of beside it
 local SIZES = {
   full = { icon = ICON, gap = GAP, rowGap = ROW_GAP, pad = PAD, status = STATUS, header = HEADER_H, button = 18 },
-  compact = { icon = 26, gap = 0, rowGap = 3, pad = 5, status = 12, header = 19, button = 14 },
+  compact = { icon = 32, gap = 0, rowGap = 4, pad = 6, status = 14, header = 21, button = 16 },
 }
 local function Sizes() return ns.Char().compact and SIZES.compact or SIZES.full end
 local COG = "Interface\\Scenarios\\ScenarioIcon-Interact"
