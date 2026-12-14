@@ -1,5 +1,5 @@
 -- The 28 specs of WoW Forever and their rows, from the Wowhead Forever guides (Appendix A of the design;
--- extracts in research/wowhead/). Each spec names, per row, the guide's picks in the guide's order; the board
+-- the guide links are in each spec below). Each spec names, per row, the guide's picks in the guide's order; the board
 -- adds alternatives of the same stacking group behind them (Core/Board.lua).
 --   rows: { { key, groups = { group, ... }, picks = { itemID, ... }, optional = true|nil } } in ROW_ORDER
 -- Row keys are group keys, except AGICRIT (agility + the 2% crit), HEALTHARMOR (Phalanx: health + armor) and

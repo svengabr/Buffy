@@ -3,3 +3,4 @@ CLAUDE.local.md
 *.zip
 __pycache__/
 dist/
+research/wowhead/
