@@ -128,9 +128,10 @@ T.describe("Board status", function()
     T.eq(row.expires, 1900)
   end)
 
-  T.it("counts a stock row active when anything is carried", function()
+  T.it("calls a stock row stocked, not active, when anything is carried", function()
     T.eq(RowOf(Build(State(), "WARRIOR_FURY", {}), "POTION").status, "missing")
-    T.eq(RowOf(Build(State({ count = Carry({ [5633] = 3 }) }), "WARRIOR_FURY", {}), "POTION").status, "active")
+    T.eq(RowOf(Build(State({ count = Carry({ [5633] = 3 }) }), "WARRIOR_FURY", {}), "POTION").status, "stocked")
+    T.eq(RowOf(Build(State({ count = Carry({ [9421] = 1 }) }), "WARRIOR_FURY", {}), "RUNE").status, "stocked")
   end)
 
   T.it("passes the shared potion cooldown to POTION and SITUATIONAL", function()

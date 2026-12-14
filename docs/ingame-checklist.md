@@ -14,6 +14,8 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Arcane Brilliance / Prayer of Spirit on you: the Intellect / Spirit row turns green.
 - [ ] Eat buff food: the Food row turns green. If it stays red, run `/buffy debug` and send the aura line of the
       food buff (name and spell ID) — it goes into Data/Items.lua.
+- [ ] Potions, healthstone/runes, explosives: no mark while you carry some, a red cross when you carry none
+      (green is only for a buff that is up).
 - [ ] Potions and runes: the cooldown spiral runs on all icons of the row after one is used.
 
 ## Clicks

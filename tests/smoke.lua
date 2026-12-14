@@ -273,4 +273,19 @@ T.describe("Smoke", function()
     T.truthy(world.ns.UI.Options() and world.ns.UI.Options():IsShown(), "options not open")
     T.eq(world.errors, {})
   end)
+
+  T.it("shows no status mark on a stock row with something carried, a red cross without", function()
+    local world = Started({ bags = { [13442] = 19 } })
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    local potion, rune
+    for _, cell in ipairs(world.ns.UI.Cells()) do
+      local key = cell.rowKey
+      if key == "POTION" then potion = cell:GetParent() elseif key == "RUNE" then rune = cell:GetParent() end
+    end
+    T.truthy(potion and rune, "no potion or rune row")
+    T.eq(potion.status:IsShown(), false)
+    T.eq(rune.status:IsShown(), true)
+    T.eq(rune.status._texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
+  end)
 end)

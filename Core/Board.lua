@@ -240,15 +240,16 @@ local function Judge(cell, item, row, occ)
   end
 end
 
--- Row status: stock rows are active while anything is carried; buff and weapon rows when every group is held,
--- ready when a carried icon would fill a free one, missing otherwise
+-- Row status: stock rows (potions, runes, explosives, ammo: nothing to keep up) are "stocked" while anything
+-- is carried; buff and weapon rows "active" when every group is held, "ready" when a carried icon would fill a
+-- free one; "missing" otherwise
 local function Status(row, occ, state)
   local def = ns.Data.GROUPS[row.groups[1]]
   row.status = "missing"
   if def.kind == "stock" then
     row.cooldown = def.cooldown and (state.cooldown or {})[def.cooldown] or nil
     for _, cell in ipairs(row.cells) do
-      if cell.count > 0 then row.status = "active" end
+      if cell.count > 0 then row.status = "stocked" end
     end
     return row
   end

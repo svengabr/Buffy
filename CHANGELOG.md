@@ -11,4 +11,6 @@
   names them, Flask of Petrification for feral tanks, Scroll of Cat Familiar for casters and healers only.
 - Compact view: smaller icons, the time left written on the icon, tighter margins. A cog on the board opens
   the options.
+- Potions, healthstones and runes, explosives and ammo show no green check while carried (green means a buff is
+  up); only a red cross when none are carried.
 - Shift-click an icon at the auction house: Auctionator searches for it (otherwise the item link goes into chat).

@@ -18,6 +18,7 @@ local SIZES = {
 }
 local function Sizes() return ns.Char().compact and SIZES.compact or SIZES.full end
 local COG = "Interface\\Scenarios\\ScenarioIcon-Interact"
+-- (a stocked row, potions and the like carried, shows no mark: green is for a buff that is up)
 local STATUS_TEX = { active = W.ICON_YES, ready = W.ICON_WAIT, missing = W.ICON_NO }
 local HAND_SLOT = { MH = 16, OH = 17 }
 local PARTIAL_TEX = "Interface\\COMMON\\Indicator-Yellow"
@@ -307,9 +308,10 @@ local function RowTooltip(self)
   GameTooltip:SetOwner(self, "ANCHOR_LEFT")
   GameTooltip:SetText(L["ROW_" .. row.key])
   local stock = ns.Data.GROUPS[row.groups[1]].kind == "stock"
-  if row.status == "active" then
-    GameTooltip:AddLine(stock and L.STATUS_STOCKED or L.STATUS_ACTIVE:format(row.occupant and Label(row.occupant) or ""),
-      0.2, 1, 0.2, true)
+  if row.status == "stocked" then
+    GameTooltip:AddLine(L.STATUS_STOCKED, 1, 1, 1)
+  elseif row.status == "active" then
+    GameTooltip:AddLine(L.STATUS_ACTIVE:format(row.occupant and Label(row.occupant) or ""), 0.2, 1, 0.2, true)
   elseif row.status == "ready" then
     GameTooltip:AddLine(L.STATUS_READY, 1, 0.82, 0)
   else
@@ -378,7 +380,9 @@ end
 
 local function PaintRow(r, row)
   r.row = row
-  r.status:SetTexture(STATUS_TEX[row.status] or W.ICON_NO)
+  local mark = STATUS_TEX[row.status]
+  if mark then r.status:SetTexture(mark) end
+  r.status:SetShown(mark ~= nil)
   PaintTime(r)
 end
 
