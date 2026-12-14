@@ -104,12 +104,161 @@ local function Candidates(row, rows)
   return list
 end
 
+local function Secret(value)
+  return ns.IsSecret ~= nil and ns.IsSecret(value)
+end
+
+-- A time to compare, nil when there is none or it is secret
+local function Time(value)
+  if type(value) ~= "number" or Secret(value) then return nil end
+  return value
+end
+
+-- What fills each group: { [group] = { item = itemID }|{ classBuff = spellID }|{ buff = name }|{ weapon = hand },
+-- with expires }. Items first in group order (the best active one wins), then food names, class buffs,
+-- weapon enchants (an enchant Data/Items.lua does not know fills IMBUE_* for rogues and warlocks,
+-- WEAPON_* for everyone else).
+function Board.Occupy(state, class)
+  local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
+  local occ = {}
+  local auras, names = state.auras or {}, state.auraNames or {}
+  for group, def in pairs(GROUPS) do
+    if def.kind == "buff" then
+      for _, id in ipairs(def.order) do
+        if occ[group] then break end
+        for _, effect in ipairs(ITEMS[id].effects) do
+          local aura = effect.spell and auras[effect.spell]
+          if aura then
+            for _, each in ipairs(ITEMS[id].effects) do
+              if GROUPS[each.group].kind == "buff" and not occ[each.group] then
+                occ[each.group] = { item = id, expires = Time(aura.expires) }
+              end
+            end
+            break
+          end
+        end
+      end
+    end
+  end
+  if not occ.FOOD then
+    for _, id in ipairs(GROUPS.FOOD.order) do
+      local name = state.itemName and state.itemName(id)
+      local aura = name and names[name]
+      if aura then
+        occ.FOOD = { item = id, expires = Time(aura.expires) }
+        break
+      end
+    end
+  end
+  if not occ.FOOD and state.wellFedName and names[state.wellFedName] then
+    occ.FOOD = { buff = state.wellFedName, expires = Time(names[state.wellFedName].expires) }
+  end
+  for group, def in pairs(GROUPS) do
+    if def.classBuffs and not occ[group] then
+      for _, spell in ipairs(def.classBuffs) do
+        if auras[spell] then
+          occ[group] = { classBuff = spell, expires = Time(auras[spell].expires) }
+          break
+        end
+      end
+    end
+  end
+  for _, hand in ipairs({ "MH", "OH" }) do
+    local enchant = (state.weapon or {})[hand]
+    if enchant then
+      local found
+      for id, item in pairs(ITEMS) do
+        if item.enchant ~= nil and item.enchant == enchant.enchant then
+          for _, effect in ipairs(item.effects) do
+            if GROUPS[effect.group].hand == hand then found = { group = effect.group, item = id } end
+          end
+        end
+      end
+      if found then
+        occ[found.group] = { item = found.item, expires = Time(enchant.expires) }
+      else
+        local kind = (class == "ROGUE" or class == "WARLOCK") and "IMBUE_" or "WEAPON_"
+        occ[kind .. hand] = { weapon = hand, expires = Time(enchant.expires) }
+      end
+    end
+  end
+  return occ
+end
+
+-- The state of one icon: active, ready (in the bags and filling a free group of its row), partial (some of
+-- its groups held by another), taken (its own row's groups held by another), clash (everything held by others,
+-- part of it outside its row)
+local function Judge(cell, item, row, occ)
+  cell.partial, cell.taken, cell.clash, cell.ready, cell.active = {}, {}, {}, false, false
+  local rowFree, outside = 0, {}
+  for _, effect in ipairs(item.effects) do
+    local group = effect.group
+    local inRow = Has(row.groups, group)
+    -- a weapon group of the other hand is where else the item could go, not a second effect of it
+    local otherHand = ns.Data.GROUPS[group].hand ~= nil and not inRow
+    local holder = not otherHand and occ[group] or nil
+    if otherHand then
+      -- (nothing to judge)
+    elseif holder and holder.item == item.id then
+      cell.active = true
+      cell.expires = holder.expires
+    elseif holder then
+      if inRow then cell.taken[#cell.taken + 1] = holder else outside[#outside + 1] = holder end
+      cell.partial[#cell.partial + 1] = group
+    elseif inRow then
+      rowFree = rowFree + 1
+    end
+  end
+  if cell.active then
+    cell.partial, cell.taken = {}, {}
+  elseif rowFree > 0 then
+    cell.taken = {}
+    cell.ready = cell.count > 0
+  else
+    cell.partial = {}
+    if #outside > 0 then cell.clash = outside end
+  end
+end
+
+-- Row status: stock rows are active while anything is carried; buff and weapon rows when every group is held,
+-- ready when a carried icon would fill a free one, missing otherwise
+local function Status(row, occ, state)
+  local def = ns.Data.GROUPS[row.groups[1]]
+  row.status = "missing"
+  if def.kind == "stock" then
+    row.cooldown = def.cooldown and (state.cooldown or {})[def.cooldown] or nil
+    for _, cell in ipairs(row.cells) do
+      if cell.count > 0 then row.status = "active" end
+    end
+    return row
+  end
+  local held = true
+  for _, group in ipairs(row.groups) do
+    local holder = occ[group]
+    if holder then
+      row.occupant = row.occupant or holder
+      if holder.expires and (not row.expires or holder.expires < row.expires) then row.expires = holder.expires end
+    else
+      held = false
+    end
+  end
+  if held then
+    row.status = "active"
+  else
+    for _, cell in ipairs(row.cells) do
+      if cell.ready then row.status = "ready" end
+    end
+  end
+  return row
+end
+
 function Board.Build(state, specKey, opts)
   local spec = ns.Data.SPECS[specKey]
   if not spec then return {} end
   opts = opts or {}
   local optional, hidden = opts.optional or {}, opts.hidden or {}
-  local ITEMS = ns.Data.ITEMS
+  local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
+  local occ = Board.Occupy(state, spec.class)
   local result = {}
   for _, row in ipairs(spec.rows) do
     local hand = HandOf(row)
@@ -122,7 +271,9 @@ function Board.Build(state, specKey, opts)
         if Fits(item, row, spec.class, state) then
           local count = 0
           for _, each in ipairs({ id, unpack(item.alt or {}) }) do count = count + (state.count(each) or 0) end
-          cells[#cells + 1] = { id = id, count = count }
+          local cell = { id = id, count = count }
+          if GROUPS[row.groups[1]].kind ~= "stock" then Judge(cell, item, row, occ) end
+          cells[#cells + 1] = cell
         end
       end
       if #cells > 0 then
@@ -133,7 +284,7 @@ function Board.Build(state, specKey, opts)
           end
           cells = carried
         end
-        result[#result + 1] = { key = row.key, groups = row.groups, cells = cells, status = "missing" }
+        result[#result + 1] = Status({ key = row.key, groups = row.groups, cells = cells }, occ, state)
       end
     end
   end
