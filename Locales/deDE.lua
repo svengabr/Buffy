@@ -83,6 +83,7 @@ ns.LocaleTables.deDE = {
   TAKEN = "Die Zeile ist schon belegt durch %s",
   CLASH = "Bringt nichts: %s ist schon aktiv",
   ZONE_NOTE = "Der 2-%%-Bonus wirkt nur am Hyjal, auf dem Gipfel des Hyjal und in den Barrow Deeps.",
+  SHIFT_SEARCH = "Shift-Klick: im Auktionshaus suchen (Auctionator) oder im Chat verlinken",
   PIN = "Rechtsklick: dieses in der kompakten Ansicht zeigen",
   UNPIN = "Rechtsklick: nicht mehr angeheftet",
   LEVEL_NOTE = "Buffy ist für Raids auf Stufe 60 gedacht.",

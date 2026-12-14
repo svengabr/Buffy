@@ -21,6 +21,8 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Left-click a sharpening stone / oil on the Weapon row: it goes straight onto the main hand.
 - [ ] Rogue: Instant Poison on the Imbue row, Deadly Poison on the Off Hand Imbue row.
 - [ ] Rogue / warlock: poison or spellstone plus an oil on the same weapon light both rows separately.
+- [ ] Auction house open: shift-click an icon, Auctionator's shopping tab searches that item; the item is
+      not used. Without the auction house: shift-click puts the item link into the chat line.
 - [ ] Right-click an icon in the full view: green bar under it; the compact view shows that icon.
 
 ## Weapon enchant IDs (to fill `enchant = ` in Data/Items.lua)

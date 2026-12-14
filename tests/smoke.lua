@@ -176,4 +176,54 @@ T.describe("Smoke", function()
     T.truthy(world.game.requested[20452], "Smoked Desert Dumplings not requested")
     T.truthy(world.game.requested[249870], "Sage's Tea not requested")
   end)
+
+  -- the board with a sharpening stone on the weapon row, and a stand-in for Auctionator and the auction house
+  local function AuctionWorld(ahOpen)
+    local world = Started({ gear = { [16] = 1 }, items = { [1] = { classID = 2, subclassID = 7 } },
+      names = { [12404] = "Dense Sharpening Stone" } })
+    world.searches, world.links = {}, {}
+    world.env.Auctionator = { API = { v1 = { MultiSearchExact = function(caller, terms)
+      world.searches[#world.searches + 1] = { caller, terms }
+    end } } }
+    world.env.AuctionHouseFrame = { IsShown = function() return ahOpen end }
+    world.env.IsShiftKeyDown = function() return true end
+    world.env.C_Item.GetItemInfo = function(id) return "Dense Sharpening Stone", "|Hitem:" .. id .. "|h[x]|h" end
+    world.env.HandleModifiedItemClick = function(link) world.links[#world.links + 1] = link return true end
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    for _, cell in ipairs(world.ns.UI.Cells()) do
+      if cell:GetAttribute("item1") == "item:12404" then world.stone = cell end
+    end
+    return world
+  end
+
+  T.it("keeps a shift-click from using the item", function()
+    local world = AuctionWorld(true)
+    T.truthy(world.stone, "no stone cell")
+    local shiftType = world.stone:GetAttribute("shift-type1")
+    T.truthy(shiftType ~= nil and shiftType ~= "item", "shift-click would use the item: " .. tostring(shiftType))
+  end)
+
+  T.it("searches Auctionator for the item on shift-click with the auction house open", function()
+    local world = AuctionWorld(true)
+    world.stone:GetScript("OnClick")(world.stone, "LeftButton", false)
+    T.eq(world.searches, { { "Buffy", { "Dense Sharpening Stone" } } })
+    T.eq(world.links, {})
+    T.eq(world.errors, {})
+  end)
+
+  T.it("links the item in chat on shift-click without the auction house", function()
+    local world = AuctionWorld(false)
+    world.stone:GetScript("OnClick")(world.stone, "LeftButton", false)
+    T.eq(world.searches, {})
+    T.eq(world.links, { "|Hitem:12404|h[x]|h" })
+  end)
+
+  T.it("does nothing extra on a plain click or on the key going down", function()
+    local world = AuctionWorld(true)
+    world.stone:GetScript("OnClick")(world.stone, "LeftButton", true)
+    world.env.IsShiftKeyDown = function() return false end
+    world.stone:GetScript("OnClick")(world.stone, "LeftButton", false)
+    T.eq(world.searches, {})
+  end)
 end)

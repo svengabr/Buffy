@@ -163,11 +163,33 @@ local function CellTooltip(self)
   end
   if item.zone then GameTooltip:AddLine(L.ZONE_NOTE, 0.7, 0.7, 0.7, true) end
   if (ns.Try(rawget(_G, "UnitLevel"), "player") or 60) < 60 then GameTooltip:AddLine(L.LEVEL_NOTE, 0.6, 0.6, 0.6, true) end
+  GameTooltip:AddLine(L.SHIFT_SEARCH, 0.4, 0.8, 1)
   if not ns.Char().compact then
     local pinned = (ns.Char().pins or {})[self.rowKey] == cell.id
     GameTooltip:AddLine(pinned and L.UNPIN or L.PIN, 0.4, 0.8, 1)
   end
   GameTooltip:Show()
+end
+
+-- Shift-click: with the auction house open, Auctionator searches for the item (exact name); otherwise the
+-- game's own shift-click (the item's link into the chat line, or into Blizzard's auction house search)
+local function Shown(name)
+  local frame = rawget(_G, name)
+  return type(frame) == "table" and ns.Try(frame.IsShown, frame) == true
+end
+
+function UI.SearchOrLink(id)
+  local C = rawget(_G, "C_Item") or {}
+  local name, link = ns.Try(C.GetItemInfo, id)
+  name = ns.Try(C.GetItemNameByID, id) or name
+  local auctionator = rawget(_G, "Auctionator")
+  local search = type(auctionator) == "table" and type(auctionator.API) == "table" and type(auctionator.API.v1) == "table"
+    and auctionator.API.v1.MultiSearchExact
+  if name and search and (Shown("AuctionHouseFrame") or Shown("AuctionFrame")) then
+    ns.SafeCall(search, ns.ADDON, { name })
+    return
+  end
+  if link then ns.Try(rawget(_G, "HandleModifiedItemClick"), link) end
 end
 
 local function TogglePin(rowKey, id)
@@ -179,6 +201,9 @@ end
 local function CreateCell(parent)
   local b = ns.CreateFrame("Button", nil, parent, "SecureActionButtonTemplate")
   b:RegisterForClicks("AnyUp", "AnyDown")
+  -- shift + left click is Buffy's own (auction house search): a type without a handler, so the secure code
+  -- does nothing and the item is not used
+  b:SetAttribute("shift-type1", "buffysearch")
   b:SetSize(ICON, ICON)
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetAllPoints()
@@ -208,9 +233,15 @@ local function CreateCell(parent)
   b.pin:SetHeight(2)
   b:SetScript("OnEnter", CellTooltip)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  -- right click (not secure: only the left button has an action): pin for the compact view
+  -- shift + left click: auction house search or chat link; right click (not secure: only the left button
+  -- has an action): pin for the compact view
   b:HookScript("OnClick", function(self, button, down)
-    if button ~= "RightButton" or down or not self.cell or ns.Char().compact then return end
+    if down or not self.cell then return end
+    if button == "LeftButton" and ns.Try(rawget(_G, "IsShiftKeyDown")) then
+      UI.SearchOrLink(self.cell.id)
+      return
+    end
+    if button ~= "RightButton" or ns.Char().compact then return end
     TogglePin(self.rowKey, self.cell.id)
     if lastRows and not InCombat() then UI.Render(lastRows, lastSpec) end
     if GameTooltip:IsOwned(self) then CellTooltip(self) end

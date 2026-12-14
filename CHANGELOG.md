@@ -7,3 +7,4 @@
   (one 2% crit bonus, class buffs, food by dish name, oil and imbue apart per hand), one-click use with oils and
   stones going straight onto the right hand, full and compact view, automatic show on raid entry and ready check,
   options window, minimap button, /buffy.
+- Shift-click an icon at the auction house: Auctionator searches for it (otherwise the item link goes into chat).

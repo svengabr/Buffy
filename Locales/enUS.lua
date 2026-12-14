@@ -83,6 +83,7 @@ ns.LocaleTables.enUS = {
   TAKEN = "The row is already held by %s",
   CLASH = "Adds nothing: %s already up",
   ZONE_NOTE = "Its 2%% bonus only works in Mount Hyjal, Hyjal Summit and the Barrow Deeps.",
+  SHIFT_SEARCH = "Shift-click: search in the auction house (Auctionator) or link in chat",
   PIN = "Right-click: show this one in the compact view",
   UNPIN = "Right-click: no longer pinned",
   LEVEL_NOTE = "Buffy is made for level 60 raids.",
