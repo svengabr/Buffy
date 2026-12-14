@@ -1,0 +1,147 @@
+-- Events: when to read the game anew, which spec, when to rebuild the board and when to show it.
+-- The board is a secure frame: in combat only colours, counts and cooldowns change (ns.UI.Update); a rebuild
+-- (ns.UI.Render) and any show or hide wait for PLAYER_REGEN_ENABLED. Every show/hide goes through here
+-- (Events.Show/Hide/Toggle), so Buffy knows whether it opened the board itself: only then it closes it on the pull.
+local _, ns = ...
+
+local Events = {}
+ns.Events = Events
+
+local DEBOUNCE = 0.2
+local pending, renderAfterCombat, queued = false, false, nil
+local spec, openedBy, lastInstance = nil, nil, nil
+
+local function InCombat() return ns.Try(rawget(_G, "InCombatLockdown")) == true end
+
+local function Auto(key)
+  local auto = ns.Char().auto
+  return not (type(auto) == "table" and auto[key] == false)
+end
+
+local function InRaid()
+  local _, kind = ns.Try(rawget(_G, "IsInInstance"))
+  return kind == "raid"
+end
+
+-- The board's options from the settings (Core/Board.lua opts)
+function Events.BoardOptions()
+  local char = ns.Char()
+  local carried = char.onlyCarried
+  return { optional = char.optional or {}, hidden = char.hidden or {},
+    onlyCarried = carried == "always" or (carried == "raid" and InRaid()) }
+end
+
+local function Decide()
+  local _, classFile = ns.Try(rawget(_G, "UnitClass"), "player")
+  local char = ns.Char()
+  local points = ns.GameTalents.Points()
+  local worn = classFile == "DRUID" and ns.State.Worn() or nil
+  spec = ns.Spec.Decide(classFile, points, worn, char.lastSpec, char.forcedSpec)
+  if spec and points then char.lastSpec = spec end
+  return spec
+end
+
+function Events.CurrentSpec()
+  return spec or Decide()
+end
+
+local function Run()
+  pending = false
+  if not ns.UI then return end
+  local rows = ns.Board.Build(ns.State.Read(), Events.CurrentSpec(), Events.BoardOptions())
+  if InCombat() then
+    ns.UI.Update(rows)
+    renderAfterCombat = true
+  else
+    ns.UI.Render(rows, Events.CurrentSpec())
+  end
+end
+
+-- Read the game and show the result a moment later (many events come in bursts)
+function Events.Refresh()
+  if pending then return end
+  pending = true
+  C_Timer.After(DEBOUNCE, function() ns.SafeCall(Run) end)
+end
+
+-- The talents or the worn gear changed, or the options' spec: decide the spec anew
+function Events.SpecChanged()
+  spec = nil
+  Decide()
+  Events.Refresh()
+end
+
+local function Apply(action, reason)
+  if not ns.UI then return end
+  if InCombat() then
+    queued = { action = action, reason = reason }
+    return
+  end
+  if action == "show" then
+    if not ns.UI.IsShown() then
+      openedBy = reason
+      ns.UI.Show(reason)
+      Events.Refresh()
+    elseif reason == "manual" then
+      openedBy = "manual"
+    end
+  elseif ns.UI.IsShown() then
+    openedBy = nil
+    ns.UI.Hide(reason)
+  end
+end
+
+function Events.Show(reason) Apply("show", reason or "manual") end
+function Events.Hide(reason) Apply("hide", reason or "manual") end
+function Events.Toggle()
+  if ns.UI and ns.UI.IsShown() then Events.Hide("manual") else Events.Show("manual") end
+end
+
+local function ZoneChanged()
+  local raid = InRaid()
+  if raid and lastInstance ~= "raid" and Auto("raid") then Events.Show("auto") end
+  lastInstance = raid and "raid" or "other"
+end
+
+local REFRESH = { BAG_UPDATE_DELAYED = true, BAG_UPDATE_COOLDOWN = true, GET_ITEM_INFO_RECEIVED = true,
+  UNIT_AURA = "player", UNIT_INVENTORY_CHANGED = "player" }
+local RESPEC = { TRAIT_CONFIG_UPDATED = true, ACTIVE_TALENT_GROUP_CHANGED = true, CHARACTER_POINTS_CHANGED = true,
+  PLAYER_EQUIPMENT_CHANGED = true }
+
+local frame = ns.CreateFrame("Frame")
+for event in pairs(REFRESH) do pcall(frame.RegisterEvent, frame, event) end
+for event in pairs(RESPEC) do pcall(frame.RegisterEvent, frame, event) end
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "READY_CHECK", "PLAYER_REGEN_DISABLED",
+  "PLAYER_REGEN_ENABLED" }) do
+  pcall(frame.RegisterEvent, frame, event)
+end
+
+frame:SetScript("OnEvent", function(_, event, arg1)
+  local unit = REFRESH[event]
+  if unit then
+    if unit == true or arg1 == unit then Events.Refresh() end
+  elseif RESPEC[event] then
+    Events.SpecChanged()
+  elseif event == "PLAYER_ENTERING_WORLD" then
+    Events.SpecChanged()
+    ZoneChanged()
+  elseif event == "ZONE_CHANGED_NEW_AREA" then
+    ZoneChanged()
+    Events.Refresh()
+  elseif event == "READY_CHECK" then
+    if Auto("readyCheck") then Events.Show("auto") end
+  elseif event == "PLAYER_REGEN_DISABLED" then
+    -- (fires before the lockdown begins: the board can still be hidden)
+    if openedBy == "auto" and Auto("closeOnPull") then Events.Hide("pull") end
+  elseif event == "PLAYER_REGEN_ENABLED" then
+    if queued then
+      local q = queued
+      queued = nil
+      Apply(q.action, q.reason)
+    end
+    if renderAfterCombat then
+      renderAfterCombat = false
+      Events.Refresh()
+    end
+  end
+end)

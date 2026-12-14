@@ -1,0 +1,141 @@
+-- Game/Events.lua: debounced refresh, combat-safe rendering, spec re-decision, automatic show and hide
+local T = ...
+
+local MAKE = dofile(T.testsDir .. "/wow.lua")
+local FILES = { "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Core/Runtime.lua",
+  "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Board.lua",
+  "Game/Talents.lua", "Game/State.lua", "Game/Events.lua" }
+
+-- A world whose UI only records what it was asked to do
+local function World(game)
+  local world = MAKE(T, { files = FILES, game = game })
+  local ui = { calls = {}, shown = false }
+  function ui.Render(rows, spec) ui.calls[#ui.calls + 1] = "render:" .. tostring(spec) end
+  function ui.Update() ui.calls[#ui.calls + 1] = "update" end
+  function ui.Show(reason) ui.shown = true ui.calls[#ui.calls + 1] = "show:" .. reason end
+  function ui.Hide(reason) ui.shown = false ui.calls[#ui.calls + 1] = "hide:" .. reason end
+  function ui.IsShown() return ui.shown end
+  world.ns.UI = ui
+  world.ui = ui
+  world.env.BuffyCharDB = {}
+  world.ns.GameTalents.Points = function() return world.points end
+  world.points = { 31, 20, 0 }
+  return world
+end
+
+local function Count(list, value)
+  local n = 0
+  for _, v in ipairs(list) do if v == value then n = n + 1 end end
+  return n
+end
+
+T.describe("Events", function()
+  T.it("renders once after the debounce", function()
+    local world = World()
+    world.Fire("BAG_UPDATE_DELAYED")
+    world.Fire("UNIT_AURA", "player")
+    T.eq(world.ui.calls, {})
+    world.RunTimers()
+    T.eq(world.ui.calls, { "render:WARRIOR_ARMS" })
+    T.eq(world.errors, {})
+  end)
+
+  T.it("ignores other units' auras", function()
+    local world = World()
+    world.Fire("UNIT_AURA", "raid3")
+    world.RunTimers()
+    T.eq(world.ui.calls, {})
+  end)
+
+  T.it("only updates in combat and renders after it", function()
+    local world = World()
+    world.game.combat = true
+    world.Fire("UNIT_AURA", "player")
+    world.RunTimers()
+    T.eq(world.ui.calls, { "update" })
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq(Count(world.ui.calls, "render:WARRIOR_ARMS"), 1)
+  end)
+
+  T.it("re-decides the spec after a talent change and saves it", function()
+    local world = World({ class = "MAGE" })
+    world.points = { 0, 0, 31 }
+    world.Fire("TRAIT_CONFIG_UPDATED")
+    world.RunTimers()
+    T.eq(world.ns.Events.CurrentSpec(), "MAGE_FROST")
+    T.eq(world.env.BuffyCharDB.lastSpec, "MAGE_FROST")
+    T.eq(world.ui.calls[#world.ui.calls], "render:MAGE_FROST")
+  end)
+
+  T.it("follows a forced spec from the options", function()
+    local world = World({ class = "DRUID" })
+    world.points = { 0, 31, 20 }
+    world.env.BuffyCharDB.forcedSpec = "DRUID_BEAR"
+    world.ns.Events.SpecChanged()
+    world.RunTimers()
+    T.eq(world.ns.Events.CurrentSpec(), "DRUID_BEAR")
+  end)
+
+  T.it("shows on ready check and hides on pull when auto-shown", function()
+    local world = World()
+    world.Fire("READY_CHECK")
+    T.eq(world.ui.shown, true)
+    world.Fire("PLAYER_REGEN_DISABLED")
+    T.eq(world.ui.shown, false)
+    T.eq(Count(world.ui.calls, "hide:pull"), 1)
+  end)
+
+  T.it("stays open on pull when opened by hand", function()
+    local world = World()
+    world.ns.Events.Toggle()
+    T.eq(world.ui.shown, true)
+    world.Fire("READY_CHECK")
+    world.Fire("PLAYER_REGEN_DISABLED")
+    T.eq(world.ui.shown, true)
+    world.ns.Events.Toggle()
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("queues a show requested in combat", function()
+    local world = World()
+    world.game.combat = true
+    world.Fire("READY_CHECK")
+    T.eq(world.ui.shown, false)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.ui.shown, true)
+  end)
+
+  T.it("shows when entering a raid, once per entry", function()
+    local world = World()
+    world.game.instance = "raid"
+    world.Fire("PLAYER_ENTERING_WORLD")
+    T.eq(world.ui.shown, true)
+    world.ns.Events.Toggle()
+    world.Fire("ZONE_CHANGED_NEW_AREA")
+    T.eq(world.ui.shown, false)
+    world.game.instance = "none"
+    world.Fire("ZONE_CHANGED_NEW_AREA")
+    world.game.instance = "raid"
+    world.Fire("ZONE_CHANGED_NEW_AREA")
+    T.eq(world.ui.shown, true)
+  end)
+
+  T.it("does nothing automatic when the toggles are off", function()
+    local world = World()
+    world.env.BuffyCharDB.auto = { raid = false, readyCheck = false, closeOnPull = false }
+    world.game.instance = "raid"
+    world.Fire("PLAYER_ENTERING_WORLD")
+    world.Fire("READY_CHECK")
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("refreshes when item data arrives", function()
+    local world = World()
+    world.Fire("GET_ITEM_INFO_RECEIVED", 13510, true)
+    world.RunTimers()
+    T.eq(world.ui.calls, { "render:WARRIOR_ARMS" })
+  end)
+end)

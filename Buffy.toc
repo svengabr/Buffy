@@ -21,4 +21,5 @@ Core\Spec.lua
 Core\Board.lua
 Game\Talents.lua
 Game\State.lua
+Game\Events.lua
 Core\Init.lua
