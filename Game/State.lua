@@ -73,10 +73,27 @@ function State.Gear()
   return gear
 end
 
--- Temporary weapon enchants per hand: { MH = { enchant, expires }, OH = ... }
+-- Temporary weapon enchants. Forever's C_Item.GetWeaponEnchantInfo(slot) lists every enchant of a weapon with
+-- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll): keyed by group then
+-- ({ WEAPON_MH = { enchant, expires }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
+-- and Core/Board.lua guesses the group.
+local IMBUE = 3
 local function Weapon(now)
-  local hasMH, mhMs, _, mhID, hasOH, ohMs, _, ohID = ns.Try(rawget(_G, "GetWeaponEnchantInfo"))
   local weapon = {}
+  local list = Api("C_Item", "GetWeaponEnchantInfo")
+  if list then
+    for slot, hand in pairs({ [0] = "MH", [1] = "OH" }) do
+      for _, info in ipairs(ns.Try(list, slot) or {}) do
+        if type(info) == "table" and info.hasEnchant and not ns.AnySecret(info.enchantType, info.timeLeft, info.enchantID) then
+          local group = (info.enchantType == IMBUE and "IMBUE_" or "WEAPON_") .. hand
+          weapon[group] = { enchant = info.enchantID,
+            expires = type(info.timeLeft) == "number" and now + info.timeLeft / 1000 or nil }
+        end
+      end
+    end
+    return weapon
+  end
+  local hasMH, mhMs, _, mhID, hasOH, ohMs, _, ohID = ns.Try(rawget(_G, "GetWeaponEnchantInfo"))
   if hasMH and not ns.AnySecret(mhMs, mhID) then
     weapon.MH = { enchant = mhID, expires = type(mhMs) == "number" and now + mhMs / 1000 or nil }
   end

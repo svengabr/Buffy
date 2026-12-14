@@ -173,6 +173,9 @@ return function(T, opts)
     end,
     GetProfessionInfo = function(i) local p = game.professions[i] return p.name, 0, 300, 300, 0, 0, p.skillLine end,
   }
+  if game.weaponEnchants then
+    env.C_Item.GetWeaponEnchantInfo = function(slot) return game.weaponEnchants[slot] or {} end
+  end
   if game.traits then
     env.C_ClassTalents = { GetActiveConfigID = function() return 7 end }
     env.C_Traits = {

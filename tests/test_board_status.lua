@@ -142,6 +142,15 @@ T.describe("Board status", function()
     T.eq(RowOf(rows, "IMBUE_MH").status, "missing")
   end)
 
+  T.it("fills weapon and imbue rows of the same hand apart when the client tells them apart", function()
+    local rows = Build(State({ gear = { MH = "blade", OH = "blade" },
+      weapon = { IMBUE_OH = { enchant = 2630, expires = 2800 } } }), "ROGUE_COMBAT", {})
+    T.eq(RowOf(rows, "IMBUE_OH").status, "active")
+    local rows2 = Build(State({ weapon = { WEAPON_MH = { enchant = 1643, expires = 2800 } } }), "WARLOCK_AFFLI", {})
+    T.eq(RowOf(rows2, "WEAPON_MH").status, "active")
+    T.eq(RowOf(rows2, "IMBUE_MH").status, "missing")
+  end)
+
   T.it("fills the weapon row for a warrior's unknown enchant", function()
     local rows = Build(State({ weapon = { MH = { enchant = 77, expires = 2800 } } }), "WARRIOR_FURY", {})
     T.eq(RowOf(rows, "WEAPON_MH").status, "active")

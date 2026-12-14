@@ -2,7 +2,7 @@
 -- their status. No WoW calls here; tests/test_board_*.lua drive it with hand-made states.
 --
 -- state = { now, auras = { [spellID] = { name, expires } }, auraNames = { [name] = { spellID, expires } },
---   count = function(itemID) -> n, weapon = { MH = { enchant, expires }|nil, OH = ... },
+--   count = function(itemID) -> n, weapon = { WEAPON_MH|IMBUE_MH|WEAPON_OH|IMBUE_OH|MH|OH = { enchant, expires } },
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
 --   engineer = bool, itemName = function(itemID) -> string|nil, wellFedName = string|nil,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } } }
@@ -163,8 +163,21 @@ function Board.Occupy(state, class)
       end
     end
   end
+  local weapon = state.weapon or {}
+  -- an enchant of a known kind (Forever's C_Item.GetWeaponEnchantInfo): the item with that enchant ID, else the hand
+  for _, group in ipairs({ "WEAPON_MH", "WEAPON_OH", "IMBUE_MH", "IMBUE_OH" }) do
+    local enchant = weapon[group]
+    if enchant then
+      local holder = { weapon = GROUPS[group].hand, expires = Time(enchant.expires) }
+      for _, id in ipairs(GROUPS[group].order) do
+        if ITEMS[id].enchant ~= nil and ITEMS[id].enchant == enchant.enchant then holder.item, holder.weapon = id, nil end
+      end
+      occ[group] = holder
+    end
+  end
+  -- one enchant per hand (the older API): its item if known, else IMBUE_* for rogues and warlocks, WEAPON_* else
   for _, hand in ipairs({ "MH", "OH" }) do
-    local enchant = (state.weapon or {})[hand]
+    local enchant = weapon[hand]
     if enchant then
       local found
       for id, item in pairs(ITEMS) do

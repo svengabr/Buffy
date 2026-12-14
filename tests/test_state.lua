@@ -78,6 +78,20 @@ T.describe("Game state", function()
     T.eq(state.weapon.OH, nil)
   end)
 
+  T.it("reads oil and poison on the same hand apart through C_Item.GetWeaponEnchantInfo", function()
+    local world = World({ weaponEnchants = {
+      [0] = { { hasEnchant = true, enchantType = 2, timeLeft = 1800000, enchantID = 1643 },
+        { hasEnchant = true, enchantType = 3, timeLeft = 600000, enchantID = 323 } },
+      [1] = { { hasEnchant = true, enchantType = 3, timeLeft = 900000, enchantID = 2630 } },
+      [2] = {} } })
+    local weapon = world.ns.State.Read().weapon
+    T.eq(weapon.WEAPON_MH, { enchant = 1643, expires = 1000 + 1800 })
+    T.eq(weapon.IMBUE_MH, { enchant = 323, expires = 1000 + 600 })
+    T.eq(weapon.IMBUE_OH, { enchant = 2630, expires = 1000 + 900 })
+    T.eq(weapon.WEAPON_OH, nil)
+    T.eq(weapon.MH, nil)
+  end)
+
   T.it("counts bags and knows engineers", function()
     local world = World({ bags = { [13510] = 2 }, professions = { { name = "Mining", skillLine = 186 },
       { name = "Engineering", skillLine = 202 } } })
