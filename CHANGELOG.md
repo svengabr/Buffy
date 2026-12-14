@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 - First version: spec detection through the trait system (feral cat or bear by gear), rows and picks from the
   Wowhead Forever guides for all 28 specs with alternatives of the same stacking group, Forever stacking rules

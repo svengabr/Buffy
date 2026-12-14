@@ -1,18 +1,48 @@
 # Buffy
 
-Raid consumable checklist for **WoW Forever**. Buffy detects your class and talent spec and shows, row by row,
+**Raid consumable checklist for WoW Forever.** Buffy reads your class and talent spec and shows, row by row,
 the flasks, elixirs, food, weapon buffs and potions the Wowhead Forever guide for your spec recommends, with
-alternatives from the same stacking group. Green: active. Yellow: in your bags. Red: missing. Click an icon to
-use it.
+alternatives from the same stacking group. One click uses an item.
 
-Successor of ElixirBoard, written from scratch. License: GPL-3.0-or-later.
+- **Your spec, automatically.** Buffy reads your talents (a feral druid's gear tells bear from cat). Pick a spec
+  in the options if you play something else today.
+- **Only what exists in Forever.** Every item is checked against Forever's own data. No Zanza, no Classic leftovers.
+- **Forever's stacking rules.** One row per stacking group: one flask, one elixir per stat, one Well Fed, Dragonbreath
+  Chili on top, one drink, one Blasted Lands buff, oil and imbue per weapon. Only one 2% crit bonus from elixirs
+  counts: Buffy marks the part of an elixir that would add nothing, and Arcane Intellect or Prayer of Spirit fill
+  their row.
+- **Status at a glance.** Green: the buff is up, with the time left. Yellow: in your bags, not up yet. Red: missing.
+  Potions, healthstones, runes and explosives show how many you carry and their shared cooldown.
+- **One click.** Click an icon to drink, eat or use it. Oils, stones and poisons go straight onto the right weapon.
+  Shift-click at the auction house searches the item with Auctionator.
+- **Three layouts.** The full view with every row and alternative, a slim column next to your raid frames, or a
+  bar above your action bars. Background opacity, border, icon size and more under Options → Layout.
+- **Shows up when it matters.** On entering a raid and on a ready check, and gone again on the pull (only if it
+  opened itself).
+
+## Commands
+
+- `/buffy` – show or hide the board (also the minimap button and a key binding)
+- `/buffy options` – options
+- `/buffy reset` – put the board back in the middle
+- `/buffy debug` – what Buffy read: talents, spec, buffs, weapon enchants (please add it to bug reports)
+- `/buffy scan` – consumables in your bags Buffy does not know
+
+## Languages
+
+English and German. Item names come from your game client.
+
+## Sources
+
+The recommendations follow the Wowhead WoW Forever class guides ("Enchants & Consumables") and Wowhead's
+"Consumables & Elixir Stacking" guide. Successor of ElixirBoard, written from scratch.
 
 ## Development
 
 ```
-luajit tests/run.lua                 # all tests
-luajit tests/run.lua test_board_rows.lua
-python tools/verify_items.py         # item IDs and buff spells against Wowhead's Forever data
+luajit tests/run.lua                    # all tests
+python tools/verify_items.py            # items and buff spells against Wowhead's Forever data
+python tools/package.py 0.1.0           # dist/Buffy-0.1.0.zip, as the packager builds it
 ```
 
-Design: `docs/superpowers/specs/2026-12-14-buffy-design.md`. Wowhead guide extracts: `research/wowhead/`.
+Design: `docs/superpowers/specs/`. Release: `docs/curseforge.md`. License: GPL-3.0-or-later.

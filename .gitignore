@@ -2,3 +2,4 @@ CLAUDE.local.md
 .superpowers/
 *.zip
 __pycache__/
+dist/

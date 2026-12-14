@@ -1,0 +1,14 @@
+package-as: Buffy
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - tools
+  - docs
+  - research
+  - .github
+  - .gitattributes
+  - .gitignore
