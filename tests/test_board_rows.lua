@@ -157,6 +157,32 @@ T.describe("Board rows", function()
     T.eq(Ids(RowOf(Build(State({ gear = { MH = "blade", ranged = "gun" } }), "HUNTER_MM", opts), "AMMO")), { 274388 })
   end)
 
+  T.it("offers a bear the guide's flasks only, no caster flasks", function()
+    T.eq(Ids(RowOf(Build(State({ gear = { MH = "staff" } }), "DRUID_BEAR", {}), "FLASK")), { 13510, 274275, 13513, 13506 })
+  end)
+
+  T.it("keeps intellect and spirit crit elixirs out of the agility row", function()
+    for _, spec in ipairs({ "DRUID_BEAR", "ROGUE_COMBAT", "WARRIOR_FURY", "HUNTER_BM" }) do
+      local ids = Ids(RowOf(Build(State(), spec, {}), "AGICRIT"))
+      for _, id in ipairs({ 250337, 250338, 250348 }) do T.truthy(not Has(ids, id), spec .. " offers " .. id) end
+    end
+    T.eq(Ids(RowOf(Build(State(), "DRUID_BEAR", {}), "AGICRIT")), { 13452, 9187, 250328 })
+  end)
+
+  T.it("still offers Greater Defense in the health and armor row", function()
+    T.eq(Ids(RowOf(Build(State(), "DRUID_BEAR", {}), "HEALTHARMOR")), { 250329, 250335, 13445 })
+  end)
+
+  T.it("keeps every crit elixir a mage's guide names", function()
+    T.eq(Ids(RowOf(Build(State(), "MAGE_ARCANE", {}), "CRIT")), { 250338, 250351, 250337, 250348, 13452 })
+  end)
+
+  T.it("offers the cat familiar scroll to casters only", function()
+    local opts = { optional = { SCROLL = true } }
+    T.eq(Ids(RowOf(Build(State(), "DRUID_BEAR", opts), "SCROLL")), { 10305 })
+    T.eq(Ids(RowOf(Build(State(), "MAGE_FROST", opts), "SCROLL")), { 10305, 277493 })
+  end)
+
   T.it("returns no rows for an unknown spec", function()
     T.eq(Build(State(), "NOPE", {}), {})
   end)

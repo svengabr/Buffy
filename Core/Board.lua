@@ -77,8 +77,9 @@ local function HomeRow(item, rows)
   end
 end
 
--- The item IDs of a row: its picks, then the items of its groups in group order that land in this row and
--- keep to the families of the picks
+-- The item IDs of a row: its picks, then the items of its groups in group order that land in this row, have
+-- their main effect in it (no Owl in an agility + crit row) and keep to the families of the picks. A group
+-- marked picksOnly (flasks: the guides name every fitting one) takes no alternatives.
 local function Candidates(row, rows)
   local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
   local list, seen, families = {}, {}, nil
@@ -92,11 +93,13 @@ local function Candidates(row, rows)
     end
   end
   local hand = HandOf(row)
+  if GROUPS[row.groups[1]].picksOnly then return list end
   for _, group in ipairs(row.groups) do
     for _, id in ipairs(GROUPS[group].order) do
       local item = ITEMS[id]
       local home = hand and row or HomeRow(item, rows)
-      if not seen[id] and home == row and (not families or families[item.family]) then
+      if not seen[id] and home == row and Has(row.groups, item.effects[1].group)
+        and (not families or families[item.family]) then
         list[#list + 1] = id
         seen[id] = true
       end

@@ -23,7 +23,7 @@ local SITUATIONAL = { 3387, 5634, 20008, 2459, 13457, 13456, 13458, 13459, 13461
   250951, 250950 }
 local SITUATIONAL_CASTER = { 250954, 3387, 5634, 20008, 2459, 13457, 13456, 13458, 13459, 13461, 13460, 9224, 250955 }
 local EXPLOSIVES = { 10646, 18641, 260814, 260817, 18588 }
-local SCROLLS = { 10305, 277493 }
+local SCROLLS_BY_ROLE = { CASTER = { 10305, 277493 }, HEALER = { 10305, 277493 } } -- (others: protection only)
 
 local SPECS = {}
 ns.Data.SPECS = SPECS
@@ -37,7 +37,7 @@ local function Merge(...)
 end
 
 local function Spec(key, class, role, path, picks)
-  picks = Merge({ BLASTED = BLASTED_BY_ROLE[role], SCROLL = SCROLLS, EXPLOSIVE = EXPLOSIVES,
+  picks = Merge({ BLASTED = BLASTED_BY_ROLE[role], SCROLL = SCROLLS_BY_ROLE[role] or { 10305 }, EXPLOSIVE = EXPLOSIVES,
     SITUATIONAL = (role == "CASTER" or role == "HEALER") and SITUATIONAL_CASTER or SITUATIONAL }, picks)
   if class == "HUNTER" then picks.AMMO = picks.AMMO or { 274387, 274388 } end
   local rows = {}
@@ -170,7 +170,7 @@ Spec("DRUID_CAT", "DRUID", "MELEE", "druid/feral/enchants-consumables-pve-dps", 
   ALCOHOL = { 18284, 21151, 18269 }, BLASTED = { 8412, 8410 }, ENEMYDMG = { 9088 }, CHILI = { 12217 },
   EXPLOSIVE = { 10646, 260814, 260817 } })
 Spec("DRUID_BEAR", "DRUID", "TANK", "druid/feral/enchants-consumables-pve-tank", Merge(STR_MELEE, {
-  FLASK = { 13510, 274275, 13513 }, ENEMYDMG = { 9088 }, MANAREGEN = { 250341, 250336 },
+  FLASK = { 13510, 274275, 13513, 13506 }, ENEMYDMG = { 9088 }, MANAREGEN = { 250341, 250336 },
   FOOD = { 250081, 250068, 250070, 250071 }, CHILI = { 12217 }, ALCOHOL = { 21151, 227286, 18269, 21114 },
   BLASTED = { 8411, 8412, 8410 }, WEAPON_MH = { 12643, 12404 }, POTION = { 13455, 13442, 5633, 13446, 241650 },
   RUNE = { 9421, 11951, 7676, 20520, 12662, 11952 } }))

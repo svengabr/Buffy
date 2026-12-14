@@ -25,6 +25,9 @@ G.RUNE = { kind = "stock", cooldown = "RUNE", order = {} }
 G.EXPLOSIVE = { kind = "stock", cooldown = "EXPLOSIVE", order = {} }
 G.AMMO = { kind = "stock", order = {} }
 
+-- every guide names all the flasks that fit its spec: no other flask as an alternative
+G.FLASK.picksOnly = true
+
 -- Arcane Intellect, Arcane Brilliance; Divine Spirit, Prayer of Spirit (all ranks)
 G.INTELLECT.classBuffs = { 1459, 1460, 1461, 10156, 10157, 23028 }
 G.SPIRIT.classBuffs = { 14752, 14818, 14819, 27841, 27681 }

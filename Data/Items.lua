@@ -37,6 +37,7 @@ Item(274274, { { group = "FLASK", spell = 1293741 } }, { zone = true }) -- Flask
 Item(274273, { { group = "FLASK", spell = 1293740 } }, { zone = true }) -- Flask of Natural Accuracy
 Item(274276, { { group = "FLASK", spell = 1293743 } }, { zone = true }) -- Flask of Natural Swiftness
 Item(13513, { { group = "FLASK", spell = 17629 } }) -- Flask of Chromatic Resistance
+Item(13506, { { group = "FLASK", spell = 17624 } }) -- Flask of Petrification
 
 -- Elixirs and Juju, one per stat; the +2% crit part of five elixirs counts once
 Item(12451, { { group = "STRENGTH", spell = 16323 } }) -- Juju Power
@@ -128,8 +129,8 @@ Item(277502, { { group = "IMBUE_MH" } }, { family = "scroll", weapon = "staff", 
 Item(277500, { { group = "IMBUE_MH" } }, { family = "scroll", weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Flame
 
 -- Scrolls
-Item(10305, { { group = "SCROLL", spell = 12175 } }) -- Scroll of Protection IV
-Item(277493, { { group = "SCROLL", spell = 1302303 } }) -- Scroll of Cat Familiar
+Item(10305, { { group = "SCROLL", spell = 12175 } }, { family = "armor" }) -- Scroll of Protection IV
+Item(277493, { { group = "SCROLL", spell = 1302303 } }, { family = "int" }) -- Scroll of Cat Familiar
 
 -- Potions (one 2 min cooldown for all)
 Item(13442, { { group = "POTION" } }, { family = "rage", classes = { WARRIOR = true, DRUID = true } }) -- Mighty Rage Potion
