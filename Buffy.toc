@@ -19,6 +19,7 @@ Data\Specs.lua
 Core\Runtime.lua
 Core\Spec.lua
 Core\Board.lua
+Core\Layout.lua
 Game\Talents.lua
 Game\State.lua
 Game\Events.lua
