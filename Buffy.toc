@@ -18,4 +18,5 @@ Data\Items.lua
 Data\Specs.lua
 Core\Runtime.lua
 Core\Spec.lua
+Core\Board.lua
 Core\Init.lua
