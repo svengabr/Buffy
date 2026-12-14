@@ -92,10 +92,7 @@
  },
  "2459": {
   "name": "Swiftness Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=2379/speed\" class=\"q2\">Increases run speed by 50% for 15 sec.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=2379/speed\" class=\"q2\">Increases run speed by 50% for 15 sec.</a>"
  },
  "2684": {
   "name": "Coyote Steak",
@@ -183,10 +180,7 @@
  },
  "3387": {
   "name": "Limited Invulnerability Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3169/invulnerability\" class=\"q2\">Imbiber is immune to physical attacks for the next 6 sec.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3169/invulnerability\" class=\"q2\">Imbiber is immune to physical attacks for the next 6 sec.</a>"
  },
  "3390": {
   "name": "Elixir of Lesser Agility",
@@ -239,10 +233,7 @@
  },
  "3824": {
   "name": "Shadow Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3594/shadow-oil\" class=\"q2\">When applied to a melee weapon it gives a 15% chance of casting Shadowbolt III at the opponent when it hits. &nbsp;Lasts 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3594/shadow-oil\" class=\"q2\">When applied to a melee weapon it gives a 15% chance of casting Shadowbolt III at the opponent when it hits. &nbsp;Lasts 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "3825": {
   "name": "Elixir of Lesser Fortitude",
@@ -253,10 +244,7 @@
  },
  "3826": {
   "name": "Troll's Blood Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3223/trolls-blood-elixir\" class=\"q2\">Regenerate 12 health every 5 sec for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3223/trolls-blood-elixir\" class=\"q2\">Regenerate 12 health every 5 sec for 1 hour.</a>"
  },
  "3827": {
   "name": "Mana Potion",
@@ -267,10 +255,7 @@
  },
  "3829": {
   "name": "Frost Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3595/frost-oil\" class=\"q2\">When applied to a melee weapon it gives a 10% chance of casting Frostbolt at the opponent when it hits. &nbsp;Lasts 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=3595/frost-oil\" class=\"q2\">When applied to a melee weapon it gives a 10% chance of casting Frostbolt at the opponent when it hits. &nbsp;Lasts 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "3928": {
   "name": "Superior Healing Potion",
@@ -316,10 +301,7 @@
  },
  "5206": {
   "name": "Bogling Root",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=5665/fury-of-the-bogling\" class=\"q2\">Increases physical damage by 1 for 10 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=5665/fury-of-the-bogling\" class=\"q2\">Increases physical damage by 1 for 10 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "5237": {
   "name": "Mind-numbing Poison",
@@ -365,17 +347,11 @@
  },
  "5513": {
   "name": "Mana Jade",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10052/replenish-mana\" class=\"q2\">Restores 550 to 650 mana.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10052/replenish-mana\" class=\"q2\">Restores 550 to 650 mana.</a>"
  },
  "5514": {
   "name": "Mana Agate",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=5405/replenish-mana\" class=\"q2\">Restores 375 to 425 mana.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=5405/replenish-mana\" class=\"q2\">Restores 375 to 425 mana.</a>"
  },
  "5522": {
   "name": "Spellstone",
@@ -393,17 +369,11 @@
  },
  "5633": {
   "name": "Great Rage Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=6613/great-rage\" class=\"q2\">Increases Rage by 30 to 60.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=6613/great-rage\" class=\"q2\">Increases Rage by 30 to 60.</a>"
  },
  "5634": {
   "name": "Free Action Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=6615/free-action\" class=\"q2\">Makes you immune to Stun and Movement Impairing effects for the next 30 sec. &nbsp; Does not remove effects already on the imbiber.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=6615/free-action\" class=\"q2\">Makes you immune to Stun and Movement Impairing effects for the next 30 sec. &nbsp; Does not remove effects already on the imbiber.</a>"
  },
  "6037": {
   "name": "Truesilver Bar",
@@ -435,10 +405,7 @@
  },
  "6373": {
   "name": "Elixir of Fire Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=7844/fire-power\" class=\"q2\">Increases spell fire damage by up to 10 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=7844/fire-power\" class=\"q2\">Increases spell fire damage by up to 10 for 1 hour.</a>"
  },
  "6662": {
   "name": "Elixir of Giant Growth",
@@ -463,10 +430,7 @@
  },
  "7676": {
   "name": "Thistle Tea",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=9512/restore-energy\" class=\"q2\">Instantly restores 100 energy.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=9512/restore-energy\" class=\"q2\">Instantly restores 100 energy.</a>"
  },
  "7910": {
   "name": "Star Ruby",
@@ -498,17 +462,11 @@
  },
  "8007": {
   "name": "Mana Citrine",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10057/replenish-mana\" class=\"q2\">Restores 775 to 925 mana.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10057/replenish-mana\" class=\"q2\">Restores 775 to 925 mana.</a>"
  },
  "8008": {
   "name": "Mana Ruby",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10058/replenish-mana\" class=\"q2\">Restores 1000 to 1200 mana.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=10058/replenish-mana\" class=\"q2\">Restores 1000 to 1200 mana.</a>"
  },
  "8079": {
   "name": "Conjured Crystal Water",
@@ -533,38 +491,23 @@
  },
  "8410": {
   "name": "R.O.I.D.S.",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10667/rage-of-ages\" class=\"q2\">Increases Strength by 25 when consumed. Effect lasts for 60 minutes.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10667/rage-of-ages\" class=\"q2\">Increases Strength by 25 when consumed. Effect lasts for 60 minutes.</a>"
  },
  "8411": {
   "name": "Lung Juice Cocktail",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10668/spirit-of-boar\" class=\"q2\">Increases Stamina by 25 when consumed. Effect lasts for 60 minutes.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10668/spirit-of-boar\" class=\"q2\">Increases Stamina by 25 when consumed. Effect lasts for 60 minutes.</a>"
  },
  "8412": {
   "name": "Ground Scorpok Assay",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10669/strike-of-the-scorpok\" class=\"q2\">Increases Agility by 25 when consumed. Effect lasts for 60 minutes.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10669/strike-of-the-scorpok\" class=\"q2\">Increases Agility by 25 when consumed. Effect lasts for 60 minutes.</a>"
  },
  "8423": {
   "name": "Cerebral Cortex Compound",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10692/infallible-mind\" class=\"q2\">Increases Intellect by 25 when consumed. Effect lasts for 60 minutes.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10692/infallible-mind\" class=\"q2\">Increases Intellect by 25 when consumed. Effect lasts for 60 minutes.</a>"
  },
  "8424": {
   "name": "Gizzard Gum",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10693/spiritual-domination\" class=\"q2\">Increases Spirit by 25 when consumed. Effect lasts for 60 minutes.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=10693/spiritual-domination\" class=\"q2\">Increases Spirit by 25 when consumed. Effect lasts for 60 minutes.</a>"
  },
  "8766": {
   "name": "Morning Glory Dew",
@@ -631,10 +574,7 @@
  },
  "8928": {
   "name": "Instant Poison VI",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11340/instant-poison-vi\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 20% chance of poisoning the enemy which instantly inflicts 91 to 121 Nature damage. &nbsp;250 charges. (Proc chance: 20%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11340/instant-poison-vi\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 20% chance of poisoning the enemy which instantly inflicts 91 to 121 Nature damage. &nbsp;250 charges. (Proc chance: 20%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "8949": {
   "name": "Elixir of Agility",
@@ -652,10 +592,7 @@
  },
  "8985": {
   "name": "Deadly Poison IV",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11356/deadly-poison-iv\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 30% chance of poisoning the enemy for 96 Nature damage over 12 sec. &nbsp;Stacks up to 5 times on a single target. &nbsp;240 charges. (Proc chance: 30%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11356/deadly-poison-iv\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 30% chance of poisoning the enemy for 96 Nature damage over 12 sec. &nbsp;Stacks up to 5 times on a single target. &nbsp;240 charges. (Proc chance: 30%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "9036": {
   "name": "Magic Resistance Potion",
@@ -666,31 +603,19 @@
  },
  "9088": {
   "name": "Gift of Arthas",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11371/gift-of-arthas\" class=\"q2\">Increases resistance to shadow by 10. &nbsp;If an enemy strikes the imbiber, the attacker has a 30% chance of being inflicted with disease that increases their damage taken by 8 for 3 min. &nbsp;Lasts for 1 hour. (Proc chance: 30%)</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11371/gift-of-arthas\" class=\"q2\">Increases resistance to shadow by 10. &nbsp;If an enemy strikes the imbiber, the attacker has a 30% chance of being inflicted with disease that increases their damage taken by 8 for 3 min. &nbsp;Lasts for 1 hour. (Proc chance: 30%)</a>"
  },
  "9155": {
   "name": "Arcane Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11390/arcane-elixir\" class=\"q2\">Increases spell damage by up to 20 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11390/arcane-elixir\" class=\"q2\">Increases spell damage by up to 20 for 1 hour.</a>"
  },
  "9172": {
   "name": "Invisibility Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11392/invisibility\" class=\"q2\">Gives the imbiber invisibility for 18 sec.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11392/invisibility\" class=\"q2\">Gives the imbiber invisibility for 18 sec.</a>"
  },
  "9179": {
   "name": "Elixir of Greater Intellect",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11396/greater-intellect\" class=\"q2\">Increases Intellect by 25 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11396/greater-intellect\" class=\"q2\">Increases Intellect by 25 for 1 hour.</a>"
  },
  "9185": {
   "name": "Tablet of Frost Resistance Totem II",
@@ -708,38 +633,23 @@
  },
  "9187": {
   "name": "Elixir of Greater Agility",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11334/greater-agility\" class=\"q2\">Increases Agility by 25 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11334/greater-agility\" class=\"q2\">Increases Agility by 25 for 1 hour.</a>"
  },
  "9206": {
   "name": "Elixir of Greater Strength",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11405/greater-strength\" class=\"q2\">Increases your Strength by 25 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11405/greater-strength\" class=\"q2\">Increases your Strength by 25 for 1 hour.</a>"
  },
  "9224": {
   "name": "Potion of Demon Slaying",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11406/potion-of-demon-slaying\" class=\"q2\">Increases Attack Power by 180 against Demons. &nbsp;Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11406/potion-of-demon-slaying\" class=\"q2\">Increases Attack Power by 180 against Demons. &nbsp;Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "9264": {
   "name": "Elixir of Shadow Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11474/shadow-power\" class=\"q2\">Increases spell shadow damage by up to 40 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11474/shadow-power\" class=\"q2\">Increases spell shadow damage by up to 40 for 1 hour.</a>"
  },
  "9421": {
   "name": "Major Healthstone",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=11732/major-healthstone\" class=\"q2\">Instantly restores 1800 life.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=11732/major-healthstone\" class=\"q2\">Instantly restores 1800 life.</a>"
  },
  "10026": {
   "name": "Black Mageweave Boots",
@@ -750,10 +660,7 @@
  },
  "10305": {
   "name": "Scroll of Protection IV",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=12175/armor\" class=\"q2\">Increases the target's Armor by 240 for 30 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=12175/armor\" class=\"q2\">Increases the target's Armor by 240 for 30 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "10505": {
   "name": "Solid Blasting Powder",
@@ -785,10 +692,7 @@
  },
  "10646": {
   "name": "Goblin Sapper Charge",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=13241/goblin-sapper-charge\" class=\"q2\">Explodes when triggered dealing 450 to 750 Fire damage to all enemies nearby and 375 to 625 damage to you.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=13241/goblin-sapper-charge\" class=\"q2\">Explodes when triggered dealing 450 to 750 Fire damage to all enemies nearby and 375 to 625 damage to you.</a>"
  },
  "10724": {
   "name": "Gnomish Rocket Boots",
@@ -848,17 +752,11 @@
  },
  "11951": {
   "name": "Whipper Root Tuber",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15700/whipper-root-tuber\" class=\"q2\">Restores 875 to 1125 health.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15700/whipper-root-tuber\" class=\"q2\">Restores 875 to 1125 health.</a>"
  },
  "11952": {
   "name": "Night Dragon's Breath",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15701/night-dragons-breath\" class=\"q2\">Restores 394 to 456 mana and 492 to 570 health.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15701/night-dragons-breath\" class=\"q2\">Restores 394 to 456 mana and 492 to 570 health.</a>"
  },
  "12210": {
   "name": "Roast Raptor",
@@ -869,10 +767,7 @@
  },
  "12217": {
   "name": "Dragonbreath Chili",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15852/dragonbreath-chili\" class=\"q2\">Occasionally belch flame at enemies struck in melee for the next 10 min. (Proc chance: 5%, 10s cooldown)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=15852/dragonbreath-chili\" class=\"q2\">Occasionally belch flame at enemies struck in melee for the next 10 min. (Proc chance: 5%, 10s cooldown)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "12218": {
   "name": "Monster Omelet",
@@ -890,31 +785,19 @@
  },
  "12404": {
   "name": "Dense Sharpening Stone",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16138/sharpen-blade-v\" class=\"q2\">Increase sharp weapon damage by 8 for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16138/sharpen-blade-v\" class=\"q2\">Increase sharp weapon damage by 8 for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "12451": {
   "name": "Juju Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16323/juju-power\" class=\"q2\">Increases the target's Strength by 30 for 30 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16323/juju-power\" class=\"q2\">Increases the target's Strength by 30 for 30 min.</a>"
  },
  "12460": {
   "name": "Juju Might",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16329/juju-might\" class=\"q2\">Increases attack power by 40 for 10 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16329/juju-might\" class=\"q2\">Increases attack power by 40 for 10 min.</a>"
  },
  "12643": {
   "name": "Dense Weightstone",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16622/enhance-blunt-weapon-v\" class=\"q2\">Increase the damage of a blunt weapon by 8 for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16622/enhance-blunt-weapon-v\" class=\"q2\">Increase the damage of a blunt weapon by 8 for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "12645": {
   "name": "Thorium Shield Spike",
@@ -925,24 +808,15 @@
  },
  "12662": {
   "name": "Demonic Rune",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16666/demonic-rune\" class=\"q2\">Restores 900 to 1500 mana at the cost of 600 to 1000 life.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=16666/demonic-rune\" class=\"q2\">Restores 900 to 1500 mana at the cost of 600 to 1000 life.</a>"
  },
  "12820": {
   "name": "Winterfall Firewater",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17038/winterfall-firewater\" class=\"q2\">Increases your melee attack power by 35 and size for 30 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17038/winterfall-firewater\" class=\"q2\">Increases your melee attack power by 35 and size for 30 min.</a>"
  },
  "13180": {
   "name": "Stratholme Holy Water",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17291/stratholme-holy-water\" class=\"q2\">Inflicts between 438 and 562 damage to Undead in a 10 yard radius.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17291/stratholme-holy-water\" class=\"q2\">Inflicts between 438 and 562 damage to Undead in a 10 yard radius.</a>"
  },
  "13423": {
   "name": "Stonescale Oil",
@@ -953,10 +827,7 @@
  },
  "13442": {
   "name": "Mighty Rage Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17528/mighty-rage\" class=\"q2\">Increases Rage by 45 to 75 and increases Strength by 60 for 20 sec.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17528/mighty-rage\" class=\"q2\">Increases Rage by 45 to 75 and increases Strength by 60 for 20 sec.</a>"
  },
  "13443": {
   "name": "Superior Mana Potion",
@@ -967,24 +838,15 @@
  },
  "13444": {
   "name": "Major Mana Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17531/restore-mana\" class=\"q2\">Restores 1350 to 2250 mana.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17531/restore-mana\" class=\"q2\">Restores 1350 to 2250 mana.</a>"
  },
  "13445": {
   "name": "Elixir of Greater Defense",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11348/greater-armor\" class=\"q2\">Increases armor by 450 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=11348/greater-armor\" class=\"q2\">Increases armor by 450 for 1 hour.</a>"
  },
  "13446": {
   "name": "Major Healing Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17534/healing-potion\" class=\"q2\">Restores 1313 to 2188 health.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17534/healing-potion\" class=\"q2\">Restores 1313 to 2188 health.</a>"
  },
  "13447": {
   "name": "Elixir of the Sages",
@@ -995,10 +857,7 @@
  },
  "13452": {
   "name": "Elixir of the Mongoose",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17538/elixir-of-the-mongoose\" class=\"q2\">Increases Agility by 25 and chance to get a critical hit by 2%. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17538/elixir-of-the-mongoose\" class=\"q2\">Increases Agility by 25 and chance to get a critical hit by 2%. Lasts for 1 hour.</a>"
  },
  "13453": {
   "name": "Elixir of Brute Force",
@@ -1009,59 +868,35 @@
  },
  "13454": {
   "name": "Greater Arcane Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17539/greater-arcane-elixir\" class=\"q2\">Increases spell damage by up to 35 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17539/greater-arcane-elixir\" class=\"q2\">Increases spell damage by up to 35 for 1 hour.</a>"
  },
  "13455": {
   "name": "Greater Stoneshield Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17540/greater-stoneshield\" class=\"q2\">Increases armor by 2000 for 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17540/greater-stoneshield\" class=\"q2\">Increases armor by 2000 for 2 min.</a>"
  },
  "13456": {
   "name": "Greater Frost Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17544/frost-protection\" class=\"q2\">Absorbs 1950 to 3250 frost damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17544/frost-protection\" class=\"q2\">Absorbs 1950 to 3250 frost damage. &nbsp;Lasts 2 min.</a>"
  },
  "13457": {
   "name": "Greater Fire Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17543/fire-protection\" class=\"q2\">Absorbs 1950 to 3250 fire damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17543/fire-protection\" class=\"q2\">Absorbs 1950 to 3250 fire damage. &nbsp;Lasts 2 min.</a>"
  },
  "13458": {
   "name": "Greater Nature Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17546/nature-protection\" class=\"q2\">Absorbs 1950 to 3250 nature damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17546/nature-protection\" class=\"q2\">Absorbs 1950 to 3250 nature damage. &nbsp;Lasts 2 min.</a>"
  },
  "13459": {
   "name": "Greater Shadow Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17548/shadow-protection\" class=\"q2\">Absorbs 1950 to 3250 shadow damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17548/shadow-protection\" class=\"q2\">Absorbs 1950 to 3250 shadow damage. &nbsp;Lasts 2 min.</a>"
  },
  "13460": {
   "name": "Greater Holy Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17545/holy-protection\" class=\"q2\">Absorbs 1950 to 3250 holy damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17545/holy-protection\" class=\"q2\">Absorbs 1950 to 3250 holy damage. &nbsp;Lasts 2 min.</a>"
  },
  "13461": {
   "name": "Greater Arcane Protection Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17549/arcane-protection\" class=\"q2\">Absorbs 1950 to 3250 arcane damage. &nbsp;Lasts 2 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17549/arcane-protection\" class=\"q2\">Absorbs 1950 to 3250 arcane damage. &nbsp;Lasts 2 min.</a>"
  },
  "13463": {
   "name": "Dreamfoil",
@@ -1114,31 +949,19 @@
  },
  "13510": {
   "name": "Flask of the Titans",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17626/flask-of-the-titans\" class=\"q2\">Increases the player's maximum health by 1200 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17626/flask-of-the-titans\" class=\"q2\">Increases the player's maximum health by 1200 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "13511": {
   "name": "Flask of Distilled Wisdom",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17627/distilled-wisdom\" class=\"q2\">Increases the player's maximum Mana by 2000 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17627/distilled-wisdom\" class=\"q2\">Increases the player's maximum Mana by 2000 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "13512": {
   "name": "Flask of Supreme Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17628/supreme-power\" class=\"q2\">Increases damage done by magical spells and effects by up to 150 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17628/supreme-power\" class=\"q2\">Increases damage done by magical spells and effects by up to 150 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "13513": {
   "name": "Flask of Chromatic Resistance",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17629/chromatic-resistance\" class=\"q2\">Increases your resistance to all schools of magic by 25 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death and stacks with all other resistance spells and items.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17629/chromatic-resistance\" class=\"q2\">Increases your resistance to all schools of magic by 25 for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death and stacks with all other resistance spells and items.</a>"
  },
  "13602": {
   "name": "Greater Spellstone",
@@ -1149,10 +972,7 @@
  },
  "13603": {
   "name": "Major Spellstone",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1237159/spellstone\" class=\"q2\">Imbues your weapon with Shadow, increasing your spell haste by 2% and the damage done by your Shadow spells by up to 21.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1237159/spellstone\" class=\"q2\">Imbues your weapon with Shadow, increasing your spell haste by 2% and the damage done by your Shadow spells by up to 21.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
  },
  "13699": {
   "name": "Firestone",
@@ -1170,10 +990,7 @@
  },
  "13701": {
   "name": "Major Firestone",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17949/firestone\" class=\"q2\">Imbues your weapon with Fire, increasing your spell critical strike chance by 2% and the damage done by your Fire spells by up to 21.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17949/firestone\" class=\"q2\">Imbues your weapon with Fire, increasing your spell critical strike chance by 2% and the damage done by your Fire spells by up to 21.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
  },
  "13724": {
   "name": "Enriched Manna Biscuit",
@@ -1205,31 +1022,19 @@
  },
  "13932": {
   "name": "Poached Sunscale Salmon",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249515/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 40 Attack Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249515/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 40 Attack Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "13933": {
   "name": "Lobster Stew",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249516/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 28 Spell Damage for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249516/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 28 Spell Damage for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "13934": {
   "name": "Mightfish Steak",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249515/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 40 Attack Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249515/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 40 Attack Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "13935": {
   "name": "Baked Salmon",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249516/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 28 Spell Damage for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249516/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 28 Spell Damage for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "14047": {
   "name": "Runecloth",
@@ -1254,10 +1059,7 @@
  },
  "15723": {
   "name": "Tea with Sugar",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19199/tea-with-sugar\" class=\"q2\">Restores 1313 to 2188 health and 1050 to 1750 mana.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19199/tea-with-sugar\" class=\"q2\">Restores 1313 to 2188 health and 1050 to 1750 mana.</a>"
  },
  "15992": {
   "name": "Dense Blasting Powder",
@@ -1268,10 +1070,7 @@
  },
  "15993": {
   "name": "Thorium Grenade",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19769/thorium-grenade\" class=\"q2\">Inflicts 300 to 500 Fire damage and stuns targets for 3 sec in a 3 yard radius. Any damage will break the effect.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19769/thorium-grenade\" class=\"q2\">Inflicts 300 to 500 Fire damage and stuns targets for 3 sec in a 3 yard radius. Any damage will break the effect.</a>"
  },
  "15994": {
   "name": "Thorium Widget",
@@ -1289,10 +1088,7 @@
  },
  "16005": {
   "name": "Dark Iron Bomb",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19784/dark-iron-bomb\" class=\"q2\">Inflicts 225 to 675 Fire damage and stuns targets in a 5 yard radius for 4 sec. Any damage will break the effect.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19784/dark-iron-bomb\" class=\"q2\">Inflicts 225 to 675 Fire damage and stuns targets in a 5 yard radius for 4 sec. Any damage will break the effect.</a>"
  },
  "16023": {
   "name": "Masterwork Target Dummy",
@@ -1303,10 +1099,7 @@
  },
  "16040": {
   "name": "Arcane Bomb",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19821/arcane-bomb\" class=\"q2\">Burns 675 to 1125 mana from those in the blast radius and does 50% of the mana drained in damage to the target. Also Silences targets in the blast for 5 sec.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=19821/arcane-bomb\" class=\"q2\">Burns 675 to 1125 mana from those in the blast radius and does 50% of the mana drained in damage to the target. Also Silences targets in the blast for 5 sec.</a>"
  },
  "16204": {
   "name": "Illusion Dust",
@@ -1338,10 +1131,7 @@
  },
  "17708": {
   "name": "Elixir of Frost Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=21920/frost-power\" class=\"q2\">Increases spell frost damage by up to 15 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=21920/frost-power\" class=\"q2\">Increases spell frost damage by up to 15 for 1 hour.</a>"
  },
  "18045": {
   "name": "Tender Wolf Steak",
@@ -1366,10 +1156,7 @@
  },
  "18253": {
   "name": "Major Rejuvenation Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22729/rejuvenation-potion\" class=\"q2\">Restores 1440 to 1760 mana and health.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22729/rejuvenation-potion\" class=\"q2\">Restores 1440 to 1760 mana and health.</a>"
  },
  "18256": {
   "name": "Imbued Vial",
@@ -1387,17 +1174,11 @@
  },
  "18269": {
   "name": "Gordok Green Grog",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22789/gordok-green-grog\" class=\"q2\">Increases Stamina by 10 for 15 min and gets you drunk to boot. &nbsp;Green means it's good!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22789/gordok-green-grog\" class=\"q2\">Increases Stamina by 10 for 15 min and gets you drunk to boot. &nbsp;Green means it's good!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "18284": {
   "name": "Kreeg's Stout Beatdown",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22790/kreegs-stout-beatdown\" class=\"q2\">Increases Spirit by 25, but decreases Intelligence by 5 for 15 min. &nbsp;Smoooooth.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22790/kreegs-stout-beatdown\" class=\"q2\">Increases Spirit by 25, but decreases Intelligence by 5 for 15 min. &nbsp;Smoooooth.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "18329": {
   "name": "Arcanum of Rapidity",
@@ -1429,10 +1210,7 @@
  },
  "18588": {
   "name": "Ez-Thro Dynamite II",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=23000/ez-thro-dynamite\" class=\"q2\">Inflicts 213 to 287 Fire damage in a 5 yard radius (Assuming that it gets to the target, some restrictions may apply.)</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=23000/ez-thro-dynamite\" class=\"q2\">Inflicts 213 to 287 Fire damage in a 5 yard radius (Assuming that it gets to the target, some restrictions may apply.)</a>"
  },
  "18631": {
   "name": "Truesilver Transformer",
@@ -1443,10 +1221,7 @@
  },
  "18641": {
   "name": "Dense Dynamite",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=23063/dense-dynamite\" class=\"q2\">Inflicts 340 to 460 Fire damage in a 5 yard radius.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=23063/dense-dynamite\" class=\"q2\">Inflicts 340 to 460 Fire damage in a 5 yard radius.</a>"
  },
  "19010": {
   "name": "Greater Healthstone",
@@ -1464,17 +1239,11 @@
  },
  "19012": {
   "name": "Major Healthstone",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=23476/major-healthstone\" class=\"q2\">Instantly restores 1650 life.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=23476/major-healthstone\" class=\"q2\">Instantly restores 1650 life.</a>"
  },
  "19013": {
   "name": "Major Healthstone",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=23477/major-healthstone\" class=\"q2\">Instantly restores 1800 life.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=23477/major-healthstone\" class=\"q2\">Instantly restores 1800 life.</a>"
  },
  "19301": {
   "name": "Alterac Manna Biscuit",
@@ -1492,24 +1261,15 @@
  },
  "20004": {
   "name": "Major Troll's Blood Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24361/major-trolls-blood-elixir\" class=\"q2\">Regenerate 20 health every 5 sec for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24361/major-trolls-blood-elixir\" class=\"q2\">Regenerate 20 health every 5 sec for 1 hour.</a>"
  },
  "20007": {
   "name": "Mageblood Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24363/mana-regeneration\" class=\"q2\">Regenerate 12 mana per 5 sec for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24363/mana-regeneration\" class=\"q2\">Regenerate 12 mana per 5 sec for 1 hour.</a>"
  },
  "20008": {
   "name": "Living Action Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24364/living-free-action\" class=\"q2\">Makes you immune to Stun and Movement Impairing effects for the next 5 sec. &nbsp;Also removes existing Stun and Movement Impairing effects.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=24364/living-free-action\" class=\"q2\">Makes you immune to Stun and Movement Impairing effects for the next 5 sec. &nbsp;Also removes existing Stun and Movement Impairing effects.</a>"
  },
  "20079": {
   "name": "Spirit of Zanza",
@@ -1534,17 +1294,11 @@
  },
  "20452": {
   "name": "Smoked Desert Dumplings",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "20520": {
   "name": "Dark Rune",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=27869/dark-rune\" class=\"q2\">Restores 900 to 1500 mana at the cost of 600 to 1000 life.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=27869/dark-rune\" class=\"q2\">Restores 900 to 1500 mana at the cost of 600 to 1000 life.</a>"
  },
  "20744": {
   "name": "Minor Wizard Oil",
@@ -1555,45 +1309,27 @@
  },
  "20746": {
   "name": "Lesser Wizard Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25119/lesser-wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 16. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25119/lesser-wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 16. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "20747": {
   "name": "Lesser Mana Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25120/lesser-mana-oil\" class=\"q2\">While applied to target weapon it restores 10 mana to the caster every 5 seconds and increases healing by up to 20. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25120/lesser-mana-oil\" class=\"q2\">While applied to target weapon it restores 10 mana to the caster every 5 seconds and increases healing by up to 20. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "20748": {
   "name": "Brilliant Mana Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25123/brilliant-mana-oil\" class=\"q2\">While applied to target weapon it restores 15 mana to the caster every 5 seconds and increases the effect of healing spells by up to 30. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25123/brilliant-mana-oil\" class=\"q2\">While applied to target weapon it restores 15 mana to the caster every 5 seconds and increases the effect of healing spells by up to 30. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "20749": {
   "name": "Brilliant Wizard Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25122/brilliant-wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 36 and increases Spell Critical chance by 1%. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25122/brilliant-wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 36 and increases Spell Critical chance by 1%. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "20750": {
   "name": "Wizard Oil",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25121/wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 24. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25121/wizard-oil\" class=\"q2\">While applied to target weapon it increases spell damage and healing by up to 24. Lasts for 30 minutes.</a><!--useEffect:1--></span><!--useText:1--><br />5 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "20844": {
   "name": "Deadly Poison V",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25351/deadly-poison-v\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 30% chance of poisoning the enemy for 124 Nature damage over 12 sec. &nbsp;Stacks up to 5 times on a single target. &nbsp;240 charges. (Proc chance: 30%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25351/deadly-poison-v\" class=\"q2\">Coats a weapon with poison that lasts for 30 minutes.<br />Each strike has a 30% chance of poisoning the enemy for 124 Nature damage over 12 sec. &nbsp;Stacks up to 5 times on a single target. &nbsp;240 charges. (Proc chance: 30%)</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "21023": {
   "name": "Dirge's Kickin' Chimaerok Chops",
@@ -1611,17 +1347,11 @@
  },
  "21114": {
   "name": "Rumsey Rum Dark",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25722/rumsey-rum-dark\" class=\"q2\">Increases Stamina by 10 for 15 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25722/rumsey-rum-dark\" class=\"q2\">Increases Stamina by 10 for 15 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "21151": {
   "name": "Rumsey Rum Black Label",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25804/rumsey-rum-black-label\" class=\"q2\">Increases Stamina by 15 for 15 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=25804/rumsey-rum-black-label\" class=\"q2\">Increases Stamina by 15 for 15 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "21519": {
   "name": "Mistletoe",
@@ -1639,10 +1369,7 @@
  },
  "21546": {
   "name": "Elixir of Holy Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1310077/holy-power\" class=\"q2\">Increases spell Holy damage by up to 40 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1310077/holy-power\" class=\"q2\">Increases spell Holy damage by up to 40 for 1 hour.</a>"
  },
  "22261": {
   "name": "Love Fool",
@@ -1667,10 +1394,7 @@
  },
  "227286": {
   "name": "Warmed Rumsey Rum with Cream",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=460332/warmed-rumsey-with-cream\" class=\"q2\">Increases Stamina by 15 for 45 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><br />2 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=460332/warmed-rumsey-with-cream\" class=\"q2\">Increases Stamina by 15 for 45 min and gets you drunk to boot!</a><!--useEffect:1--></span><!--useText:1--><br />2 Charges<!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
  },
  "238638": {
   "name": "Filet o' Flank",
@@ -1688,17 +1412,11 @@
  },
  "241650": {
   "name": "Major Discolored Healing Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1231578/major-discolored-healing-potion\" class=\"q2\">Restores 3281 to 3719 health instantly, however you also suffer 75% of that amount over time.<br /><br />The symptoms of this effect can manifest as either a 6 sec poison or a 12 sec disease.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1231578/major-discolored-healing-potion\" class=\"q2\">Restores 3281 to 3719 health instantly, however you also suffer 75% of that amount over time.<br /><br />The symptoms of this effect can manifest as either a 6 sec poison or a 12 sec disease.</a>"
  },
  "246948": {
   "name": "Distilled Firewater",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17038/winterfall-firewater\" class=\"q2\">Increases your melee attack power by 35 and size for 30 min.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=17038/winterfall-firewater\" class=\"q2\">Increases your melee attack power by 35 and size for 30 min.</a>"
  },
  "247754": {
   "name": "Minor Arcane Elixir",
@@ -1709,10 +1427,7 @@
  },
  "247755": {
   "name": "Elixir of Minor Force",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1245249/elixir-of-minor-force\" class=\"q2\">Increases Physical damage by 1 for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1245249/elixir-of-minor-force\" class=\"q2\">Increases Physical damage by 1 for 1 hour.</a>"
  },
  "248821": {
   "name": "Demonsage",
@@ -1758,17 +1473,11 @@
  },
  "249870": {
   "name": "Sage's Tea",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249925/nutritious-drink\" class=\"q2\"><a href=\"/forever/spell=1137/drink\" target=\"_blank\">Restores 3525 mana over 30 sec. &nbsp;Must remain seated while drinking.</a> If you spend at least 10 sec eating, you will become well fed and gain 44 Healing Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249925/nutritious-drink\" class=\"q2\"><a href=\"/forever/spell=1137/drink\" target=\"_blank\">Restores 3525 mana over 30 sec. &nbsp;Must remain seated while drinking.</a> If you spend at least 10 sec eating, you will become well fed and gain 44 Healing Power for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "249876": {
   "name": "Wicked Smoothie",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249919/nutritious-drink\" class=\"q2\"><a href=\"/forever/spell=1137/drink\" target=\"_blank\">Restores 3525 mana over 30 sec. &nbsp;Must remain seated while drinking.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Spirit for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1249919/nutritious-drink\" class=\"q2\"><a href=\"/forever/spell=1137/drink\" target=\"_blank\">Restores 3525 mana over 30 sec. &nbsp;Must remain seated while drinking.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Spirit for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250065": {
   "name": "Savory Stag Sliders",
@@ -1779,52 +1488,31 @@
  },
  "250066": {
   "name": "Soaring Pamplona",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248400/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Intellect for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248400/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Intellect for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250067": {
   "name": "Bat Hachee",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248400/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Intellect for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248400/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Intellect for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250068": {
   "name": "Savory Turtle Stew",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248398/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Stamina for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248398/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Stamina for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250069": {
   "name": "Flank au Poivre",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248399/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Agility for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248399/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Agility for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250070": {
   "name": "Bear Bruscitti",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250071": {
   "name": "Steaming Stag Steak",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248401/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Strength for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250072": {
   "name": "Swiftstrike Steak",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248399/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Agility for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248399/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Agility for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250073": {
   "name": "Raging Raptor Ribs",
@@ -1863,31 +1551,19 @@
  },
  "250081": {
   "name": "Clam Linguine",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248398/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Stamina for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1248398/nutritious-food\" class=\"q2\"><a href=\"/forever/spell=1131/food\" target=\"_blank\">Restores 2585 health over 30 sec. &nbsp;Must remain seated while eating.</a> If you spend at least 10 sec eating, you will become well fed and gain 20 Stamina for 15 min. <a href=\"/forever/spell=1243969/well-fed-xp-boost\" target=\"_blank\">Additionally, experience gained from kills is increased by 5%.</a></a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250328": {
   "name": "Elixir of Cunning",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250918/elixir-of-cunning\" class=\"q2\">Drink to gain 25 Agility and Intellect. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250918/elixir-of-cunning\" class=\"q2\">Drink to gain 25 Agility and Intellect. Lasts for 1 hour.</a>"
  },
  "250329": {
   "name": "Elixir of the Phalanx",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250920/elixir-of-the-phalanx\" class=\"q2\">Drink to gain 400 Maximum Health and 500 Armor. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250920/elixir-of-the-phalanx\" class=\"q2\">Drink to gain 400 Maximum Health and 500 Armor. Lasts for 1 hour.</a>"
  },
  "250333": {
   "name": "Greater Cleric's Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250926/greater-clerics-elixir\" class=\"q2\">Drink to increase healing done by spells and effects by up to 40. Lasts 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250926/greater-clerics-elixir\" class=\"q2\">Drink to increase healing done by spells and effects by up to 40. Lasts 1 hour.</a>"
  },
  "250334": {
   "name": "Elixir of Fortitude",
@@ -1898,31 +1574,19 @@
  },
  "250335": {
   "name": "Elixir of Greater Fortitude",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250931/elixir-of-greater-fortitude\" class=\"q2\">Drink to increase your maximum health by 400. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250931/elixir-of-greater-fortitude\" class=\"q2\">Drink to increase your maximum health by 400. Lasts for 1 hour.</a>"
  },
  "250336": {
   "name": "Elixir of Wicked Regeneration",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250932/elixir-of-wicked-regeneration\" class=\"q2\">Drink to restore 9 health and 10 mana every 5 sec. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250932/elixir-of-wicked-regeneration\" class=\"q2\">Drink to restore 9 health and 10 mana every 5 sec. Lasts for 1 hour.</a>"
  },
  "250337": {
   "name": "Elixir of the Owl",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250940/elixir-of-the-owl\" class=\"q2\">Drink to increase your Intellect by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250940/elixir-of-the-owl\" class=\"q2\">Drink to increase your Intellect by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>"
  },
  "250338": {
   "name": "Elixir of Sages",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250941/elixir-of-sages\" class=\"q2\">Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250941/elixir-of-sages\" class=\"q2\">Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>"
  },
  "250339": {
   "name": "Minor Mageblood Elixir",
@@ -1940,10 +1604,7 @@
  },
  "250341": {
   "name": "Greater Mageblood Elixir",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250948/greater-mageblood-elixir\" class=\"q2\">Drink to regenerate 20 mana every 5 sec. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250948/greater-mageblood-elixir\" class=\"q2\">Drink to regenerate 20 mana every 5 sec. Lasts for 1 hour.</a>"
  },
  "250342": {
   "name": "Lesser Arcane Elixir",
@@ -1954,24 +1615,15 @@
  },
  "250343": {
   "name": "Elixir of Nature Power",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250972/elixir-of-nature-power\" class=\"q2\">Drink to increase nature spell damage by up to 40. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250972/elixir-of-nature-power\" class=\"q2\">Drink to increase nature spell damage by up to 40. Lasts for 1 hour.</a>"
  },
  "250347": {
   "name": "Elixir of Greater Spirit",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250979/elixir-of-greater-spirit\" class=\"q2\">Drink to increase your Spirit by 18. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250979/elixir-of-greater-spirit\" class=\"q2\">Drink to increase your Spirit by 18. Lasts for 1 hour.</a>"
  },
  "250348": {
   "name": "Elixir of the Whale",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250981/elixir-of-the-whale\" class=\"q2\">Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250981/elixir-of-the-whale\" class=\"q2\">Drink to increase your Spirit by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>"
  },
  "250350": {
   "name": "Elixir of Ferocity",
@@ -1982,10 +1634,7 @@
  },
  "250351": {
   "name": "Elixir of the Grizzly",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250986/elixir-of-the-grizzly\" class=\"q2\">Drink to increase your Strength by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1250986/elixir-of-the-grizzly\" class=\"q2\">Drink to increase your Strength by 25 and chance to critically hit by 2%. Lasts for 1 hour.</a>"
  },
  "250353": {
   "name": "Elixir of Lesser Intellect",
@@ -2038,10 +1687,7 @@
  },
  "250937": {
   "name": "Major Spellblasting Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251932/major-spellblasting-potion\" class=\"q2\">Increases Spell Damage by 47 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251932/major-spellblasting-potion\" class=\"q2\">Increases Spell Damage by 47 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250938": {
   "name": "Minor Frenzy Potion",
@@ -2080,52 +1726,31 @@
  },
  "250943": {
   "name": "Major Frenzy Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251940/major-frenzy-potion\" class=\"q2\">Increases Attack Power by 80 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251940/major-frenzy-potion\" class=\"q2\">Increases Attack Power by 80 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250949": {
   "name": "Major Mender's Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251948/major-menders-potion\" class=\"q2\">Increases Spell Healing by 88 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251948/major-menders-potion\" class=\"q2\">Increases Spell Healing by 88 for 30 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250950": {
   "name": "Potion of Venomous Blood",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251986/venomous-blood\" class=\"q2\">Gain 10 doses of Venomous Blood. Whenever you suffer Bleed damage, one dose is spread to a nearby enemy within 8 yds. Lasts up to 20 sec.<br /><br />Venomous Blood deals 325 Nature damage per dose when it expires.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1251986/venomous-blood\" class=\"q2\">Gain 10 doses of Venomous Blood. Whenever you suffer Bleed damage, one dose is spread to a nearby enemy within 8 yds. Lasts up to 20 sec.<br /><br />Venomous Blood deals 325 Nature damage per dose when it expires.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250951": {
   "name": "Caustic Smog Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252525/caustic-smog-potion\" class=\"q2\">Throw a fragile concoction at the target area, revealing a cloud of Caustic Smog for 12 sec. Enemies standing within the cloud suffer 31 to 35 Nature damage every 1 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252525/caustic-smog-potion\" class=\"q2\">Throw a fragile concoction at the target area, revealing a cloud of Caustic Smog for 12 sec. Enemies standing within the cloud suffer 31 to 35 Nature damage every 1 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250953": {
   "name": "Dragonfire Potion",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252554/dragonfire-potion\" class=\"q2\">Unleash a belch of dragonfire, dealing 280 Fire damage instantly in a narrow cone in front of you. Affected targets will suffer 35 additional damage every 2 sec for 8 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252554/dragonfire-potion\" class=\"q2\">Unleash a belch of dragonfire, dealing 280 Fire damage instantly in a narrow cone in front of you. Affected targets will suffer 35 additional damage every 2 sec for 8 sec.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250954": {
   "name": "Potion of Elemental Purging",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252558/potion-of-elemental-purging\" class=\"q2\">Increases Spell Damage by 105 against Elementals. Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252558/potion-of-elemental-purging\" class=\"q2\">Increases Spell Damage by 105 against Elementals. Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "250955": {
   "name": "Potion of Beast Slaying",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252559/potion-of-beast-slaying\" class=\"q2\">Increases Attack Power by 180 against Beasts. Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1252559/potion-of-beast-slaying\" class=\"q2\">Increases Attack Power by 180 against Beasts. Lasts 5 min.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "252436": {
   "name": "Mystic Medium Armor Kit",
@@ -2192,10 +1817,7 @@
  },
  "260814": {
   "name": "SAF-T Clever Dynamite",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269282/saf-t-clever-dynamite\" class=\"q2\">Inflicts 340 to 460 Fire damage in a 5 yd radius.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269282/saf-t-clever-dynamite\" class=\"q2\">Inflicts 340 to 460 Fire damage in a 5 yd radius.</a>"
  },
  "260815": {
   "name": "EZ-Thro Shell",
@@ -2206,24 +1828,15 @@
  },
  "260816": {
   "name": "EZ-Thro Thorium Grenade",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269330/ez-thro-thorium-grenade\" class=\"q2\">Inflicts 300 to 500 Fire damage and stuns targets for 3 sec in a 3 yd radius. Any damage will break the effect.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269330/ez-thro-thorium-grenade\" class=\"q2\">Inflicts 300 to 500 Fire damage and stuns targets for 3 sec in a 3 yd radius. Any damage will break the effect.</a>"
  },
  "260817": {
   "name": "EZ-Thro Dark Bomb",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269334/ez-thro-dark-bomb\" class=\"q2\">Inflicts 225 to 675 Fire damage and stuns targets in a 5 yd radius for 4 sec. Any damage will break the effect.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269334/ez-thro-dark-bomb\" class=\"q2\">Inflicts 225 to 675 Fire damage and stuns targets in a 5 yd radius for 4 sec. Any damage will break the effect.</a>"
  },
  "260818": {
   "name": "EZ-Thro Mana Bomb",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269337/ez-thro-mana-bomb\" class=\"q2\">Burns 675 to 1125 mana from those in the blast radius and deals 50% of the mana drained in damage to the target. Also Silences targets in the blast for 5 sec.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1269337/ez-thro-mana-bomb\" class=\"q2\">Burns 675 to 1125 mana from those in the blast radius and deals 50% of the mana drained in damage to the target. Also Silences targets in the blast for 5 sec.</a>"
  },
  "260825": {
   "name": "Ultralight Goblin Glider",
@@ -2262,45 +1875,27 @@
  },
  "274273": {
   "name": "Flask of Natural Accuracy",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=1293740/flask-of-natural-accuracy\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=1293740/flask-of-natural-accuracy\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Hit Chance.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "274274": {
   "name": "Flask of Natural Aggression",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293741/flask-of-natural-aggression\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Critical Strike Chance.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293741/flask-of-natural-aggression\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Critical Strike Chance.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "274275": {
   "name": "Flask of Natural Precision",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293742/flask-of-natural-precision\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% reduced chance to be dodged or parried.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293742/flask-of-natural-precision\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% reduced chance to be dodged or parried.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "274276": {
   "name": "Flask of Natural Swiftness",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293743/flask-of-natural-accuracy\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Haste.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>",
-  "eb": true,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1293743/flask-of-natural-accuracy\" class=\"q2\">Increases your Stamina by 30. While in Mount Hyjal, Hyjal Summit, and the Barrow Deeps, you also gain 2% Haste.<br /><br />Lasts for 2 hrs. You can only have the effect of one flask at a time. This effect persists through death.</a>"
  },
  "274387": {
   "name": "Swiftfeather Arrow",
-  "use": null,
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": null
  },
  "274388": {
   "name": "Swiftstrike Shot",
-  "use": null,
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": null
  },
  "274971": {
   "name": "Briny Seafood Stew",
@@ -2318,37 +1913,22 @@
  },
  "277493": {
   "name": "Scroll of Cat Familiar",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302303/cat-familiar\" class=\"q2\">Summon a faithful cat familiar for 1 hour. Its presence increases your Intellect by 12.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302303/cat-familiar\" class=\"q2\">Summon a faithful cat familiar for 1 hour. Its presence increases your Intellect by 12.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "277499": {
   "name": "Scroll of Greater Cryoblast",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302309/greater-cryoblast\" class=\"q2\">Inflicts <!--ppl46:55:400:1200-->448 to 568 Frost damage in a 5 yd radius.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302309/greater-cryoblast\" class=\"q2\">Inflicts <!--ppl46:55:400:1200-->448 to 568 Frost damage in a 5 yd radius.</a>"
  },
  "277500": {
   "name": "Scroll of Imbue Greater Flame",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302311/imbue-greater-flame\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing damage done with Fire spells and effects by up to 20.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302311/imbue-greater-flame\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing damage done with Fire spells and effects by up to 20.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "277502": {
   "name": "Scroll of Imbue Precision",
-  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302310/imbue-precision\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing your chance to critically hit by 1.0%.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302310/imbue-precision\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing your chance to critically hit by 1.0%.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  },
  "282013": {
   "name": "Restored Mana Potion",
-  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=1312702/restored-mana-potion\" class=\"q2\">Restores 20% mana.</a>",
-  "eb": false,
-  "lvl": null,
-  "err": null
+  "use": "<!--useEffect:0:2--><a href=\"/forever/spell=1312702/restored-mana-potion\" class=\"q2\">Restores 20% mana.</a>"
  }
 }
