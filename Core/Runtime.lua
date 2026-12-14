@@ -77,5 +77,5 @@ function ns.Account()
 end
 
 function ns.Print(text)
-  print("|cff66ccffBuffy|r " .. tostring(text))
+  print("|cff66ccffBuffY|r " .. tostring(text))
 end

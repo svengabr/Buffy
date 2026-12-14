@@ -1,15 +1,15 @@
-# Buffy
+# BuffY
 
-**Raid consumable checklist for WoW Forever.** Buffy reads your class and talent spec and shows, row by row,
+**Raid consumable checklist for WoW Forever.** BuffY reads your class and talent spec and shows, row by row,
 the flasks, elixirs, food, weapon buffs and potions the Wowhead Forever guide for your spec recommends, with
 alternatives from the same stacking group. One click uses an item.
 
-- **Your spec, automatically.** Buffy reads your talents (a feral druid's gear tells bear from cat). Pick a spec
+- **Your spec, automatically.** BuffY reads your talents (a feral druid's gear tells bear from cat). Pick a spec
   in the options if you play something else today.
 - **Only what exists in Forever.** Every item is checked against Forever's own data. No Zanza, no Classic leftovers.
 - **Forever's stacking rules.** One row per stacking group: one flask, one elixir per stat, one Well Fed, Dragonbreath
   Chili on top, one drink, one Blasted Lands buff, oil and imbue per weapon. Only one 2% crit bonus from elixirs
-  counts: Buffy marks the part of an elixir that would add nothing, and Arcane Intellect or Prayer of Spirit fill
+  counts: BuffY marks the part of an elixir that would add nothing, and Arcane Intellect or Prayer of Spirit fill
   their row.
 - **Status at a glance.** Green: the buff is up, with the time left. Yellow: in your bags, not up yet. Red: missing.
   Potions, healthstones, runes and explosives show how many you carry and their shared cooldown.
@@ -25,8 +25,8 @@ alternatives from the same stacking group. One click uses an item.
 - `/buffy` – show or hide the board (also the minimap button and a key binding)
 - `/buffy options` – options
 - `/buffy reset` – put the board back in the middle
-- `/buffy debug` – what Buffy read: talents, spec, buffs, weapon enchants (please add it to bug reports)
-- `/buffy scan` – consumables in your bags Buffy does not know
+- `/buffy debug` – what BuffY read: talents, spec, buffs, weapon enchants (please add it to bug reports)
+- `/buffy scan` – consumables in your bags BuffY does not know
 
 ## Languages
 

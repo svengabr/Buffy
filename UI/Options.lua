@@ -118,7 +118,7 @@ local function BuildGeneral(panel)
   local icon = W.Icon(about, 36)
   icon.Border:SetPoint("LEFT", 12, 0)
   icon:SetTexture(W.LOGO)
-  local name = W.Text(about, "GameFontNormalLarge", "Buffy")
+  local name = W.Text(about, "GameFontNormalLarge", "BuffY")
   name:SetPoint("TOPLEFT", icon.Border, "TOPRIGHT", 12, -2)
   local getMeta = (rawget(_G, "C_AddOns") or {}).GetAddOnMetadata or rawget(_G, "GetAddOnMetadata")
   local version = getMeta and ns.Try(getMeta, ns.ADDON, "Version") or "dev"

@@ -66,7 +66,7 @@ SlashCmdList.BUFFY = function(msg)
 end
 
 -- Key binding (Bindings.xml)
-BINDING_HEADER_BUFFY = "Buffy"
+BINDING_HEADER_BUFFY = "BuffY"
 function BuffyBindingToggle()
   ns.Events.Toggle()
 end

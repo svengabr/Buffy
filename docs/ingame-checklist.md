@@ -1,4 +1,4 @@
-# In-game checklist (Buffy 0.1.0)
+# In-game checklist (BuffY 0.1.0)
 
 What the tests cannot see. Tick off in WoW Forever, note anything odd with the output of `/buffy debug`.
 
@@ -45,5 +45,5 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 
 ## Misc
 - [ ] Minimap button: left click board, right click options, drag around the minimap, hide via options.
-- [ ] `/buffy scan` lists consumables in your bags that Buffy does not know.
+- [ ] `/buffy scan` lists consumables in your bags that BuffY does not know.
 - [ ] German client: texts in German; Options → Language switches and reloads.

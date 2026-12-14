@@ -15,9 +15,9 @@ hand (CurseForge → Files → Upload, game version WoW Forever, release type Re
 
 ## Project name
 
-Buffy – Raid Consumables
+BuffY – Raid Consumables
 
-(The in-game title stays `Buffy`; the slug `buffy`.)
+(In game the title is `BuffY`; folder, `.toc`, SavedVariables and repository stay `Buffy`, the slug `buffy`, like CooldownY/Cooldowny.)
 
 ## Summary (one line, English)
 
@@ -38,7 +38,7 @@ Buffs & Debuffs
 
 ## Logo
 
-Still to make: 400×400 or larger, square. Idea: the potion icon Buffy uses (`INV_Potion_97`) on a dark ground with a
+Still to make: 400×400 or larger, square. Idea: the potion icon BuffY uses (`INV_Potion_97`) on a dark ground with a
 small green check, like the ElixirBoard art but our own. (ElixirBoard's images are not ours: do not use them.)
 
 ## Description
@@ -54,7 +54,7 @@ In-game screenshots, taken on your own character (raid buffs up, so the board is
 2. Column next to the raid frames – "One icon per row with its time left."
 3. Bar above the action bars – "One icon per row side by side."
 4. A tooltip with the yellow mark (e.g. Grizzly while Mongoose is up) – "Only one 2% crit bonus from elixirs counts:
-   Buffy shows which part of an elixir would add nothing."
+   BuffY shows which part of an elixir would add nothing."
 5. Options → Layout – "Three layouts, background opacity, border, icon size."
 6. Options → Rows – "Extra rows: situational potions, explosives, Blasted Lands, scrolls."
 

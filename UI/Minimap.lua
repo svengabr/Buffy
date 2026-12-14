@@ -70,7 +70,7 @@ button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) en
 
 button:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-  GameTooltip:SetText("Buffy")
+  GameTooltip:SetText("BuffY")
   GameTooltip:AddLine(ns.L.MINIMAP_LEFT, 1, 1, 1)
   GameTooltip:AddLine(ns.L.MINIMAP_RIGHT, 1, 1, 1)
   GameTooltip:Show()

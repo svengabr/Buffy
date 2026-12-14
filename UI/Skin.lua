@@ -14,7 +14,7 @@ ns.Skin = Skin
 
 local S                 -- EllesmereUI's skin functions, once it handed them over
 local waiting = nil     -- frames made before that, applied when they come: { {kind, frame, opts} }
-local NAME = "Buffy"   -- the name the player sees in EllesmereUI's list of third-party addons
+local NAME = "BuffY"   -- the name the player sees in EllesmereUI's list of third-party addons
 
 -- kind -> function(S, frame, opts). Each S function only changes how a frame looks, and calling one again
 -- on a frame it already painted does nothing.
