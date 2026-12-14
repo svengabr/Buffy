@@ -2,18 +2,19 @@
 
 ## 0.1.0
 
-- First version: spec detection through the trait system (feral cat or bear by gear), rows and picks from the
-  Wowhead Forever guides for all 28 specs with alternatives of the same stacking group, Forever stacking rules
-  (one 2% crit bonus, class buffs, food by dish name, oil and imbue apart per hand), one-click use with oils and
-  stones going straight onto the right hand, full and compact view, automatic show on raid entry and ready check,
-  options window, minimap button, /buffy.
-- Alternatives keep to the row's own stat (no Elixir of the Owl in an agility row), flasks only as the guide
-  names them, Flask of Petrification for feral tanks, Scroll of Cat Familiar for casters and healers only.
-- Three layouts: full view, column, and a bar (one icon per group side by side). Options → Layout: cards with a
-  preview to pick one, size, background opacity (0–100 %), border, and per layout icon size, row names, time left.
-- Fixed: switching "show on ready check" (and the other automatic toggles) off could not be undone.
-- Compact view as ElixirBoard had it: status, a 32 px icon and the time left beside it in a larger font. A cog on the board opens
-  the options.
-- Potions, healthstones and runes, explosives and ammo show no green check while carried (green means a buff is
-  up); only a red cross when none are carried.
-- Shift-click an icon at the auction house: Auctionator searches for it (otherwise the item link goes into chat).
+First release.
+
+- Detects your class and talent spec (a feral druid's gear tells bear from cat); pick a spec in the options if
+  you play something else today.
+- Rows and recommendations for all 28 specs from the Wowhead WoW Forever guides, with alternatives of the same
+  stacking group. Only items that exist in Forever, checked against Forever's own data.
+- Forever's stacking rules: one row per stacking group, only one 2% crit bonus from elixirs counts, Arcane
+  Intellect and Prayer of Spirit fill their row, food is found by its dish name, oil and imbue apart per weapon.
+- Green: the buff is up, with the time left. Yellow: in your bags. Red: missing. Potions, healthstones, runes and
+  explosives show what you carry and their shared cooldown.
+- One click to drink, eat or use; oils, stones and poisons go straight onto the right weapon. Right-click pins an
+  icon for the small layouts. Shift-click at the auction house searches the item with Auctionator.
+- Three layouts: full view, column, bar. Options → Layout: previews, size, background opacity, border, icon size,
+  row names, time left.
+- Opens itself on entering a raid and on a ready check, and closes on the pull if it opened itself.
+- Options window, minimap button, key binding, /buffy. English and German.
