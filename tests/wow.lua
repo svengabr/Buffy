@@ -103,7 +103,7 @@ return function(T, opts)
     function methods:NumLines() return 0 end
     return setmetatable(stub, { __index = function(_, key)
       if methods[key] then return methods[key] end
-      if type(key) == "string" and key:match("^%l") then return nil end
+      if type(key) == "string" and key:match("^[%l_]") then return nil end
       return function() end
     end })
   end
