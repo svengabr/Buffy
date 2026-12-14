@@ -2,7 +2,7 @@
 
 ## Steps (once)
 
-1. **Create the project** on CurseForge (texts below). Note the project ID it shows.
+1. **Create the project** on CurseForge (texts below). Done 2026-12-14: project ID **1875058**.
 2. Add the ID to `Buffy.toc` under `## Author: Conoar`: `## X-Curse-Project-ID: <id>`
 3. **GitHub repository** `svengabr/Buffy`, push `main`. Secret `CF_API_KEY` (CurseForge → My API Tokens), as for
    Guildy. Optionally `## X-Website: https://github.com/svengabr/Buffy` in `Buffy.toc`.
