@@ -47,12 +47,18 @@ with an elixir flask. Own artwork, no game assets.
 
 ## Gallery
 
-In-game screenshots, taken on your own character (raid buffs up, so the board is mostly green):
+`/buffy shots` (out of combat) takes most of them by itself: made-up consumables (most rows up, one in the
+bags, one missing, potions on cooldown) on a neutral dark background without the rest of the interface, the
+board 1.6 times larger. One picture each of full, column and bar, then Options → General, Layout and Rows,
+two seconds apart, into the game's `Screenshots` folder. Everything comes back afterwards; combat stops it.
+The tooltip picture (4) is taken by hand.
+
+The pictures:
 
 1. Full view (featured image) – "Every row of your spec with its name and alternatives. Green: up, with the time
    left. Yellow: in your bags. Red: missing."
-2. Column next to the raid frames – "One icon per row with its time left."
-3. Bar above the action bars – "One icon per row side by side."
+2. Column – "One icon per row with its time left."
+3. Bar – "One icon per row side by side."
 4. A tooltip with the yellow mark (e.g. Grizzly while Mongoose is up) – "Only one 2% crit bonus from elixirs counts:
    BuffY shows which part of an elixir would add nothing."
 5. Options → Layout – "Three layouts, background opacity, border, icon size."

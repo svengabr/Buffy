@@ -3,7 +3,7 @@ local _, ns = ...
 ns.LocaleTables = ns.LocaleTables or {}
 ns.LocaleTables.deDE = {
   ADDON_TITLE = "BuffY",
-  HELP = "/buffy: Board zeigen oder verbergen · /buffy options · /buffy reset (Position) · /buffy debug · /buffy scan",
+  HELP = "/buffy: Board zeigen oder verbergen · /buffy options · /buffy reset (Position) · /buffy debug · /buffy scan · /buffy shots (Screenshots für die Addon-Seite)",
   -- board rows
   ROW_FLASK = "Fläschchen",
   ROW_STRENGTH = "Stärke",
@@ -142,6 +142,12 @@ ns.LocaleTables.deDE = {
   MINIMAP_RIGHT = "Rechtsklick: Optionen",
   NOT_IN_COMBAT = "Nicht im Kampf: BuffY erledigt das nach dem Kampf.",
   SCAN_NONE = "BuffY kennt jedes Consumable in deinen Taschen.",
+  SHOTS_START = "Mache Screenshots, etwa %d Sekunden. Die Oberfläche kommt danach von selbst zurück.",
+  SHOTS_DONE = "Fertig: %d Screenshots im Screenshots-Ordner des Spiels.",
+  SHOTS_STOPPED = "Screenshots abgebrochen: %s",
+  SHOTS_STOPPED_COMBAT = "Screenshots abgebrochen: Kampf hat begonnen.",
+  SHOTS_BUSY = "Es werden schon Screenshots gemacht.",
+  SHOTS_COMBAT = "Bitte nicht im Kampf.",
   SCAN_HEAD = "Consumables in deinen Taschen, die BuffY nicht kennt:",
   BINDING_TOGGLE = "Board zeigen oder verbergen",
 }

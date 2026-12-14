@@ -49,6 +49,7 @@ local COMMANDS = {
   reset = function() ns.UI.ResetPosition() end,
   debug = Debug,
   scan = Scan,
+  shots = function() ns.Shots.Run() end,
   help = function() ns.Print(ns.L.HELP) end,
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `/buffy shots`: screenshots of every layout and the options tabs with made-up consumables, in front of a
+  neutral background without the rest of the interface (like CooldownY's). Combat stops it and brings the
+  interface back.
+
 ## 0.1.0
 
 First release.

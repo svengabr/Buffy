@@ -100,12 +100,21 @@ board:EnableMouse(true)
 board:RegisterForDrag("LeftButton")
 board:Hide()
 
+local function Staged() return ns.Shots ~= nil and ns.Shots.staged == true end
+
+-- The board's size from the options (on the screenshot stage larger, UI/Shots.lua)
+local function Scale()
+  local scale = tonumber(ns.Char().scale) or 1
+  return Staged() and scale * ns.Shots.ZOOM or scale
+end
+
 local function StartMove()
   if not ns.Char().locked and not InCombat() then board:StartMoving() end
 end
 local function StopMove()
   if InCombat() then return end -- (a protected frame cannot be moved in combat; it stays where it is)
   board:StopMovingOrSizing()
+  if Staged() then return UI.Place() end
   local point, _, relPoint, x, y = board:GetPoint()
   ns.Char().point = { point, relPoint, x, y }
 end
@@ -115,14 +124,16 @@ board:SetScript("OnDragStop", StopMove)
 local function Place()
   local point = ns.Char().point
   board:ClearAllPoints()
-  if type(point) == "table" and point[1] then
+  if Staged() then
+    board:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+  elseif type(point) == "table" and point[1] then
     board:SetPoint(point[1], UIParent, point[2], point[3], point[4])
   else
     board:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
   end
-  local scale = tonumber(ns.Char().scale)
-  if scale and board.SetScale then board:SetScale(scale) end
+  if board.SetScale then board:SetScale(Scale()) end
 end
+UI.Place = Place
 
 -- Background opacity and border (the options' Layout tab); colours may change in combat
 function UI.ApplyLook()
@@ -437,8 +448,7 @@ function UI.Render(rows, specKey)
   lastRows, lastSpec = rows, specKey
   if InCombat() then return end
   local L, char = ns.L, ns.Char()
-  local scale = tonumber(char.scale)
-  if scale and board.SetScale then board:SetScale(scale) end
+  if board.SetScale then board:SetScale(Scale()) end
   UI.ApplyLook()
   local layoutKey = UI.CurrentLayout()
   local small, bar = layoutKey ~= "full", layoutKey == "bar"

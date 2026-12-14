@@ -27,6 +27,8 @@ alternatives from the same stacking group. One click uses an item.
 - `/buffy reset` – put the board back in the middle
 - `/buffy debug` – what BuffY read: talents, spec, buffs, weapon enchants (please add it to bug reports)
 - `/buffy scan` – consumables in your bags BuffY does not know
+- `/buffy shots` – screenshots of every layout and the options with made-up consumables in front of a plain
+  background, for addon pages and guides (saved in the game's Screenshots folder)
 
 ## Languages
 

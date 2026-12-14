@@ -27,6 +27,7 @@ Core\Runtime.lua
 Core\Spec.lua
 Core\Board.lua
 Core\Layout.lua
+Core\Demo.lua
 Game\Talents.lua
 Game\State.lua
 Game\Events.lua
@@ -34,6 +35,7 @@ UI\Skin.lua
 UI\Widgets.lua
 UI\Board.lua
 UI\Options.lua
+UI\Shots.lua
 UI\Minimap.lua
 UI\Commands.lua
 Core\Init.lua

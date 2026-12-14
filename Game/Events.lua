@@ -48,7 +48,10 @@ end
 local function Run()
   pending = false
   if not ns.UI then return end
-  local rows = ns.Board.Build(ns.State.Read(), Events.CurrentSpec(), Events.BoardOptions())
+  local state, opts = ns.State.Read(), Events.BoardOptions()
+  -- (/buffy shots: made-up consumables, Core/Demo.lua)
+  if ns.Demo and ns.Demo.on then state = ns.Demo.State(state, Events.CurrentSpec(), opts, ns.Demo.startedAt) end
+  local rows = ns.Board.Build(state, Events.CurrentSpec(), opts)
   if InCombat() then
     ns.UI.Update(rows)
     renderAfterCombat = true

@@ -146,7 +146,7 @@ return function(T, opts)
 
   local env
   env = {
-    UIParent = Stub("UIParent"), GameTooltip = Stub("GameTooltip"), Minimap = Stub("Minimap"),
+    UIParent = Stub("UIParent"), WorldFrame = Stub("WorldFrame"), GameTooltip = Stub("GameTooltip"), Minimap = Stub("Minimap"),
     SlashCmdList = {}, UISpecialFrames = {},
     GetLocale = function() return game.locale end,
     GetTime = function() return game.time end,
