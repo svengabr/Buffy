@@ -22,6 +22,8 @@ return function(T, opts)
     cooldowns = {},      -- [itemID] = { start, duration }
     spells = { [19705] = "Well Fed" },
     time = 1000,
+    requested = {},      -- [itemID] = true once the addon asked the client to load it
+    itemSpells = {},     -- [itemID] = { spellName, spellID } (C_Item.GetItemSpell)
   }
   for k, v in pairs(opts.game or {}) do game[k] = v end
 
@@ -95,6 +97,16 @@ return function(T, opts)
     function methods:CreateAnimationGroup() return Stub("anim") end
     function methods:GetParent() return self._parent end
     function methods:SetParent(p) self._parent = p end
+    function methods:SetScale(v)
+      if game.combat and rawget(self, "_protected") then error("SetScale of a protected frame in combat") end
+      self._scale = v
+    end
+    function methods:StartMoving()
+      if game.combat and rawget(self, "_protected") then error("StartMoving of a protected frame in combat") end
+    end
+    function methods:StopMovingOrSizing()
+      if game.combat and rawget(self, "_protected") then error("StopMovingOrSizing of a protected frame in combat") end
+    end
     function methods:SetChecked(v) self._checked = v end
     function methods:GetChecked() return self._checked end
     function methods:IsMouseOver() return false end
@@ -144,6 +156,14 @@ return function(T, opts)
       local frame = Stub(name or kind)
       frame._parent = parent
       frame._protected = template ~= nil and tostring(template):find("Secure") ~= nil
+      -- as in the game, a frame with a protected child is protected too
+      if frame._protected then
+        local up = parent
+        while type(up) == "table" do
+          rawset(up, "_protected", true)
+          up = rawget(up, "_parent")
+        end
+      end
       if name then env[name] = frame end
       return frame
     end,
@@ -156,7 +176,8 @@ return function(T, opts)
       GetItemIconByID = function() return 134400 end,
       GetItemInfoInstant = ItemInfo,
       GetItemStats = function(link) return game.stats[tonumber(tostring(link):match("(%d+)"))] end,
-      RequestLoadItemDataByID = function() end,
+      RequestLoadItemDataByID = function(id) game.requested[id] = true end,
+      GetItemSpell = function(id) local sp = game.itemSpells[id] if sp then return sp[1], sp[2] end end,
     },
     C_Container = { GetItemCooldown = function(id) local c = game.cooldowns[id] or {} return c.start or 0, c.duration or 0, 1 end,
       GetContainerNumSlots = function() return 0 end },

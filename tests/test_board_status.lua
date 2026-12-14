@@ -40,6 +40,13 @@ T.describe("Board status", function()
     T.eq(Cell(flask, 13510).active, true)
   end)
 
+  T.it("finds a buff by the item's spell from the client when Data/Items.lua has another ID", function()
+    local rows = Build(State({ auras = { [99999] = { expires = 4600 } },
+      itemSpell = function(id) if id == 13510 then return "Flask of the Titans", 99999 end end }), "WARRIOR_FURY", {})
+    T.eq(RowOf(rows, "FLASK").status, "active")
+    T.eq(RowOf(rows, "FLASK").occupant.item, 13510)
+  end)
+
   T.it("is missing with nothing up or carried, and ready with a carried item", function()
     T.eq(RowOf(Build(State(), "WARRIOR_FURY", {}), "FLASK").status, "missing")
     local rows = Build(State({ count = Carry({ [13510] = 2 }) }), "WARRIOR_FURY", {})

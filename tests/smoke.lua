@@ -144,4 +144,36 @@ T.describe("Smoke", function()
     T.eq(world.ns.Minimap.button:IsShown(), false)
     T.eq(world.errors, {})
   end)
+
+  T.it("keeps the scale slider off the board in combat and applies it after", function()
+    local world = Started({ bags = { [13510] = 1 } })
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    world.ns.UI.ShowOptions("general")
+    world.game.combat = true
+    local slider = world.ns.UI.Options().Panels.general.Scale
+    slider:GetScript("OnValueChanged")(slider, 1.2)
+    T.eq(world.errors, {})
+    T.eq(world.env.BuffyCharDB.scale, 1.2)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq(world.ns.UI.frame._scale, 1.2)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("does not stop a drag of the board in combat", function()
+    local world = Started({ bags = { [13510] = 1 } })
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    world.game.combat = true
+    local ok, err = pcall(world.ns.UI.frame:GetScript("OnDragStop"), world.ns.UI.frame)
+    T.truthy(ok, tostring(err))
+  end)
+
+  T.it("asks the client for the food items at login, so the buff can be told by the dish name", function()
+    local world = Started()
+    T.truthy(world.game.requested[20452], "Smoked Desert Dumplings not requested")
+    T.truthy(world.game.requested[249870], "Sage's Tea not requested")
+  end)
 end)

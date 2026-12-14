@@ -146,9 +146,10 @@ local function BuildGeneral(panel)
   panel.ScaleLabel = W.Text(panel, "GameFontHighlightSmall", "")
   panel.ScaleLabel:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -18)
   panel.Scale = W.Slider(panel, 200, 0.6, 1.6, 0.05, function(value)
+    value = math.floor(value * 100 + 0.5) / 100 -- (the slider's steps add up to 1.2000000000000002)
     ns.Char().scale = value
     panel.ScaleLabel:SetText(L.OPT_SCALE:format(math.floor(value * 100 + 0.5)))
-    if UI.frame and UI.frame.SetScale then UI.frame:SetScale(value) end
+    UI.SetScale(value)
   end)
   panel.Scale:SetPoint("LEFT", panel.ScaleLabel, "RIGHT", 16, 0)
 

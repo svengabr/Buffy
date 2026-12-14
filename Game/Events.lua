@@ -64,6 +64,11 @@ function Events.Refresh()
   C_Timer.After(DEBOUNCE, function() ns.SafeCall(Run) end)
 end
 
+-- Rebuild the board once the fight is over (a change that needs the secure frames)
+function Events.RenderAfterCombat()
+  renderAfterCombat = true
+end
+
 -- The talents or the worn gear changed, or the options' spec: decide the spec anew
 function Events.SpecChanged()
   spec = nil
@@ -105,8 +110,9 @@ end
 
 local REFRESH = { BAG_UPDATE_DELAYED = true, BAG_UPDATE_COOLDOWN = true, GET_ITEM_INFO_RECEIVED = true,
   UNIT_AURA = "player", UNIT_INVENTORY_CHANGED = "player" }
-local RESPEC = { TRAIT_CONFIG_UPDATED = true, ACTIVE_TALENT_GROUP_CHANGED = true, CHARACTER_POINTS_CHANGED = true,
-  PLAYER_EQUIPMENT_CHANGED = true }
+-- (TRAIT_CONFIG_LIST_UPDATED: the talent config is ready, which can be after PLAYER_ENTERING_WORLD at login)
+local RESPEC = { TRAIT_CONFIG_UPDATED = true, TRAIT_CONFIG_LIST_UPDATED = true, PLAYER_TALENT_UPDATE = true,
+  ACTIVE_TALENT_GROUP_CHANGED = true, CHARACTER_POINTS_CHANGED = true, PLAYER_EQUIPMENT_CHANGED = true }
 
 local frame = ns.CreateFrame("Frame")
 for event in pairs(REFRESH) do pcall(frame.RegisterEvent, frame, event) end
@@ -123,6 +129,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
   elseif RESPEC[event] then
     Events.SpecChanged()
   elseif event == "PLAYER_ENTERING_WORLD" then
+    ns.State.Prime()
     Events.SpecChanged()
     ZoneChanged()
   elseif event == "ZONE_CHANGED_NEW_AREA" then

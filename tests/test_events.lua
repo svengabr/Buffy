@@ -69,6 +69,21 @@ T.describe("Events", function()
     T.eq(world.ui.calls[#world.ui.calls], "render:MAGE_FROST")
   end)
 
+  T.it("decides again once the talent config is ready after login", function()
+    local world = World()
+    world.points = nil
+    world.Fire("PLAYER_ENTERING_WORLD")
+    world.RunTimers()
+    T.eq(world.ns.Events.CurrentSpec(), "WARRIOR_ARMS")
+    world.points = { 5, 31, 0 }
+    world.Fire("TRAIT_CONFIG_LIST_UPDATED")
+    world.RunTimers()
+    T.eq(world.ns.Events.CurrentSpec(), "WARRIOR_FURY")
+    world.points = { 0, 5, 31 }
+    world.Fire("PLAYER_TALENT_UPDATE")
+    T.eq(world.ns.Events.CurrentSpec(), "WARRIOR_PROT")
+  end)
+
   T.it("follows a forced spec from the options", function()
     local world = World({ class = "DRUID" })
     world.points = { 0, 31, 20 }

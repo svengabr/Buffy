@@ -63,6 +63,11 @@ T.describe("Data specs", function()
     T.truthy(Has(Row("WARRIOR_FURY", "STRENGTH").picks, 250351))
   end)
 
+  T.it("keeps the hunters' mana oil for survival next to the stone", function()
+    T.truthy(Has(Row("HUNTER_SV", "WEAPON_MH").picks, 20747))
+    T.truthy(Has(Row("HUNTER_SV", "WEAPON_MH").picks, 12404))
+  end)
+
   T.it("gives Fury no HEALTHREGEN row and Arms one", function()
     T.eq(Row("WARRIOR_FURY", "HEALTHREGEN"), nil)
     T.truthy(Row("WARRIOR_ARMS", "HEALTHREGEN"))

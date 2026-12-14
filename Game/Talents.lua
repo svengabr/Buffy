@@ -165,6 +165,6 @@ end
 -- The player's points per talent tree { p1, p2, p3 } in the game's tab order, nil when they cannot be read
 function GameTalents.Points()
   local info = rawget(_G, "GetTalentTabInfo")
-  if info then return ClassicTabs(info) end
-  return TraitPoints()
+  -- (Forever may have GetTalentTabInfo as a deprecation shim that knows one tree only: then the traits)
+  return info and ClassicTabs(info) or TraitPoints()
 end

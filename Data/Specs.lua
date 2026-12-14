@@ -98,7 +98,7 @@ local HUNTER = {
 Spec("HUNTER_BM", "HUNTER", "RANGED", "hunter/beast-mastery/enchants-consumables-pve-dps", HUNTER)
 Spec("HUNTER_MM", "HUNTER", "RANGED", "hunter/marksmanship/enchants-consumables-pve-dps", HUNTER)
 Spec("HUNTER_SV", "HUNTER", "RANGED", "hunter/survival/enchants-consumables-pve-dps", Merge(HUNTER, {
-  FLASK = { 274274, 274275, 13511 }, STRENGTH = { 9206 }, WEAPON_MH = { 12404 }, WEAPON_OH = { 12404 } }))
+  FLASK = { 274274, 274275, 13511 }, STRENGTH = { 9206 }, WEAPON_MH = { 12404, 20747 }, WEAPON_OH = { 12404 } }))
 
 -- Rogue (the three guides are the same)
 local ROGUE = {

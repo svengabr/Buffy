@@ -33,6 +33,16 @@ T.describe("Game state", function()
     T.eq(world.ns.GameTalents.Points(), { 7, 31, 0 })
   end)
 
+  T.it("reads the trait config when Forever's GetTalentTabInfo shim knows only one tree", function()
+    local world = MAKE(T, { files = {}, game = { traits = Traits(0, 31, 20) } })
+    world.env.GetTalentTabInfo = function(tab)
+      if tab == 1 then return 1, "Arms", "", 0, 0 end
+      return nil
+    end
+    for _, file in ipairs(FILES) do world.Load(file) end
+    T.eq(world.ns.GameTalents.Points(), { 0, 31, 20 })
+  end)
+
   T.it("returns nil points when the trait API is missing", function()
     T.eq(World({}).ns.GameTalents.Points(), nil)
   end)
@@ -90,6 +100,13 @@ T.describe("Game state", function()
     T.eq(weapon.IMBUE_OH, { enchant = 2630, expires = 1000 + 900 })
     T.eq(weapon.WEAPON_OH, nil)
     T.eq(weapon.MH, nil)
+  end)
+
+  T.it("hands out the item's own use spell from the client", function()
+    local world = World({ itemSpells = { [13510] = { "Flask of the Titans", 17626 } } })
+    local state = world.ns.State.Read()
+    T.eq({ state.itemSpell(13510) }, { "Flask of the Titans", 17626 })
+    T.eq(state.itemSpell(1), nil)
   end)
 
   T.it("counts bags and knows engineers", function()

@@ -4,7 +4,8 @@
 -- state = { now, auras = { [spellID] = { name, expires } }, auraNames = { [name] = { spellID, expires } },
 --   count = function(itemID) -> n, weapon = { WEAPON_MH|IMBUE_MH|WEAPON_OH|IMBUE_OH|MH|OH = { enchant, expires } },
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
---   engineer = bool, itemName = function(itemID) -> string|nil, wellFedName = string|nil,
+--   engineer = bool, itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
+--   wellFedName = string|nil,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } } }
 -- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool }
 local _, ns = ...
@@ -126,8 +127,11 @@ function Board.Occupy(state, class)
     if def.kind == "buff" then
       for _, id in ipairs(def.order) do
         if occ[group] then break end
+        -- (the client's own use spell of the item counts too, should it differ from Data/Items.lua)
+        local _, clientSpell = nil, nil
+        if state.itemSpell then _, clientSpell = state.itemSpell(id) end
         for _, effect in ipairs(ITEMS[id].effects) do
-          local aura = effect.spell and auras[effect.spell]
+          local aura = (effect.spell and auras[effect.spell]) or (clientSpell and GROUPS[effect.group].kind == "buff" and auras[clientSpell])
           if aura then
             for _, each in ipairs(ITEMS[id].effects) do
               if GROUPS[each.group].kind == "buff" and not occ[each.group] then

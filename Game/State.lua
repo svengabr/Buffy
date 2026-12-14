@@ -122,6 +122,25 @@ local function Engineer()
   return false
 end
 
+-- The item's use spell from the client (name, spellID), cached once the client knows it
+local spellCache = {}
+local function ItemSpell(id)
+  local known = spellCache[id]
+  if known then return known[1], known[2] end
+  local name, spellID = ns.Try(Api("C_Item", "GetItemSpell"), id)
+  if ns.AnySecret(name, spellID) then return nil end
+  if name or spellID then spellCache[id] = { name, spellID } end
+  return name, spellID
+end
+
+-- Asks the client to load the food items: Forever names a food buff after its dish, and Core/Board.lua finds
+-- it by the item's name, which the client only knows once the item is loaded
+function State.Prime()
+  local request = Api("C_Item", "RequestLoadItemDataByID")
+  if not request then return end
+  for _, id in ipairs(ns.Data.GROUPS.FOOD.order) do ns.Try(request, id) end
+end
+
 local function Count(id)
   return ns.Try(Api("C_Item", "GetItemCount"), id, false, true) or 0
 end
@@ -157,6 +176,7 @@ function State.Read()
     gear = State.Gear(),
     engineer = Engineer(),
     itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,
+    itemSpell = ItemSpell,
     wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),
     cooldown = Cooldowns(),
   }

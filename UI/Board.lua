@@ -72,6 +72,7 @@ local function StartMove()
   if not ns.Char().locked and not InCombat() then board:StartMoving() end
 end
 local function StopMove()
+  if InCombat() then return end -- (a protected frame cannot be moved in combat; it stays where it is)
   board:StopMovingOrSizing()
   local point, _, relPoint, x, y = board:GetPoint()
   ns.Char().point = { point, relPoint, x, y }
@@ -315,6 +316,8 @@ function UI.Render(rows, specKey)
   lastRows, lastSpec = rows, specKey
   if InCombat() then return end
   local L, char = ns.L, ns.Char()
+  local scale = tonumber(char.scale)
+  if scale and board.SetScale then board:SetScale(scale) end
   local compact = char.compact == true
   SizeArrows()
   local spec = specKey and ns.Data.SPECS[specKey]
@@ -405,6 +408,15 @@ end
 
 function UI.IsShown()
   return board:IsShown() == true
+end
+
+-- The board's size (the options' slider): at once out of combat, else with the next render after it
+function UI.SetScale(value)
+  if InCombat() then
+    if ns.Events then ns.Events.RenderAfterCombat() end
+    return
+  end
+  if board.SetScale then board:SetScale(value) end
 end
 
 function UI.ResetPosition()
