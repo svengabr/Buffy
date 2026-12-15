@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Elixirs, flasks, food and oils show their cooldown too, such as the 3 seconds after drinking an elixir. So far
   only potions, runes and explosives did.
