@@ -130,6 +130,47 @@ T.describe("Smoke", function()
     T.eq(world.env.BuffyCharDB.forcedSpec, nil)
   end)
 
+  T.it("tests another class from the slash command and ends it", function()
+    local world = Started()
+    local slash, events = world.env.SlashCmdList.BUFFY, world.ns.Events
+    slash("test Holy Priest")
+    world.RunTimers()
+    T.eq(events.CurrentSpec(), "PRIEST_HOLY")
+    T.truthy(world.ns.UI.IsShown(), "board not opened")
+    local weapon
+    for _, cell in ipairs(world.ns.UI.Cells()) do if cell.cell.id == 20747 then weapon = true end end
+    T.truthy(weapon, "no weapon row without a weapon in hand")
+    slash("test next")
+    T.eq(events.CurrentSpec(), "PRIEST_SHADOW")
+    slash("test murloc")
+    T.eq(events.CurrentSpec(), "PRIEST_SHADOW")
+    slash("test off")
+    world.RunTimers()
+    T.eq(events.CurrentSpec(), "WARRIOR_ARMS")
+    slash("test")
+    T.truthy(world.env.BuffyMenu:IsShown(), "no menu")
+    world.game.combat = true
+    slash("test mage")
+    T.eq(events.CurrentSpec(), "WARRIOR_ARMS")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("offers every spec in the test menu; choosing a spec of one's own ends the test", function()
+    local world = Started()
+    local items = world.ns.UI.TestItems()
+    T.eq(#items, 29)
+    for i = 2, #items do
+      items[i].onClick()
+      world.RunTimers()
+      T.eq(world.ns.Events.CurrentSpec(), world.ns.Spec.All()[i - 1])
+    end
+    world.ns.UI.ShowOptions("general")
+    world.ns.UI.SpecItems()[1].onClick()
+    T.eq(world.ns.Events.CurrentSpec(), "WARRIOR_ARMS")
+    T.eq(world.env.BuffyCharDB.forcedSpec, nil)
+    T.eq(world.errors, {})
+  end)
+
   T.it("runs every slash command", function()
     local world = Started({ auras = { { name = "Flask of the Titans", spellId = 17626, expirationTime = 4600 } } })
     local slash = world.env.SlashCmdList.BUFFY

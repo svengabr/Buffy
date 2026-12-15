@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Test mode: see the board as any other class and spec would, with your own bags and buffs. `/buffy test` or the
+  Test button next to the spec in the options lists all 28 specs; `/buffy test holy priest`, `/buffy test next` and
+  `/buffy test off` work too. It is never saved and ends when the interface reloads.
+- Holy and Discipline Priest show what their guides list, best first, without further alternatives.
+- Casters and healers: Elixir of the Mongoose comes first for the 2% crit. The Spirit of Elixir of the Whale and Elixir
+  of Sages adds nothing under Divine Spirit, the Intellect of Elixir of the Owl nothing under Arcane Intellect.
+- Elemental Shaman has a 2% crit row, as in its guide.
+- Holy and Discipline Priest and Holy Paladin no longer list Natural flasks their guides do not name.
+
 ## 0.1.1
 
 - Elixirs, flasks, food and oils show their cooldown too, such as the 3 seconds after drinking an elixir. So far

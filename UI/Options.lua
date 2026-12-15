@@ -50,6 +50,7 @@ function UI.SpecItems()
   local L, char = ns.L, ns.Char()
   local function Choose(key)
     char.forcedSpec = key
+    ns.Events.Test(nil)
     ns.Events.SpecChanged()
     if options and options:IsShown() then options:Select(options.selected) end
   end
@@ -67,8 +68,38 @@ end
 local function SpecText()
   local L, char = ns.L, ns.Char()
   if char.forcedSpec then return L["SPEC_" .. char.forcedSpec] end
-  local current = ns.Events.CurrentSpec()
+  local current = ns.Events.OwnSpec()
   return L.OPT_SPEC_AUTO:format(current and L["SPEC_" .. current] or L.NO_SPEC)
+end
+
+-- Test mode: the board as any class and spec sees it, until it is ended or the interface reloads. nil ends it.
+function UI.TestSpec(key)
+  local L = ns.L
+  if ns.Try(rawget(_G, "InCombatLockdown")) == true then
+    ns.Print(L.NOT_IN_COMBAT)
+    return
+  end
+  local was = ns.Events.TestSpec()
+  ns.Events.Test(key)
+  if key then
+    ns.Events.Show("manual")
+    ns.Print(L.TEST_ON:format(L["SPEC_" .. key]))
+  elseif was then
+    ns.Print(L.TEST_OFF)
+  end
+  if options and options:IsShown() then options:Select(options.selected) end
+end
+
+-- The test menu: off, then every spec of every class in its class colour
+function UI.TestItems()
+  local L, test = ns.L, ns.Events.TestSpec()
+  local items = { { text = L.TEST_NONE, checked = test == nil, onClick = function() UI.TestSpec(nil) end } }
+  for _, key in ipairs(ns.Spec.All()) do
+    local color = (rawget(_G, "RAID_CLASS_COLORS") or {})[ns.Data.SPECS[key].class]
+    items[#items + 1] = { text = L["SPEC_" .. key], checked = test == key,
+      color = color and { color.r, color.g, color.b } or nil, onClick = function() UI.TestSpec(key) end }
+  end
+  return items
 end
 
 local function LanguageItems()
@@ -130,6 +161,9 @@ local function BuildGeneral(panel)
   panel.Spec = W.MenuButton(panel, "", UI.SpecItems, 230, 300)
   panel.Spec:SetPoint("LEFT", specLabel, "RIGHT", 70, 0)
   W.Tooltip(panel.Spec, L.OPT_SPEC, L.OPT_SPEC_TIP)
+  panel.Test = W.MenuButton(panel, L.OPT_TEST, UI.TestItems, 90, 130)
+  panel.Test:SetPoint("LEFT", panel.Spec, "RIGHT", 8, 0)
+  W.Tooltip(panel.Test, L.OPT_TEST, L.OPT_TEST_TIP)
 
   local languageLabel = W.Text(panel, "GameFontHighlightSmall", L.OPT_LANGUAGE)
   languageLabel:SetPoint("TOPLEFT", specLabel, "BOTTOMLEFT", 0, -24)

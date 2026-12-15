@@ -53,4 +53,25 @@ T.describe("Spec.Decide", function()
     T.eq(ns.Spec.ForClass("DRUID"), { "DRUID_BALANCE", "DRUID_CAT", "DRUID_BEAR", "DRUID_RESTO" })
     T.eq(ns.Spec.ForClass("MAGE"), { "MAGE_ARCANE", "MAGE_FIRE", "MAGE_FROST" })
   end)
+
+  T.it("lists all 28 specs once, class by class", function()
+    local all, seen = ns.Spec.All(), {}
+    T.eq(#all, 28)
+    for _, key in ipairs(all) do
+      T.truthy(ns.Data.SPECS[key] and not seen[key], key)
+      seen[key] = true
+    end
+  end)
+
+  T.it("finds a spec by words of its name or key, in any order", function()
+    local de = ns.LocaleTables.deDE
+    local function Name(key) return de["SPEC_" .. key] end
+    T.eq(ns.Spec.Find("holy priest", Name), "PRIEST_HOLY")
+    T.eq(ns.Spec.Find("Priest Holy", Name), "PRIEST_HOLY")
+    T.eq(ns.Spec.Find("heilig priester", Name), "PRIEST_HOLY")
+    T.eq(ns.Spec.Find("mage", Name), "MAGE_ARCANE")
+    T.eq(ns.Spec.Find("murloc", Name), nil)
+    T.eq(ns.Spec.Find("", Name), nil)
+    T.eq(ns.Spec.Find("%a (", Name), nil)
+  end)
 end)

@@ -80,7 +80,7 @@ end
 
 -- The item IDs of a row: its picks, then the items of its groups in group order that land in this row, have
 -- their main effect in it (no Owl in an agility + crit row) and keep to the families of the picks. A group
--- marked picksOnly (flasks: the guides name every fitting one) takes no alternatives.
+-- marked picksOnly (flasks: the guides name every fitting one) takes no alternatives, nor does a row marked so.
 local function Candidates(row, rows)
   local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
   local list, seen, families = {}, {}, nil
@@ -94,7 +94,7 @@ local function Candidates(row, rows)
     end
   end
   local hand = HandOf(row)
-  if GROUPS[row.groups[1]].picksOnly then return list end
+  if row.picksOnly or GROUPS[row.groups[1]].picksOnly then return list end
   for _, group in ipairs(row.groups) do
     for _, id in ipairs(GROUPS[group].order) do
       local item = ITEMS[id]

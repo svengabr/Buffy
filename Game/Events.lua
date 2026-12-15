@@ -11,6 +11,7 @@ ns.Events = Events
 local DEBOUNCE = 0.2
 local pending, renderAfterCombat, queued = false, false, nil
 local spec, openedBy, lastInstance = nil, nil, nil
+local test = nil -- the spec on trial (/buffy test), never saved: a reload ends it
 local reopen = false -- hidden for the fight, to be shown again after it
 
 local function InCombat() return ns.Try(rawget(_G, "InCombatLockdown")) == true end
@@ -43,14 +44,29 @@ local function Decide()
   return spec
 end
 
-function Events.CurrentSpec()
+-- The player's own spec, and the one the board shows: the spec on trial, else the own one
+function Events.OwnSpec()
   return spec or Decide()
+end
+
+function Events.CurrentSpec()
+  return test or Events.OwnSpec()
+end
+
+function Events.TestSpec() return test end
+
+-- Shows the board as a player of specKey (any class) would see it, with the player's own bags and buffs but gear
+-- typical for the spec; nil ends it
+function Events.Test(specKey)
+  test = ns.Data.SPECS[specKey or ""] and specKey or nil
+  Events.Refresh()
 end
 
 local function Run()
   pending = false
   if not ns.UI then return end
   local state, opts = ns.State.Read(), Events.BoardOptions()
+  if test then state.gear, state.engineer = ns.Spec.TypicalGear(test), true end
   -- (/buffy shots: made-up consumables, Core/Demo.lua)
   if ns.Demo and ns.Demo.on then state = ns.Demo.State(state, Events.CurrentSpec(), opts, ns.Demo.startedAt) end
   local rows = ns.Board.Build(state, Events.CurrentSpec(), opts)

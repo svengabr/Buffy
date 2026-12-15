@@ -9,7 +9,8 @@ local function Debug()
   local points = ns.GameTalents.Points()
   local char = ns.Char()
   Print("class", tostring(classFile), "points", points and table.concat(points, "/") or "none",
-    "spec", tostring(ns.Events.CurrentSpec()), "forced", tostring(char.forcedSpec), "last", tostring(char.lastSpec))
+    "spec", tostring(ns.Events.CurrentSpec()), "forced", tostring(char.forcedSpec), "last", tostring(char.lastSpec),
+    "test", tostring(ns.Events.TestSpec()))
   local state = ns.State.Read()
   for id, aura in pairs(state.auras) do
     Print("aura", tostring(aura.name), id, aura.expires and math.floor(aura.expires - state.now) .. "s" or "-")
@@ -44,6 +45,24 @@ local function Scan()
   if found == 0 then ns.Print(ns.L.SCAN_NONE) end
 end
 
+-- /buffy test: a menu of every spec; "test holy priest" that spec; "test next" the one after; "test off" ends it
+local function Test(words)
+  if words == "" then
+    ns.Events.Show("manual")
+    ns.Widgets.OpenMenu(ns.UI.frame, ns.UI.TestItems())
+  elseif words == "off" then
+    ns.UI.TestSpec(nil)
+  elseif words == "next" then
+    local all, current = ns.Spec.All(), ns.Events.CurrentSpec()
+    local at = 0
+    for i, key in ipairs(all) do if key == current then at = i end end
+    ns.UI.TestSpec(all[at % #all + 1])
+  else
+    local key = ns.Spec.Find(words, function(each) return ns.L["SPEC_" .. each] end)
+    if key then ns.UI.TestSpec(key) else ns.Print(ns.L.TEST_UNKNOWN:format(words)) end
+  end
+end
+
 local COMMANDS = {
   options = function() ns.UI.ToggleOptions() end,
   reset = function() ns.UI.ResetPosition() end,
@@ -59,6 +78,8 @@ SlashCmdList.BUFFY = function(msg)
   msg = tostring(msg or ""):lower():match("^%s*(.-)%s*$")
   if msg == "" then
     ns.Events.Toggle()
+  elseif msg == "test" or msg:find("^test%s") then
+    ns.SafeCall(Test, msg:match("^test%s*(.*)$"))
   elseif COMMANDS[msg] then
     ns.SafeCall(COMMANDS[msg])
   else

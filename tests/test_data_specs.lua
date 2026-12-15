@@ -58,6 +58,21 @@ T.describe("Data specs", function()
     end
   end)
 
+  T.it("puts Mongoose first in every 2% crit row of casters and healers", function()
+    local with = 0
+    for key, spec in pairs(SPECS) do
+      local row = Row(key, "CRIT")
+      if row then
+        with = with + 1
+        T.eq(row.picks[1], 13452, key)
+        T.truthy(#row.picks > 1, key .. " lost the guide's crit elixirs")
+      end
+      T.truthy(row or Row(key, "AGICRIT"), key .. " has no row for the 2% crit")
+      T.truthy(row or (spec.role ~= "CASTER" and spec.role ~= "HEALER"), key .. " lacks CRIT")
+    end
+    T.eq(with, 14)
+  end)
+
   T.it("puts Grizzly in CRIT for mages", function()
     T.truthy(Has(Row("MAGE_ARCANE", "CRIT").picks, 250351))
     T.truthy(Has(Row("WARRIOR_FURY", "STRENGTH").picks, 250351))

@@ -56,7 +56,7 @@ T.describe("Board rows", function()
     T.truthy(Has(Ids(RowOf(hunter, "INTELLECT")), 250337))
     T.truthy(not Has(Ids(RowOf(hunter, "AGICRIT")), 250337))
     local balance = Build(State(), "DRUID_BALANCE", {})
-    T.eq(Ids(RowOf(balance, "CRIT"))[1], 250337)
+    T.eq(Ids(RowOf(balance, "CRIT")), { 13452, 250337, 250338, 250348 })
     T.truthy(not Has(Ids(RowOf(balance, "INTELLECT")), 250337))
   end)
 
@@ -161,6 +161,44 @@ T.describe("Board rows", function()
     T.eq(Ids(RowOf(Build(State({ gear = { MH = "staff" } }), "DRUID_BEAR", {}), "FLASK")), { 13510, 274275, 13513, 13506 })
   end)
 
+  T.it("shows a Holy Priest the guide's list plus Mongoose, best first", function()
+    local rows = Build(State({ gear = { MH = "staff", twoHand = true } }), "PRIEST_HOLY", {})
+    local shown = {}
+    for _, row in ipairs(rows) do shown[row.key] = Ids(row) end
+    T.eq(shown, { FLASK = { 13511, 274274 }, CRIT = { 13452, 250348 }, HEALING = { 250333 }, MANAREGEN = { 250341 },
+      FOOD = { 249870, 249876 }, ALCOHOL = { 18284 }, WEAPON_MH = { 20747, 20746 }, POTION = { 13444, 250949 },
+      RUNE = { 20520, 12662 } })
+  end)
+
+  T.it("offers a Discipline Priest the other two crit elixirs its guide names", function()
+    local rows = Build(State({ gear = { MH = "staff", twoHand = true } }), "PRIEST_DISC", {})
+    T.eq(Ids(RowOf(rows, "CRIT")), { 13452, 250348, 250338, 250337 })
+    T.eq(Ids(RowOf(rows, "RUNE")), { 20520, 12662 })
+  end)
+
+  T.it("marks the Whale's Spirit as wasted under Divine Spirit, not the Mongoose", function()
+    for _, buff in ipairs({ 27841, 27681 }) do
+      local rows = Build(State({ auras = { [buff] = { expires = 2000 } }, count = function() return 1 end }), "PRIEST_HOLY", {})
+      local crit = RowOf(rows, "CRIT")
+      T.eq(crit.status, "ready")
+      T.eq(crit.cells[1].id, 13452)
+      T.eq(crit.cells[1].partial, {})
+      T.eq(crit.cells[2].partial, { "SPIRIT" })
+    end
+  end)
+
+  T.it("keeps the flasks a Holy Paladin's guide does not name off the board", function()
+    T.eq(Ids(RowOf(Build(State(), "PALADIN_HOLY", {}), "FLASK")), { 13511 })
+  end)
+
+  T.it("shows every row of every spec with the gear typical for it", function()
+    for key, spec in pairs(ns.Data.SPECS) do
+      local rows = Build(State({ gear = ns.Spec.TypicalGear(key), engineer = true }), key,
+        { optional = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true, AMMO = true } })
+      T.eq(#rows, #spec.rows, key)
+    end
+  end)
+
   T.it("keeps intellect and spirit crit elixirs out of the agility row", function()
     for _, spec in ipairs({ "DRUID_BEAR", "ROGUE_COMBAT", "WARRIOR_FURY", "HUNTER_BM" }) do
       local ids = Ids(RowOf(Build(State(), spec, {}), "AGICRIT"))
@@ -174,7 +212,7 @@ T.describe("Board rows", function()
   end)
 
   T.it("keeps every crit elixir a mage's guide names", function()
-    T.eq(Ids(RowOf(Build(State(), "MAGE_ARCANE", {}), "CRIT")), { 250338, 250351, 250337, 250348, 13452 })
+    T.eq(Ids(RowOf(Build(State(), "MAGE_ARCANE", {}), "CRIT")), { 13452, 250338, 250351, 250337, 250348 })
   end)
 
   T.it("offers the cat familiar scroll to casters only", function()

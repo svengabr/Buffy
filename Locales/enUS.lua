@@ -3,7 +3,7 @@ local _, ns = ...
 ns.LocaleTables = ns.LocaleTables or {}
 ns.LocaleTables.enUS = {
   ADDON_TITLE = "BuffY",
-  HELP = "/buffy: show or hide the board · /buffy options · /buffy reset (position) · /buffy debug · /buffy scan · /buffy shots (screenshots for the addon page)",
+  HELP = "/buffy: show or hide the board · /buffy options · /buffy reset (position) · /buffy debug · /buffy scan · /buffy test (see another class) · /buffy shots (screenshots for the addon page)",
   -- board rows
   ROW_FLASK = "Flask",
   ROW_STRENGTH = "Strength",
@@ -148,6 +148,13 @@ ns.LocaleTables.enUS = {
   SHOTS_STOPPED_COMBAT = "Screenshots stopped: combat started.",
   SHOTS_BUSY = "Screenshots are already being taken.",
   SHOTS_COMBAT = "Not in combat, please.",
+  SPEC_TEST = "%s (test mode)",
+  OPT_TEST = "Test",
+  OPT_TEST_TIP = "Shows the board as any other class and spec would see it, with your own bags and buffs. Ends with Off here, with /buffy test off or when the interface reloads.",
+  TEST_NONE = "Off: my own spec",
+  TEST_ON = "Test mode: %s. /buffy test next shows the next spec, /buffy test off ends it.",
+  TEST_OFF = "Test mode ended.",
+  TEST_UNKNOWN = "No spec matches \"%s\". Try /buffy test holy priest, or /buffy test for the list.",
   SCAN_HEAD = "Consumables in your bags BuffY does not know:",
   BINDING_TOGGLE = "Show or hide the board",
 }

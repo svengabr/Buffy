@@ -295,6 +295,10 @@ nach 5.3 automatisch dazu. *(opt)* = optionale Gruppe, standardmäßig aus. Quel
 ohne *(opt)* nennt; die Tabelle legt dann nur die Reihenfolge fest. `SCHOOL_NATURE/FIRE/SHADOW` bei Enhancement sind
 drei Zeilen.
 
+**CRIT bei Castern und Heilern (Sven, 2026-12-15):** Mongoose steht immer vorne, dahinter die Elixiere aus dem Guide.
+Intelligenz- und Willenskraft-Elixiere stapeln nicht mit Arcane Intellect und Divine Spirit, im Raid bleibt nur der Krit.
+Elemental bekommt dafür eine CRIT-Zeile (Guide: „Cheapest Option“).
+
 **Gemeinsame Bausteine**
 - *Str-Nahkampf:* STRENGTH: Juju Power › Greater Strength › Grizzly · AGILITY: Mongoose › Greater Agility ›
   Cunning · ATTACKPOWER: Juju Might › Winterfall Firewater › Distilled Firewater · HEALTH/ARMOR: Phalanx ›
@@ -302,7 +306,7 @@ drei Zeilen.
 - *Caster-Basis:* FLASK: Supreme Power · SPELLPOWER: Greater Arcane › Arcane · FOOD: Lobster Stew = Baked Salmon ·
   WEAPON_MH: Wizard Oil (› Brilliant Wizard Oil) · POTION: Major Spellblasting › Major Mana · RUNE: Demonic Rune =
   Dark Rune, Major Healthstone
-- *Heiler-Basis:* FLASK: Distilled Wisdom › Natural Aggression › Natural Swiftness · HEALING: Greater Cleric's ·
+- *Heiler-Basis:* FLASK: Distilled Wisdom (Resto: › Natural Aggression › Natural Swiftness) · HEALING: Greater Cleric's ·
   MANAREGEN: Greater Mageblood · FOOD: Sage's Tea › Wicked Smoothie · WEAPON_MH: Lesser Mana Oil › Wizard Oil ·
   POTION: Major Mana › Major Mender's · RUNE: Dark Rune = Demonic Rune
 - *Vorrat (opt):* EXPLOSIVE: Goblin Sapper Charge › Dense Dynamite › SAF-T Clever Dynamite › EZ-Thro Dark Bomb ›
@@ -320,7 +324,7 @@ drei Zeilen.
 | Hunter BM / MM | FLASK: Natural Aggression › Distilled Wisdom · AGILITY+CRIT: Mongoose · ATTACKPOWER: Juju Might · MANAREGEN: Greater Mageblood · HEALTH: Greater Fortitude · INTELLECT: Greater Intellect (Hinweis: nicht mit Arcane Intellect) · BLASTED: Scorpok · POTION: Major Frenzy › Major Mana · RUNE: Demonic Rune · WEAPON_MH: Lesser Mana Oil · FOOD: Swiftstrike Steak · CHILI · AMMO (opt): Swiftfeather Arrow / Swiftstrike Shot · EXPLOSIVE (opt): Ez-Thro Dynamite II › Sapper |
 | Hunter Survival | wie BM, dazu STRENGTH: Greater Strength · FLASK: Natural Aggression › Natural Precision › Distilled Wisdom · WEAPON_MH/OH: Dense Sharpening Stone |
 | Rogue (alle drei) | AGILITY+CRIT: Mongoose › Greater Agility · STRENGTH: Juju Power › Greater Strength · ATTACKPOWER: Juju Might › Winterfall › Distilled · BLASTED: Scorpok › R.O.I.D.S. · FLASK: Natural Precision › Natural Aggression › Natural Accuracy › Natural Swiftness › Titans · FOOD: Poached Sunscale Salmon = Mightfish Steak (+40 AP in Forever) › Flank au Poivre = Swiftstrike Steak · CHILI · IMBUE_MH: Instant Poison VI · IMBUE_OH: Deadly Poison IV (› V) · POTION: Major Frenzy › Dragonfire › Caustic Smog · HEALTH: Greater Fortitude › Phalanx · RUNE: Thistle Tea › Healthstone · *Claude:* Wetzsteine stapeln laut Stacking-Guide mit Giften, der Rogue-Guide nennt sie nicht → nicht anzeigen |
-| Priest Disc / Holy | Heiler-Basis · CRIT: Whale › Sages › Owl · WEAPON_MH: Lesser Mana Oil › Lesser Wizard Oil · ALCOHOL: Kreeg's Stout Beatdown |
+| Priest Disc / Holy | Heiler-Basis, **nur die Guide-Liste, keine Alternativen** (Sven, 2026-12-15) · FLASK: Distilled Wisdom › Natural Aggression · CRIT: Mongoose › Whale (Disc: › Sages › Owl); Mongoose nicht aus dem Guide, sondern weil Willenskraft-Elixiere nicht mit Divine Spirit stapeln · WEAPON_MH: Lesser Mana Oil › Lesser Wizard Oil · ALCOHOL: Kreeg's Stout Beatdown |
 | Priest Shadow | Caster-Basis · SCHOOL_SHADOW: Shadow Power · CRIT: Owl · MANAREGEN: Greater Mageblood · HEALTH: Greater Fortitude |
 | Shaman Elemental | Caster-Basis · SCHOOL_NATURE: Nature Power · SCHOOL_FIRE: Fire Power · MANAREGEN: Greater Mageblood · INTELLECT: Greater Intellect · SPIRIT: Greater Spirit · BLASTED: Cerebral Cortex |
 | Shaman Enhancement | FLASK: Supreme Power · AGILITY+CRIT: Mongoose · STRENGTH: Greater Strength › Juju Power · SPELLPOWER: Greater Arcane · HEALTH/ARMOR: Phalanx · MANAREGEN: Greater Mageblood · ATTACKPOWER: Winterfall › Distilled › Juju Might · BLASTED: R.O.I.D.S. · SCHOOL_NATURE/FIRE/SHADOW: Nature › Fire › Shadow Power · POTION: Major Mana · RUNE: Demonic/Dark Rune · WEAPON_MH: Shadow Oil · FOOD: Bat Hachee · CHILI |

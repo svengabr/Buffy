@@ -7,6 +7,9 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Feral druid: in cat gear the board says Cat, in bear gear (defense or lots of stamina) Bear.
 - [ ] Options → General → Spec: pick another spec, the board follows; "Automatic" goes back.
 - [ ] Respec at a trainer or spend a point: the board follows without /reload.
+- [ ] `/buffy test`: the list opens under the board, fits on the screen and shows class colours; a click switches
+      the board, the line at the top says "test mode". `/buffy test next` goes on, `/buffy test off` goes back.
+- [ ] `/buffy test holy priest`: flask, crit, healing, mana, food, drink, oil, potion and rune rows as in the guide.
 
 ## Status and stacking
 - [ ] Drink Elixir of the Mongoose: Agility + 2% Crit turns green with the time left.

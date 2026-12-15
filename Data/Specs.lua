@@ -1,7 +1,8 @@
 -- The 28 specs of WoW Forever and their rows, from the Wowhead Forever guides (Appendix A of the design;
 -- the guide links are in each spec below). Each spec names, per row, the guide's picks in the guide's order; the board
--- adds alternatives of the same stacking group behind them (Core/Board.lua).
---   rows: { { key, groups = { group, ... }, picks = { itemID, ... }, optional = true|nil } } in ROW_ORDER
+-- adds alternatives of the same stacking group behind them (Core/Board.lua), unless the spec keeps to its guide.
+--   rows: { { key, groups = { group, ... }, picks = { itemID, ... }, optional = true|nil, picksOnly = true|nil } }
+--     in ROW_ORDER; picksOnly: the picks and nothing else
 -- Row keys are group keys, except AGICRIT (agility + the 2% crit), HEALTHARMOR (Phalanx: health + armor) and
 -- SITUATIONAL (the situational potions, sharing the potion cooldown).
 local _, ns = ...
@@ -36,7 +37,8 @@ local function Merge(...)
   return all
 end
 
-local function Spec(key, class, role, path, picks)
+-- guideOnly: the rows show the guide's list and no alternatives (the optional rows stay as everywhere)
+local function Spec(key, class, role, path, picks, guideOnly)
   picks = Merge({ BLASTED = BLASTED_BY_ROLE[role], SCROLL = SCROLLS_BY_ROLE[role] or { 10305 }, EXPLOSIVE = EXPLOSIVES,
     SITUATIONAL = (role == "CASTER" or role == "HEALER") and SITUATIONAL_CASTER or SITUATIONAL }, picks)
   if class == "HUNTER" then picks.AMMO = picks.AMMO or { 274387, 274388 } end
@@ -44,19 +46,24 @@ local function Spec(key, class, role, path, picks)
   for _, rowKey in ipairs(ROW_ORDER) do
     if picks[rowKey] then
       rows[#rows + 1] = { key = rowKey, groups = ROW_GROUPS[rowKey] or { rowKey }, picks = picks[rowKey],
-        optional = OPTIONAL[rowKey] }
+        optional = OPTIONAL[rowKey], picksOnly = guideOnly and not OPTIONAL[rowKey] or nil }
     end
   end
   SPECS[key] = { key = key, class = class, role = role, rows = rows,
     source = "https://www.wowhead.com/forever/guide/classes/" .. path }
 end
 
+-- CRIT rows of casters and healers: Mongoose first, whatever the guide names behind it. Its 2% crit counts for spells
+-- too, and in a raid the others give no more: the Intellect of Owl adds nothing under Arcane Intellect, the Spirit of
+-- Sages and Whale nothing under Divine Spirit (checked in game: wowsims/forever EV-0185; no hotfix changed it up to
+-- 2026-12-14).
+
 -- Shared blocks (Appendix A, "Gemeinsame Bausteine")
 local STR_MELEE = { STRENGTH = { 12451, 9206, 250351 }, AGICRIT = { 13452, 9187, 250328 },
   ATTACKPOWER = { 12460, 12820, 246948 }, HEALTHARMOR = { 250329, 250335, 13445 }, PHYSICAL = { 247755, 5206 } }
 local CASTER = { FLASK = { 13512 }, SPELLPOWER = { 13454, 9155 }, FOOD = { 13933, 13935 },
   WEAPON_MH = { 20750, 20749 }, POTION = { 250937, 13444 }, RUNE = { 12662, 20520, 9421 } }
-local HEALER = { FLASK = { 13511, 274274, 274276 }, HEALING = { 250333 }, MANAREGEN = { 250341 },
+local HEALER = { FLASK = { 13511 }, HEALING = { 250333 }, MANAREGEN = { 250341 },
   FOOD = { 249870, 249876 }, WEAPON_MH = { 20747, 20750 }, POTION = { 13444, 250949 }, RUNE = { 20520, 12662, 9421 } }
 local STONES = { 12404, 12643 }
 
@@ -76,7 +83,7 @@ Spec("WARRIOR_PROT", "WARRIOR", "TANK", "warrior/protection/enchants-consumables
 
 -- Paladin
 Spec("PALADIN_HOLY", "PALADIN", "HEALER", "paladin/holy/enchants-consumables-pve-healer",
-  Merge(HEALER, { CRIT = { 250337 } }))
+  Merge(HEALER, { CRIT = { 13452, 250337 } }))
 Spec("PALADIN_PROT", "PALADIN", "TANK", "paladin/protection/enchants-consumables-pve-tank", Merge(STR_MELEE, {
   FLASK = { 13510, 274275, 13512, 13513 }, SPELLPOWER = { 13454, 9155 }, SCHOOL_HOLY = { 21546 },
   ENEMYDMG = { 9088 }, MANAREGEN = { 250341, 250336 }, FOOD = { 250081, 250068, 13933, 13935 },
@@ -111,31 +118,35 @@ Spec("ROGUE_ASSA", "ROGUE", "MELEE", "rogue/assassination/enchants-consumables-p
 Spec("ROGUE_COMBAT", "ROGUE", "MELEE", "rogue/combat/enchants-consumables-pve-dps", ROGUE)
 Spec("ROGUE_SUB", "ROGUE", "MELEE", "rogue/subtlety/enchants-consumables-pve-dps", ROGUE)
 
--- Priest
-local PRIEST_HEAL = Merge(HEALER, { CRIT = { 250348, 250338, 250337 }, WEAPON_MH = { 20747, 20746 },
-  ALCOHOL = { 18284 } })
-Spec("PRIEST_DISC", "PRIEST", "HEALER", "priest/discipline/enchants-consumables-pve-healer", PRIEST_HEAL)
-Spec("PRIEST_HOLY", "PRIEST", "HEALER", "priest/holy/enchants-consumables-pve-healer", PRIEST_HEAL)
+-- Priest (both healing guides have the same short table, "Best" then "Alternative": the board shows just that;
+-- Discipline's names Sages and Owl as the other two crit elixirs)
+local PRIEST_HEAL = Merge(HEALER, { FLASK = { 13511, 274274 }, CRIT = { 13452, 250348 }, WEAPON_MH = { 20747, 20746 },
+  ALCOHOL = { 18284 }, RUNE = { 20520, 12662 } })
+Spec("PRIEST_DISC", "PRIEST", "HEALER", "priest/discipline/enchants-consumables-pve-healer",
+  Merge(PRIEST_HEAL, { CRIT = { 13452, 250348, 250338, 250337 } }), true)
+Spec("PRIEST_HOLY", "PRIEST", "HEALER", "priest/holy/enchants-consumables-pve-healer", PRIEST_HEAL, true)
 Spec("PRIEST_SHADOW", "PRIEST", "CASTER", "priest/shadow/enchants-consumables-pve-dps", Merge(CASTER, {
-  SCHOOL_SHADOW = { 9264 }, CRIT = { 250337 }, MANAREGEN = { 250341 }, HEALTH = { 250335 },
+  SCHOOL_SHADOW = { 9264 }, CRIT = { 13452, 250337 }, MANAREGEN = { 250341 }, HEALTH = { 250335 },
   POTION = { 250937, 13444, 13446 }, RUNE = { 20520, 12662, 9421 }, EXPLOSIVE = { 18641, 260814 } }))
 
 -- Shaman
 Spec("SHAMAN_ELE", "SHAMAN", "CASTER", "shaman/elemental/enchants-consumables-pve-dps", Merge(CASTER, {
   SCHOOL_NATURE = { 250343 }, SCHOOL_FIRE = { 6373 }, MANAREGEN = { 250341 }, INTELLECT = { 9179 },
-  SPIRIT = { 250347 }, BLASTED = { 8423 }, WEAPON_MH = { 20750 }, RUNE = { 12662, 9421 } }))
+  SPIRIT = { 250347 }, CRIT = { 13452, 250337, 250338, 250348 }, -- (the guide: "cheapest option")
+  BLASTED = { 8423 }, WEAPON_MH = { 20750 }, RUNE = { 12662, 9421 } }))
 Spec("SHAMAN_ENH", "SHAMAN", "MELEE", "shaman/enhancement/enchants-consumables-pve-dps", {
   FLASK = { 13512 }, AGICRIT = { 13452 }, STRENGTH = { 9206, 12451 }, SPELLPOWER = { 13454 },
   HEALTHARMOR = { 250329 }, MANAREGEN = { 250341 }, ATTACKPOWER = { 12820, 246948, 12460 },
   BLASTED = { 8410 }, SCHOOL_NATURE = { 250343 }, SCHOOL_FIRE = { 6373 }, SCHOOL_SHADOW = { 9264 },
   POTION = { 13444 }, RUNE = { 12662, 20520, 9421 }, WEAPON_MH = { 3824 }, FOOD = { 250067 }, CHILI = { 12217 } })
 Spec("SHAMAN_RESTO", "SHAMAN", "HEALER", "shaman/restoration/enchants-consumables-pve-healer", Merge(HEALER, {
-  CRIT = { 250338, 250348 }, HEALTHARMOR = { 250329 }, HEALTHREGEN = { 3826 }, ALCOHOL = { 18284, 21151 },
+  FLASK = { 13511, 274274, 274276 }, CRIT = { 13452, 250338, 250348 }, HEALTHARMOR = { 250329 },
+  HEALTHREGEN = { 3826 }, ALCOHOL = { 18284, 21151 },
   BLASTED = { 8424, 8423 }, RUNE = { 20520, 12662, 11952, 9421 } }))
 
 -- Mage
 local MAGE = Merge(CASTER, {
-  SCHOOL_FIRE = { 6373 }, CRIT = { 250338, 250351, 250337, 250348, 13452 }, MANAREGEN = { 250341 },
+  SCHOOL_FIRE = { 6373 }, CRIT = { 13452, 250338, 250351, 250337, 250348 }, MANAREGEN = { 250341 },
   BLASTED = { 8423 }, HEALTH = { 250329, 250335 }, IMBUE_MH = { 277502 }, SCROLL = { 10305, 277493 },
   POTION = { 13444, 250937 }, RUNE = { 8008, 8007, 5513, 5514, 20520, 12662, 9421 },
   EXPLOSIVE = { 10646, 18641, 260814, 277499, 13180 } })
@@ -147,7 +158,7 @@ Spec("MAGE_FROST", "MAGE", "CASTER", "mage/frost/enchants-consumables-pve-dps", 
 
 -- Warlock
 local WARLOCK = Merge(CASTER, {
-  SCHOOL_SHADOW = { 9264 }, CRIT = { 250337 }, IMBUE_MH = { 13603 }, MANAREGEN = { 250341 }, BLASTED = { 8423 },
+  SCHOOL_SHADOW = { 9264 }, CRIT = { 13452, 250337 }, IMBUE_MH = { 13603 }, MANAREGEN = { 250341 }, BLASTED = { 8423 },
   HEALTH = { 250335 }, POTION = { 250937, 13444 }, RUNE = { 9421, 12662, 20520 },
   EXPLOSIVE = { 18588, 10646, 18641 } })
 Spec("WARLOCK_AFFLI", "WARLOCK", "CASTER", "warlock/affliction/enchants-consumables-pve-dps", WARLOCK)
@@ -158,7 +169,7 @@ Spec("WARLOCK_DESTRO", "WARLOCK", "CASTER", "warlock/destruction/enchants-consum
 
 -- Druid
 Spec("DRUID_BALANCE", "DRUID", "CASTER", "druid/balance/enchants-consumables-pve-dps", Merge(CASTER, {
-  FLASK = { 13512, 274273, 274274 }, SCHOOL_NATURE = { 250343 }, CRIT = { 250337, 250338, 250348 },
+  FLASK = { 13512, 274273, 274274 }, SCHOOL_NATURE = { 250343 }, CRIT = { 13452, 250337, 250338, 250348 },
   MANAREGEN = { 250341 }, INTELLECT = { 9179 }, FOOD = { 13935, 250066 }, RUNE = { 20520, 12662, 9421 },
   SITUATIONAL = { 5634, 20008, 2459, 3387, 13457, 13456, 13458, 13459, 13461, 13460, 250954 } }))
 Spec("DRUID_CAT", "DRUID", "MELEE", "druid/feral/enchants-consumables-pve-dps", {
@@ -175,7 +186,8 @@ Spec("DRUID_BEAR", "DRUID", "TANK", "druid/feral/enchants-consumables-pve-tank",
   BLASTED = { 8411, 8412, 8410 }, WEAPON_MH = { 12643, 12404 }, POTION = { 13455, 13442, 5633, 13446, 241650 },
   RUNE = { 9421, 11951, 7676, 20520, 12662, 11952 } }))
 Spec("DRUID_RESTO", "DRUID", "HEALER", "druid/restoration/enchants-consumables-pve-healer", Merge(HEALER, {
-  CRIT = { 250338, 250348 }, HEALTHARMOR = { 250329 }, HEALTHREGEN = { 3826 }, ALCOHOL = { 18284, 21151 },
+  FLASK = { 13511, 274274, 274276 }, CRIT = { 13452, 250338, 250348 }, HEALTHARMOR = { 250329 },
+  HEALTHREGEN = { 3826 }, ALCOHOL = { 18284, 21151 },
   BLASTED = { 8424, 8423 }, RUNE = { 20520, 12662, 11952, 9421 } }))
 
 -- The specs of each class's talent trees in the game's tab order (feral: cat or bear, decided by Core/Spec.lua)
@@ -190,3 +202,6 @@ ns.Data.TREES = {
   WARLOCK = { "WARLOCK_AFFLI", "WARLOCK_DEMO", "WARLOCK_DESTRO" },
   DRUID = { "DRUID_BALANCE", "DRUID_FERAL", "DRUID_RESTO" },
 }
+
+-- The order of the classes in lists of all specs (Core/Spec.lua)
+ns.Data.CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }

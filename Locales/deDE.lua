@@ -3,7 +3,7 @@ local _, ns = ...
 ns.LocaleTables = ns.LocaleTables or {}
 ns.LocaleTables.deDE = {
   ADDON_TITLE = "BuffY",
-  HELP = "/buffy: Board zeigen oder verbergen · /buffy options · /buffy reset (Position) · /buffy debug · /buffy scan · /buffy shots (Screenshots für die Addon-Seite)",
+  HELP = "/buffy: Board zeigen oder verbergen · /buffy options · /buffy reset (Position) · /buffy debug · /buffy scan · /buffy test (andere Klasse ansehen) · /buffy shots (Screenshots für die Addon-Seite)",
   -- board rows
   ROW_FLASK = "Fläschchen",
   ROW_STRENGTH = "Stärke",
@@ -148,6 +148,13 @@ ns.LocaleTables.deDE = {
   SHOTS_STOPPED_COMBAT = "Screenshots abgebrochen: Kampf hat begonnen.",
   SHOTS_BUSY = "Es werden schon Screenshots gemacht.",
   SHOTS_COMBAT = "Bitte nicht im Kampf.",
+  SPEC_TEST = "%s (Testmodus)",
+  OPT_TEST = "Testen",
+  OPT_TEST_TIP = "Zeigt das Board so, wie es jede andere Klasse und Spec sehen würde, mit deinen eigenen Taschen und Buffs. Endet mit „Aus“ hier, mit /buffy test off oder beim Neuladen der Oberfläche.",
+  TEST_NONE = "Aus: meine eigene Spec",
+  TEST_ON = "Testmodus: %s. /buffy test next zeigt die nächste Spec, /buffy test off beendet ihn.",
+  TEST_OFF = "Testmodus beendet.",
+  TEST_UNKNOWN = "Keine Spec passt zu „%s“. Versuch /buffy test heilig priester oder /buffy test für die Liste.",
   SCAN_HEAD = "Consumables in deinen Taschen, die BuffY nicht kennt:",
   BINDING_TOGGLE = "Board zeigen oder verbergen",
 }

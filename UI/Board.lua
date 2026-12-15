@@ -459,7 +459,8 @@ function UI.Render(rows, specKey)
   sizeButton:SetPoint("TOPRIGHT", bar and -4 or -6, bar and -3 or -5)
   cog:SetSize(button, button)
   local spec = specKey and ns.Data.SPECS[specKey]
-  specText:SetText(spec and (char.forcedSpec and L.SPEC_FORCED or L.SPEC_AUTO):format(L["SPEC_" .. specKey]) or L.NO_SPEC)
+  local origin = ns.Events.TestSpec() and L.SPEC_TEST or char.forcedSpec and L.SPEC_FORCED or L.SPEC_AUTO
+  specText:SetText(spec and origin:format(L["SPEC_" .. specKey]) or L.NO_SPEC)
   specText:SetShown(not small)
 
   local shownOf, counts = {}, {}

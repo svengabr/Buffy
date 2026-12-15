@@ -80,3 +80,43 @@ function Spec.ForClass(classFile)
   end
   return list
 end
+
+-- All specs, class by class in tree order
+function Spec.All()
+  local all = {}
+  for _, class in ipairs(ns.Data.CLASS_ORDER) do
+    for _, key in ipairs(Spec.ForClass(class)) do all[#all + 1] = key end
+  end
+  return all
+end
+
+-- The first spec with every word of text in its key or its name (nameOf(key) -> string), nil when none has:
+-- "holy priest", "heilig priester", "mage"
+function Spec.Find(text, nameOf)
+  local words = {}
+  for word in tostring(text or ""):lower():gmatch("%S+") do words[#words + 1] = word end
+  if #words == 0 then return nil end
+  for _, key in ipairs(Spec.All()) do
+    local hay = (key .. " " .. tostring(nameOf(key))):lower()
+    local all = true
+    for _, word in ipairs(words) do
+      if not hay:find(word, 1, true) then all = false end
+    end
+    if all then return key end
+  end
+end
+
+-- Gear a spec would wear (as State.Gear gives it), so a test of another class shows its weapon rows: a weapon
+-- in each hand where the spec has an off-hand row, a staff for druids, healers and casters, a bow for hunters
+function Spec.TypicalGear(key)
+  local spec = ns.Data.SPECS[key]
+  local gear = { twoHand = false, ranged = spec.class == "HUNTER" and "bow" or nil }
+  for _, row in ipairs(spec.rows) do
+    if row.key == "WEAPON_OH" or row.key == "IMBUE_OH" then gear.MH, gear.OH = "blade", "blade" end
+  end
+  if not gear.MH then
+    local staff = spec.class == "DRUID" or spec.role == "HEALER" or spec.role == "CASTER"
+    gear.MH, gear.twoHand = staff and "staff" or "blade", staff
+  end
+  return gear
+end
