@@ -17,8 +17,8 @@ alternatives from the same stacking group. One click uses an item.
   Shift-click at the auction house searches the item with Auctionator.
 - **Three layouts.** The full view with every row and alternative, a slim column next to your raid frames, or a
   bar above your action bars. Background opacity, border, icon size and more under Options → Layout.
-- **Shows up when it matters.** On entering a raid and on a ready check, and gone again on the pull (only if it
-  opened itself).
+- **Shows up when it matters.** On entering a raid and on a ready check, and hidden in combat. If you opened it
+  yourself, it comes back after the fight.
 
 ## Commands
 

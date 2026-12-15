@@ -353,7 +353,7 @@ local function Paint(b, row)
   b.clash:SetShown(cell.clash ~= nil and #cell.clash > 0)
   b.partial:SetShown(cell.partial ~= nil and #cell.partial > 0)
   b.pin:SetShown(not Small() and (ns.Char().pins or {})[row.key] == cell.id)
-  local cd = row.cooldown
+  local cd = cell.cooldown
   if cd and cd.duration and cd.duration > 0 then b.cd:SetCooldown(cd.start, cd.duration) else b.cd:Clear() end
 end
 

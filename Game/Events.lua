@@ -1,7 +1,8 @@
 -- Events: when to read the game anew, which spec, when to rebuild the board and when to show it.
 -- The board is a secure frame: in combat only colours, counts and cooldowns change (ns.UI.Update); a rebuild
 -- (ns.UI.Render) and any show or hide wait for PLAYER_REGEN_ENABLED. Every show/hide goes through here
--- (Events.Show/Hide/Toggle), so Buffy knows whether it opened the board itself: only then it closes it on the pull.
+-- (Events.Show/Hide/Toggle), so Buffy knows who opened the board: hidden on the pull, it comes back after the
+-- fight when the player had opened it, and stays closed when it had opened itself.
 local _, ns = ...
 
 local Events = {}
@@ -10,6 +11,7 @@ ns.Events = Events
 local DEBOUNCE = 0.2
 local pending, renderAfterCombat, queued = false, false, nil
 local spec, openedBy, lastInstance = nil, nil, nil
+local reopen = false -- hidden for the fight, to be shown again after it
 
 local function InCombat() return ns.Try(rawget(_G, "InCombatLockdown")) == true end
 
@@ -85,6 +87,7 @@ local function Apply(action, reason)
     queued = { action = action, reason = reason }
     return
   end
+  reopen = false
   if action == "show" then
     if not ns.UI.IsShown() then
       openedBy = reason
@@ -142,8 +145,13 @@ frame:SetScript("OnEvent", function(_, event, arg1)
     if Auto("readyCheck") then Events.Show("auto") end
   elseif event == "PLAYER_REGEN_DISABLED" then
     -- (fires before the lockdown begins: the board can still be hidden)
-    if openedBy == "auto" and Auto("closeOnPull") then Events.Hide("pull") end
+    if Auto("closeOnPull") and ns.UI and ns.UI.IsShown() then
+      local byHand = openedBy ~= "auto"
+      Events.Hide("pull")
+      reopen = byHand
+    end
   elseif event == "PLAYER_REGEN_ENABLED" then
+    if reopen then Events.Show("manual") end
     if queued then
       local q = queued
       queued = nil

@@ -145,18 +145,21 @@ local function Count(id)
   return ns.Try(Api("C_Item", "GetItemCount"), id, false, true) or 0
 end
 
+-- An item's cooldown as the client has it: its own, one it shares with others (elixirs 3 seconds, potions 2
+-- minutes) or the global one; nil when there is none
+local function ItemCooldown(id)
+  local start, duration = ns.Try(Api("C_Container", "GetItemCooldown"), id)
+  if ns.AnySecret(start, duration) or type(start) ~= "number" or type(duration) ~= "number" then return nil end
+  return duration > 0 and { start = start, duration = duration } or nil
+end
+
 -- The shared cooldown of each stock group, read from the first carried item of the group
 local function Cooldowns()
-  local get = Api("C_Container", "GetItemCooldown")
   local result = {}
-  if not get then return result end
   for _, group in ipairs({ "POTION", "RUNE", "EXPLOSIVE" }) do
     for _, id in ipairs(ns.Data.GROUPS[group].order) do
       if Count(id) > 0 then
-        local start, duration = ns.Try(get, id)
-        if type(start) == "number" and type(duration) == "number" and not ns.AnySecret(start, duration) then
-          result[group] = { start = start, duration = duration }
-        end
+        result[group] = ItemCooldown(id)
         break
       end
     end
@@ -179,6 +182,7 @@ function State.Read()
     itemSpell = ItemSpell,
     wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),
     cooldown = Cooldowns(),
+    itemCooldown = ItemCooldown,
   }
 end
 

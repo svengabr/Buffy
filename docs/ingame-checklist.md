@@ -32,8 +32,10 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
       `weapon <GROUP> enchant <ID>`: note item and ID.
 
 ## Combat and auto-show
-- [ ] Ready check out of combat: the board opens. Pull: it closes (only if it opened itself).
-- [ ] Open by hand, then pull: it stays open; icons still work in combat, nothing errors.
+- [ ] Ready check out of combat: the board opens. Pull: it closes and stays closed after the fight.
+- [ ] Open by hand, then pull: it hides and comes back after the fight.
+- [ ] "Hide the board in combat" off: it stays open; icons still work in combat, nothing errors.
+- [ ] Drink an elixir: every carried elixir shows the 3-second cooldown.
 - [ ] Enter a raid instance: the board opens once.
 - [ ] Options → General: switch each automatic toggle off and check it no longer happens.
 

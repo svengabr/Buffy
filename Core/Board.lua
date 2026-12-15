@@ -6,7 +6,8 @@
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
 --   engineer = bool, itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
 --   wellFedName = string|nil,
---   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } } }
+--   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } },
+--   itemCooldown = function(itemID) -> { start, duration }|nil }
 -- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool }
 local _, ns = ...
 
@@ -273,6 +274,15 @@ local function Status(row, occ, state)
   return row
 end
 
+-- The cooldown on an icon: the item's own when it is carried (buff items have one too: 3 seconds between two
+-- elixirs), the row's shared one on potions and the like that are not
+local function CellCooldown(cell, row, state)
+  if cell.count == 0 or not state.itemCooldown then return row.cooldown end
+  for _, id in ipairs({ cell.id, unpack(ns.Data.ITEMS[cell.id].alt or {}) }) do
+    if (state.count(id) or 0) > 0 then return state.itemCooldown(id) end
+  end
+end
+
 function Board.Build(state, specKey, opts)
   local spec = ns.Data.SPECS[specKey]
   if not spec then return {} end
@@ -305,7 +315,9 @@ function Board.Build(state, specKey, opts)
           end
           cells = carried
         end
-        result[#result + 1] = Status({ key = row.key, groups = row.groups, cells = cells }, occ, state)
+        local built = Status({ key = row.key, groups = row.groups, cells = cells }, occ, state)
+        for _, cell in ipairs(cells) do cell.cooldown = CellCooldown(cell, built, state) end
+        result[#result + 1] = built
       end
     end
   end

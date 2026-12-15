@@ -59,6 +59,7 @@ function Demo.State(base, specKey, opts, startedAt)
   state.auras, state.auraNames, state.weapon = auras, {}, {}
   state.count = function(id) return counts[id] or 0 end
   state.itemSpell = function(id) return nil, -id end
+  state.itemCooldown = nil -- (the potions then show the row's)
   state.cooldown = { POTION = { start = startedAt - POTION_AGO, duration = POTION_CD } }
   return state
 end

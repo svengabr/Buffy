@@ -131,6 +131,16 @@ T.describe("Game state", function()
     T.eq(world.ns.State.Read().cooldown.POTION, { start = 900, duration = 120 })
   end)
 
+  T.it("reads an item's own cooldown, nil when it has none or it is secret", function()
+    local world = World({ cooldowns = { [13452] = { start = 998, duration = 3 } } })
+    local state = world.ns.State.Read()
+    T.eq(state.itemCooldown(13452), { start = 998, duration = 3 })
+    T.eq(state.itemCooldown(13510), nil)
+    world.game.cooldowns[13452] = { start = world.SECRET, duration = world.SECRET }
+    T.eq(state.itemCooldown(13452), nil)
+    T.eq(world.errors, {})
+  end)
+
   T.it("hands out the worn pieces' stats for the feral decision", function()
     local world = World({ gear = { [1] = 11, [5] = 12 }, stats = { [11] = { ITEM_MOD_STAMINA_SHORT = 20 },
       [12] = { ITEM_MOD_AGILITY_SHORT = 15 } } })

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Elixirs, flasks, food and oils show their cooldown too, such as the 3 seconds after drinking an elixir. So far
+  only potions, runes and explosives did.
+- The board hides in combat even when you opened it yourself, and then comes back after the fight. Switch it off
+  under Options → General ("Hide the board in combat").
 - `/buffy shots`: screenshots of every layout and the options tabs with made-up consumables, in front of a
   neutral background without the rest of the interface (like CooldownY's). Combat stops it and brings the
   interface back.

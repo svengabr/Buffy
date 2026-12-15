@@ -142,6 +142,28 @@ T.describe("Board status", function()
     T.eq(RowOf(rows, "RUNE").cooldown, nil)
   end)
 
+  T.it("gives every carried icon its item's own cooldown (elixirs: 3 seconds)", function()
+    local cd = { start = 999, duration = 3 }
+    local rows = Build(State({ count = Carry({ [13452] = 2 }), itemCooldown = function() return cd end }), "ROGUE_COMBAT", {})
+    local found
+    for _, row in ipairs(rows) do
+      for _, cell in ipairs(row.cells) do
+        if cell.id == 13452 then found = cell end
+        if cell.count == 0 then T.eq(cell.cooldown, nil) end
+      end
+    end
+    T.eq(found.cooldown, cd)
+  end)
+
+  T.it("shows the shared cooldown on potions not carried, the own one on those carried", function()
+    local shared = { start = 900, duration = 120 }
+    local rows = Build(State({ count = Carry({ [5633] = 3 }), cooldown = { POTION = shared },
+      itemCooldown = function() return nil end }), "WARRIOR_FURY", {})
+    for _, cell in ipairs(RowOf(rows, "POTION").cells) do
+      if cell.count > 0 then T.eq(cell.cooldown, nil) else T.eq(cell.cooldown, shared) end
+    end
+  end)
+
   T.it("fills the off-hand imbue row for a rogue's unknown enchant", function()
     local rows = Build(State({ gear = { MH = "blade", OH = "blade" }, weapon = { OH = { enchant = 77, expires = 2800 } } }),
       "ROGUE_COMBAT", {})

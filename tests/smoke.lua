@@ -58,6 +58,21 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("draws an elixir's short cooldown on its icon", function()
+    local world = Started({ class = "ROGUE", bags = { [13452] = 2 } })
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    local drawn
+    for _, b in ipairs(world.ns.UI.Cells()) do
+      if b.cell.id == 13452 then b.cd.SetCooldown = function(_, start, duration) drawn = { start, duration } end end
+    end
+    world.game.cooldowns[13452] = { start = 1000, duration = 3 }
+    world.Fire("BAG_UPDATE_COOLDOWN")
+    world.RunTimers()
+    T.eq(drawn, { 1000, 3 })
+    T.eq(world.errors, {})
+  end)
+
   T.it("updates the board in combat without touching the secure buttons", function()
     local world = Started({ bags = { [13510] = 1 } })
     world.ns.Events.Show("manual")

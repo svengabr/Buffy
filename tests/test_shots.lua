@@ -59,6 +59,8 @@ T.describe("Shots", function()
     T.eq(world.ns.UI.frame:GetParent(), world.env.UIParent)
     world.RunTimers()
     T.eq(world.shots, 0)
+    world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.ns.UI.IsShown(), false)
     T.eq(world.errors, {})
   end)
 

@@ -102,15 +102,45 @@ T.describe("Events", function()
     T.eq(Count(world.ui.calls, "hide:pull"), 1)
   end)
 
-  T.it("stays open on pull when opened by hand", function()
+  local function Pull(world)
+    world.Fire("PLAYER_REGEN_DISABLED")
+    world.game.combat = true
+  end
+  local function FightOver(world)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+  end
+
+  T.it("hides in combat when opened by hand, and comes back after every fight", function()
     local world = World()
     world.ns.Events.Toggle()
-    T.eq(world.ui.shown, true)
-    world.Fire("READY_CHECK")
-    world.Fire("PLAYER_REGEN_DISABLED")
-    T.eq(world.ui.shown, true)
+    for _ = 1, 2 do
+      Pull(world)
+      T.eq(world.ui.shown, false)
+      FightOver(world)
+      T.eq(world.ui.shown, true)
+    end
     world.ns.Events.Toggle()
+    Pull(world)
+    FightOver(world)
     T.eq(world.ui.shown, false)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("stays closed after the fight when it had opened itself", function()
+    local world = World()
+    world.Fire("READY_CHECK")
+    Pull(world)
+    FightOver(world)
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("stays open in combat when hiding is switched off", function()
+    local world = World()
+    world.env.BuffyCharDB.auto = { closeOnPull = false }
+    world.ns.Events.Toggle()
+    Pull(world)
+    T.eq(world.ui.shown, true)
   end)
 
   T.it("queues a show requested in combat", function()
