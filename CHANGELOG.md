@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0
+
+- BuffY sees who is in your group. Without a mage, casters, healers, hunters and Enhancement get an Intellect row;
+  without a priest, a Spirit row. The 2% crit row then starts with Elixir of the Owl, or with Elixir of the Whale or
+  Sages. With a mage and a priest both rows are gone and Elixir of the Mongoose comes first. Crit elixirs also show in
+  the row of their Spirit or Intellect.
+- All healers share one complete list, whatever their guides leave out: flasks, crit elixirs, health, alcohol, oils,
+  potions, runes and healthstone.
+- All tanks share one complete list, too. Only what the class itself needs differs: rage or mana, weapon, Holy Power.
+- Every spec has a health row (Elixir of the Phalanx, Elixir of Greater Fortitude) and a health regeneration row
+  (Troll's Blood Elixir), whether or not its guide names them. So far healing priests, Holy
+  Paladin, Elemental and Balance had no health row, and most specs, tanks included, no health regeneration. Rows you do
+  not want can be switched off under Options → Rows.
+- Items that cannot be had in Forever yet (Major Troll's Blood Elixir, Mageblood Elixir, Brilliant Mana Oil, Brilliant
+  Wizard Oil: all from Zul'Gurub and the Zandalar Tribe) are hidden until you carry one.
+- Frost Mage: Scroll of Imbue Greater Frost in place of Greater Flame.
+- Scroll of Greater Cryoblast only shows for mages; nobody else can use it.
+- Elixir of Cunning counts as an Intellect elixir, too: it gives 25 of each.
+- Checked against the presets of the simulator wowsims: rogues get sharpening stones and weightstones next to their
+  poisons; cats Elixir of Minor Force, Greater Arcane Elixir and Elixir of Fire Power (for Dragonbreath Chili); cats, Arms
+  and Fury Flask of Natural Aggression; Protection Warriors and bears Major Frenzy Potion; healers Soaring Pamplona.
+
 ## 0.2.0
 
 - Test mode: see the board as any other class and spec would, with your own bags and buffs. `/buffy test` or the

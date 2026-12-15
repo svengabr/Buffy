@@ -1930,5 +1930,9 @@
  "282013": {
   "name": "Restored Mana Potion",
   "use": "<!--useEffect:0:2--><a href=\"/forever/spell=1312702/restored-mana-potion\" class=\"q2\">Restores 20% mana.</a>"
+ },
+ "277501": {
+  "name": "Scroll of Imbue Greater Frost",
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302312/imbue-greater-frost\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing damage done with Frost spells and effects by up to 20.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
  }
 }

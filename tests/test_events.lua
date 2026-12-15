@@ -40,6 +40,13 @@ T.describe("Events", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("renders again when the group changes", function()
+    local world = World()
+    world.Fire("GROUP_ROSTER_UPDATE")
+    world.RunTimers()
+    T.eq(world.ui.calls, { "render:WARRIOR_ARMS" })
+  end)
+
   T.it("ignores other units' auras", function()
     local world = World()
     world.Fire("UNIT_AURA", "raid3")

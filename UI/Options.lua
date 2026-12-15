@@ -297,7 +297,9 @@ local function SampleRows()
   for _, row in ipairs(spec.rows) do
     if not row.optional and #rows < 6 then
       local ids = {}
-      for i = 1, math.min(3, #row.picks) do ids[i] = row.picks[i] end
+      for _, id in ipairs(row.picks) do
+        if #ids < 3 and not ns.Data.ITEMS[id].later then ids[#ids + 1] = id end
+      end
       rows[#rows + 1] = ids
     end
   end

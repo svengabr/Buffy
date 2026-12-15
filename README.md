@@ -11,6 +11,8 @@ alternatives from the same stacking group. One click uses an item.
   Chili on top, one drink, one Blasted Lands buff, oil and imbue per weapon. Only one 2% crit bonus from elixirs
   counts: BuffY marks the part of an elixir that would add nothing, and Arcane Intellect or Prayer of Spirit fill
   their row.
+- **Looks at your group.** No mage around? BuffY adds an Intellect elixir. No priest? A Spirit elixir. With both, those
+  elixirs would be wasted, and it shows the plain 2% crit instead.
 - **Status at a glance.** Green: the buff is up, with the time left. Yellow: in your bags, not up yet. Red: missing.
   Potions, healthstones, runes and explosives show how many you carry and their shared cooldown.
 - **One click.** Click an icon to drink, eat or use it. Oils, stones and poisons go straight onto the right weapon.
@@ -39,7 +41,9 @@ English and German. Item names come from your game client.
 ## Sources
 
 The recommendations follow the Wowhead WoW Forever class guides ("Enchants & Consumables") and Wowhead's
-"Consumables & Elixir Stacking" guide. Successor of ElixirBoard, written from scratch.
+"Consumables & Elixir Stacking" guide. Where the guides differ from class to class without a reason, BuffY evens them
+out: healers share one list, tanks another. The presets of the simulator [wowsims](https://github.com/wowsims/forever)
+fill gaps. Successor of ElixirBoard, written from scratch.
 
 ## Development
 

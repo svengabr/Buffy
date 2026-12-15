@@ -90,6 +90,32 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("keeps every row up to date when a priest joins in combat and takes the Spirit row away", function()
+    local world = Started({ class = "SHAMAN", bags = { [20520] = 5 } })
+    world.ns.Events.Test("SHAMAN_RESTO")
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    local function Count(id)
+      for _, b in ipairs(world.ns.UI.Cells()) do -- (hidden buttons keep their last cell)
+        if b.cell.id == id and b:IsShown() and b:GetParent():IsShown() then return b.cell.count end
+      end
+    end
+    T.eq(Count(20520), 5)
+    T.truthy(Count(250347), "no Spirit row without a priest")
+    world.game.combat = true
+    world.game.group = { "PRIEST", "MAGE" }
+    world.game.bags[20520] = 4
+    world.Fire("GROUP_ROSTER_UPDATE")
+    world.RunTimers()
+    T.eq(Count(20520), 4)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq(Count(250347), nil)
+    T.eq(Count(9179), nil)
+    T.eq(world.errors, {})
+  end)
+
   T.it("puts left-click item use and the weapon slot on the cells", function()
     local world = Started({ gear = { [16] = 1 }, items = { [1] = { classID = 2, subclassID = 7 } } })
     world.ns.Events.Show("manual")

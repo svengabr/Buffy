@@ -15,6 +15,8 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Drink Elixir of the Mongoose: Agility + 2% Crit turns green with the time left.
 - [ ] Then hover Elixir of the Grizzly (Strength row): yellow mark, tooltip "Its 2% Crit part adds nothing".
 - [ ] Arcane Brilliance / Prayer of Spirit on you: the Intellect / Spirit row turns green.
+- [ ] As a healer or caster alone: Intellect and Spirit rows show. Invite a mage, then a priest: each row goes, and the
+      2% crit row ends up with Mongoose first. They leave: the rows come back.
 - [ ] Eat buff food: the Food row turns green. If it stays red, run `/buffy debug` and send the aura line of the
       food buff (name and spell ID) — it goes into Data/Items.lua.
 - [ ] Potions, healthstone/runes, explosives: no mark while you carry some, a red cross when you carry none

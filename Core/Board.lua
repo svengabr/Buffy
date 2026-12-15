@@ -6,6 +6,7 @@
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
 --   engineer = bool, itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
 --   wellFedName = string|nil,
+--   group = { [class] = true } of the others in the party or raid,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } },
 --   itemCooldown = function(itemID) -> { start, duration }|nil }
 -- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool }
@@ -80,7 +81,7 @@ end
 
 -- The item IDs of a row: its picks, then the items of its groups in group order that land in this row, have
 -- their main effect in it (no Owl in an agility + crit row) and keep to the families of the picks. A group
--- marked picksOnly (flasks: the guides name every fitting one) takes no alternatives, nor does a row marked so.
+-- marked picksOnly (flasks: the guides name every fitting one) takes no alternatives.
 local function Candidates(row, rows)
   local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
   local list, seen, families = {}, {}, nil
@@ -94,7 +95,7 @@ local function Candidates(row, rows)
     end
   end
   local hand = HandOf(row)
-  if row.picksOnly or GROUPS[row.groups[1]].picksOnly then return list end
+  if GROUPS[row.groups[1]].picksOnly then return list end
   for _, group in ipairs(row.groups) do
     for _, id in ipairs(GROUPS[group].order) do
       local item = ITEMS[id]
@@ -283,6 +284,47 @@ local function CellCooldown(cell, row, state)
   end
 end
 
+-- Whether somebody in the group, or the player, brings the class buff of this stat
+local function Provided(group, state, class)
+  local by = ns.Data.GROUPS[group].buffedBy
+  return by ~= nil and (by == class or (state.group or {})[by] == true)
+end
+
+-- Whether an elixir of this stat is worth it: nobody in the group buffs it, and nobody from outside has
+local function Lacking(group, state, class, occ)
+  return not Provided(group, state, class) and not (occ[group] and occ[group].classBuff)
+end
+
+-- The 2% crit row: first the elixirs whose other stat nobody buffs. Spirit before Intellect: next to Sages or Whale
+-- goes Greater Intellect (25 of each), next to Owl only Greater Spirit (18).
+local function CritFirst(cells, state, class, occ)
+  local sorted, rest = {}, cells
+  for _, group in ipairs({ "SPIRIT", "INTELLECT" }) do
+    if Lacking(group, state, class, occ) then
+      local left = {}
+      for _, cell in ipairs(rest) do
+        local list = ns.Data.ITEMS[cell.id].effects[1].group == group and sorted or left
+        list[#list + 1] = cell
+      end
+      rest = left
+    end
+  end
+  for _, cell in ipairs(rest) do sorted[#sorted + 1] = cell end
+  return sorted
+end
+
+-- The Intellect row when the Spirit is missing too: the crit then comes with the Spirit, so Owl goes last
+local function CritLast(cells)
+  local plain, crit = {}, {}
+  for _, cell in ipairs(cells) do
+    local second = ns.Data.ITEMS[cell.id].effects[2]
+    local list = second and second.group == "CRIT" and crit or plain
+    list[#list + 1] = cell
+  end
+  for _, cell in ipairs(crit) do plain[#plain + 1] = cell end
+  return plain
+end
+
 function Board.Build(state, specKey, opts)
   local spec = ns.Data.SPECS[specKey]
   if not spec then return {} end
@@ -295,6 +337,7 @@ function Board.Build(state, specKey, opts)
     local hand = HandOf(row)
     local shown = not hidden[row.key] and (not row.optional or optional[row.key])
     if shown and hand and not HandArmed(hand, state.gear or {}) then shown = false end
+    if Provided(row.groups[1], state, spec.class) then shown = false end
     if shown then
       local cells = {}
       for _, id in ipairs(Candidates(row, spec.rows)) do
@@ -304,9 +347,11 @@ function Board.Build(state, specKey, opts)
           for _, each in ipairs({ id, unpack(item.alt or {}) }) do count = count + (state.count(each) or 0) end
           local cell = { id = id, count = count }
           if GROUPS[row.groups[1]].kind ~= "stock" then Judge(cell, item, row, occ) end
-          cells[#cells + 1] = cell
+          if not item.later or count > 0 or cell.active then cells[#cells + 1] = cell end
         end
       end
+      if row.key == "CRIT" then cells = CritFirst(cells, state, spec.class, occ) end
+      if row.key == "INTELLECT" and Lacking("SPIRIT", state, spec.class, occ) then cells = CritLast(cells) end
       if #cells > 0 then
         if opts.onlyCarried then
           local carried = {}

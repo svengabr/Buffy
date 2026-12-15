@@ -295,9 +295,30 @@ nach 5.3 automatisch dazu. *(opt)* = optionale Gruppe, standardmäßig aus. Quel
 ohne *(opt)* nennt; die Tabelle legt dann nur die Reihenfolge fest. `SCHOOL_NATURE/FIRE/SHADOW` bei Enhancement sind
 drei Zeilen.
 
+**Leben und Lebensregeneration bei allen Specs (Sven, 2026-12-15):** Die Guides sind von Klasse zu Klasse uneinheitlich.
+Jede Spec hat deshalb HEALTH (oder HEALTH/ARMOR) und HEALTHREGEN: Major Troll's Blood (20 alle 5 s, Rezept
+erst mit Zul'Gurub) › Troll's Blood (12). Das ersetzt die Angaben dazu in der Tabelle unten, auch „Fury ohne HEALTHREGEN“.
+
+**Noch nicht erhältlich (Sven, 2026-12-15):** Items aus Zul'Gurub und vom Zandalari-Ruf (`later` in `Data/Items.lua`)
+zeigt das Board erst, wenn man eins dabei oder aktiv hat.
+
+**Zweite Quelle wowsims (Sven, 2026-12-15):** Die Voreinstellungen von `wowsims/forever` (`ui/specs/*/presets.ts`, MIT)
+füllen Lücken der Guides. Sie sind von Hand gewählt, kein errechnetes Optimum; für sieben Specs gibt es dort keine.
+
 **CRIT bei Castern und Heilern (Sven, 2026-12-15):** Mongoose steht immer vorne, dahinter die Elixiere aus dem Guide.
 Intelligenz- und Willenskraft-Elixiere stapeln nicht mit Arcane Intellect und Divine Spirit, im Raid bleibt nur der Krit.
 Elemental bekommt dafür eine CRIT-Zeile (Guide: „Cheapest Option“).
+
+**Magier und Priester in der Gruppe (Sven, 2026-12-15):** Ohne Magier lohnen sich Intelligenz-Elixiere, ohne Priester
+Willenskraft-Elixiere. `State.Read().group` nennt die Klassen der anderen; `buffedBy` in `Data/Groups.lua` sagt, wer den
+Buff bringt (auch der Spieler selbst). Ist die Klasse da, entfällt die Zeile INTELLECT bzw. SPIRIT. Fehlt sie, steht in
+CRIT das passende Krit-Elixier vorne, Willenskraft vor Intelligenz: Sages/Whale plus Greater Intellect geben je 25, Owl
+plus Greater Spirit nur 25 und 18. Die Krit-Elixiere stehen auch in der Zeile ihres Werts (SPIRIT, INTELLECT). Läuft der Buff von außerhalb der Gruppe, zählt er wie bisher.
+
+**Eine Liste für alle Heiler, eine für alle Tanks (Sven, 2026-12-15):** `HEALER` und `TANK` in `Data/Specs.lua` sind
+vollständig und ersetzen die Tabelle unten für diese acht Specs. Tanks unterscheiden sich nur in Wut/Mana, Waffe und beim
+Paladin Zauberkraft und Heiligmacht. Flask bei allen Tanks: Titans vor Natural Precision (so Paladin- und Bären-Guide;
+der Krieger-Guide nennt Natural Precision zuerst).
 
 **Gemeinsame Bausteine**
 - *Str-Nahkampf:* STRENGTH: Juju Power › Greater Strength › Grizzly · AGILITY: Mongoose › Greater Agility ›
@@ -323,8 +344,8 @@ Elemental bekommt dafür eine CRIT-Zeile (Guide: „Cheapest Option“).
 | Paladin Ret | FLASK: Supreme Power · SPELLPOWER: Greater Arcane · SCHOOL_FIRE: Elixir of Holy Power · AGILITY+CRIT: Mongoose · HEALTH/ARMOR: Phalanx · STRENGTH: Juju Power · ATTACKPOWER: Juju Might › Winterfall · WEAPON_MH: Shadow Oil › Brilliant Wizard Oil · FOOD: Lobster Stew/Baked Salmon · CHILI · ALCOHOL: Rumsey › Gordok Green Grog · BLASTED: R.O.I.D.S. › Scorpok › Cerebral Cortex · POTION: Major Spellblasting › Major Healing › Major Mana · RUNE: Demonic/Dark Rune, Healthstone |
 | Hunter BM / MM | FLASK: Natural Aggression › Distilled Wisdom · AGILITY+CRIT: Mongoose · ATTACKPOWER: Juju Might · MANAREGEN: Greater Mageblood · HEALTH: Greater Fortitude · INTELLECT: Greater Intellect (Hinweis: nicht mit Arcane Intellect) · BLASTED: Scorpok · POTION: Major Frenzy › Major Mana · RUNE: Demonic Rune · WEAPON_MH: Lesser Mana Oil · FOOD: Swiftstrike Steak · CHILI · AMMO (opt): Swiftfeather Arrow / Swiftstrike Shot · EXPLOSIVE (opt): Ez-Thro Dynamite II › Sapper |
 | Hunter Survival | wie BM, dazu STRENGTH: Greater Strength · FLASK: Natural Aggression › Natural Precision › Distilled Wisdom · WEAPON_MH/OH: Dense Sharpening Stone |
-| Rogue (alle drei) | AGILITY+CRIT: Mongoose › Greater Agility · STRENGTH: Juju Power › Greater Strength · ATTACKPOWER: Juju Might › Winterfall › Distilled · BLASTED: Scorpok › R.O.I.D.S. · FLASK: Natural Precision › Natural Aggression › Natural Accuracy › Natural Swiftness › Titans · FOOD: Poached Sunscale Salmon = Mightfish Steak (+40 AP in Forever) › Flank au Poivre = Swiftstrike Steak · CHILI · IMBUE_MH: Instant Poison VI · IMBUE_OH: Deadly Poison IV (› V) · POTION: Major Frenzy › Dragonfire › Caustic Smog · HEALTH: Greater Fortitude › Phalanx · RUNE: Thistle Tea › Healthstone · *Claude:* Wetzsteine stapeln laut Stacking-Guide mit Giften, der Rogue-Guide nennt sie nicht → nicht anzeigen |
-| Priest Disc / Holy | Heiler-Basis, **nur die Guide-Liste, keine Alternativen** (Sven, 2026-12-15) · FLASK: Distilled Wisdom › Natural Aggression · CRIT: Mongoose › Whale (Disc: › Sages › Owl); Mongoose nicht aus dem Guide, sondern weil Willenskraft-Elixiere nicht mit Divine Spirit stapeln · WEAPON_MH: Lesser Mana Oil › Lesser Wizard Oil · ALCOHOL: Kreeg's Stout Beatdown |
+| Rogue (alle drei) | AGILITY+CRIT: Mongoose › Greater Agility · STRENGTH: Juju Power › Greater Strength · ATTACKPOWER: Juju Might › Winterfall › Distilled · BLASTED: Scorpok › R.O.I.D.S. · FLASK: Natural Precision › Natural Aggression › Natural Accuracy › Natural Swiftness › Titans · FOOD: Poached Sunscale Salmon = Mightfish Steak (+40 AP in Forever) › Flank au Poivre = Swiftstrike Steak · CHILI · IMBUE_MH: Instant Poison VI · IMBUE_OH: Deadly Poison IV (› V) · POTION: Major Frenzy › Dragonfire › Caustic Smog · HEALTH: Greater Fortitude › Phalanx · RUNE: Thistle Tea › Healthstone · WEAPON_MH/OH: Dense Sharpening/Weightstone (stapeln mit Giften; aus wowsims, Sven 2026-12-15) |
+| Priest Disc / Holy | Heiler-Basis · CRIT: Whale (Disc: › Sages › Owl) · WEAPON_MH: Lesser Mana Oil › Lesser Wizard Oil · ALCOHOL: Kreeg's Stout Beatdown |
 | Priest Shadow | Caster-Basis · SCHOOL_SHADOW: Shadow Power · CRIT: Owl · MANAREGEN: Greater Mageblood · HEALTH: Greater Fortitude |
 | Shaman Elemental | Caster-Basis · SCHOOL_NATURE: Nature Power · SCHOOL_FIRE: Fire Power · MANAREGEN: Greater Mageblood · INTELLECT: Greater Intellect · SPIRIT: Greater Spirit · BLASTED: Cerebral Cortex |
 | Shaman Enhancement | FLASK: Supreme Power · AGILITY+CRIT: Mongoose · STRENGTH: Greater Strength › Juju Power · SPELLPOWER: Greater Arcane · HEALTH/ARMOR: Phalanx · MANAREGEN: Greater Mageblood · ATTACKPOWER: Winterfall › Distilled › Juju Might · BLASTED: R.O.I.D.S. · SCHOOL_NATURE/FIRE/SHADOW: Nature › Fire › Shadow Power · POTION: Major Mana · RUNE: Demonic/Dark Rune · WEAPON_MH: Shadow Oil · FOOD: Bat Hachee · CHILI |

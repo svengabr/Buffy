@@ -4,6 +4,7 @@
 --   kind  "buff":   an aura on the player
 --         "weapon": a temporary weapon enchant (GetWeaponEnchantInfo), per hand
 --         "stock":  nothing to keep up; fine while some are carried (cooldown: the shared cooldown)
+--   buffedBy:   the class that brings such a buff: with one in the group the elixirs of that stat are a waste
 --   classBuffs: class spells that fill the group (an elixir of that stat adds nothing then)
 local _, ns = ...
 ns.Data = ns.Data or {}
@@ -31,3 +32,5 @@ G.FLASK.picksOnly = true
 -- Arcane Intellect, Arcane Brilliance; Divine Spirit, Prayer of Spirit (all ranks)
 G.INTELLECT.classBuffs = { 1459, 1460, 1461, 10156, 10157, 23028 }
 G.SPIRIT.classBuffs = { 14752, 14818, 14819, 27841, 27681 }
+G.INTELLECT.buffedBy = "MAGE"
+G.SPIRIT.buffedBy = "PRIEST"

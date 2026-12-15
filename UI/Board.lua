@@ -525,13 +525,15 @@ function UI.Render(rows, specKey)
   board:SetSize(g.width, g.height)
 end
 
--- Colours, counts, cooldowns and times of the board as it stands (any time, also in combat): a row whose key
--- or icons no longer match waits for the next Render
+-- Colours, counts, cooldowns and times of the board as it stands (any time, also in combat): rows and icons that
+-- came or went (a priest joined: no Spirit row) wait for the next Render
 function UI.Update(rows)
   lastRows = rows
-  for i, row in ipairs(rows) do
-    local entry, r = layout[i], rowFrames[i]
-    if entry and r and entry.key == row.key then
+  local byKey = {}
+  for _, row in ipairs(rows) do byKey[row.key] = row end
+  for i, entry in ipairs(layout) do
+    local row, r = byKey[entry.key], rowFrames[i]
+    if row and r then
       local byId = {}
       for _, cell in ipairs(row.cells) do byId[cell.id] = cell end
       for j, id in ipairs(entry.ids) do

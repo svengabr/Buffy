@@ -131,6 +131,7 @@ local function ZoneChanged()
 end
 
 local REFRESH = { BAG_UPDATE_DELAYED = true, BAG_UPDATE_COOLDOWN = true, GET_ITEM_INFO_RECEIVED = true,
+  GROUP_ROSTER_UPDATE = true,
   UNIT_AURA = "player", UNIT_INVENTORY_CHANGED = "player" }
 -- (TRAIT_CONFIG_LIST_UPDATED: the talent config is ready, which can be after PLAYER_ENTERING_WORLD at login)
 local RESPEC = { TRAIT_CONFIG_UPDATED = true, TRAIT_CONFIG_LIST_UPDATED = true, PLAYER_TALENT_UPDATE = true,

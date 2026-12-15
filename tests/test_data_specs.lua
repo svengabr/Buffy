@@ -83,9 +83,22 @@ T.describe("Data specs", function()
     T.truthy(Has(Row("HUNTER_SV", "WEAPON_MH").picks, 12404))
   end)
 
-  T.it("gives Fury no HEALTHREGEN row and Arms one", function()
-    T.eq(Row("WARRIOR_FURY", "HEALTHREGEN"), nil)
-    T.truthy(Row("WARRIOR_ARMS", "HEALTHREGEN"))
+  T.it("gives casters, healers and hunters rows for a missing mage or priest", function()
+    for key, spec in pairs(SPECS) do
+      if spec.role == "CASTER" or spec.role == "HEALER" or spec.class == "HUNTER" then
+        T.truthy(Row(key, "INTELLECT") and Row(key, "SPIRIT"), key)
+      end
+    end
+  end)
+
+  T.it("gives every spec a health and a health regeneration row, whatever its guide leaves out", function()
+    for key in pairs(SPECS) do
+      local health = Row(key, "HEALTH") or Row(key, "HEALTHARMOR")
+      T.truthy(health, key .. " has no health row")
+      T.truthy(Has(health.picks, 250329) or Has(health.picks, 250335), key .. " health picks")
+      T.truthy(not (Row(key, "HEALTH") and Row(key, "HEALTHARMOR")), key .. " has two health rows")
+      T.eq((Row(key, "HEALTHREGEN") or {}).picks, { 20004, 3826 }, key)
+    end
   end)
 
   T.it("keeps every spec's rows in the one display order", function()

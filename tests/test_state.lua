@@ -27,6 +27,18 @@ local function Traits(p1, p2, p3)
 end
 
 T.describe("Game state", function()
+  T.it("reads the classes of the group without the player", function()
+    local world = World({ class = "MAGE", group = { "PRIEST", "WARRIOR" } })
+    T.eq(world.ns.State.Read().group, { PRIEST = true, WARRIOR = true })
+    world.game.raid = true -- (raid units count the player too)
+    world.game.group = { "MAGE", "PRIEST", "DRUID" }
+    T.eq(world.ns.State.Read().group, { PRIEST = true, DRUID = true })
+    world.game.group = {}
+    world.game.raid = false
+    T.eq(world.ns.State.Read().group, {})
+    T.eq(world.errors, {})
+  end)
+
   T.it("reads three talent trees from the trait config by x position", function()
     local world = World({ traits = Traits(7, 31, 0) })
     T.eq(world.errors, {})

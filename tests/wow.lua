@@ -10,6 +10,7 @@ return function(T, opts)
   -- the game the stubs answer from; tests change world.game freely
   local game = {
     class = "WARRIOR", level = 60, locale = "enUS", combat = false, instance = "none",
+    group = {}, raid = false, -- classes of the others in the party; in a raid of everyone, the player first
     auras = {},          -- { { name, spellId, expirationTime } }
     bags = {},           -- [itemID] = count
     names = {},          -- [itemID] = name (an ID missing here is not cached yet)
@@ -151,7 +152,13 @@ return function(T, opts)
     GetLocale = function() return game.locale end,
     GetTime = function() return game.time end,
     InCombatLockdown = function() return game.combat end,
-    UnitClass = function() return "Class", game.class, 1 end,
+    UnitClass = function(unit)
+      local i = tostring(unit):match("^%a+(%d+)$")
+      return "Class", i and game.group[tonumber(i)] or not i and game.class or nil, 1
+    end,
+    UnitIsUnit = function(a, b) return a == b or (b == "player" and game.raid and a == "raid1") end,
+    IsInRaid = function() return game.raid == true end,
+    GetNumGroupMembers = function() return #game.group == 0 and 0 or game.raid and #game.group or #game.group + 1 end,
     UnitLevel = function() return game.level end,
     IsInInstance = function() return game.instance ~= "none", game.instance end,
     issecretvalue = function(v) return v == SECRET end,

@@ -167,6 +167,22 @@ local function Cooldowns()
   return result
 end
 
+-- The classes of the others in the party or raid (who brings Arcane Intellect or Divine Spirit)
+local function Group()
+  local classes = {}
+  local raid = ns.Try(rawget(_G, "IsInRaid")) == true
+  local n = ns.Try(rawget(_G, "GetNumGroupMembers"))
+  if ns.AnySecret(n) or type(n) ~= "number" then return classes end
+  for i = 1, raid and n or n - 1 do -- (party units leave the player out, raid units do not)
+    local unit = (raid and "raid" or "party") .. i
+    local _, class = ns.Try(rawget(_G, "UnitClass"), unit)
+    if not ns.AnySecret(class) and type(class) == "string" and ns.Try(rawget(_G, "UnitIsUnit"), unit, "player") ~= true then
+      classes[class] = true
+    end
+  end
+  return classes
+end
+
 function State.Read()
   local now = Now()
   local byId, byName = Auras()
@@ -178,6 +194,7 @@ function State.Read()
     weapon = Weapon(now),
     gear = State.Gear(),
     engineer = Engineer(),
+    group = Group(),
     itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,
     itemSpell = ItemSpell,
     wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),

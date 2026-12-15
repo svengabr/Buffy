@@ -36,7 +36,7 @@ T.describe("Board rows", function()
   T.it("shows the Fury warrior's rows in display order", function()
     local keys = Keys(Build(State(), "WARRIOR_FURY", {}))
     T.eq({ keys[1], keys[2], keys[3], keys[4], keys[5], keys[6] },
-      { "FLASK", "STRENGTH", "AGICRIT", "ATTACKPOWER", "HEALTHARMOR", "PHYSICAL" })
+      { "FLASK", "STRENGTH", "AGICRIT", "ATTACKPOWER", "HEALTHARMOR", "HEALTHREGEN" })
   end)
 
   T.it("puts the pick first and alternatives after", function()
@@ -48,7 +48,7 @@ T.describe("Board rows", function()
     local food = Ids(RowOf(Build(State(), "WARRIOR_FURY", {}), "FOOD"))
     T.eq(food, { 20452, 250070, 250071 })
     local hunterOil = Ids(RowOf(Build(State(), "HUNTER_BM", {}), "WEAPON_MH"))
-    T.eq(hunterOil, { 20747, 20748 })
+    T.eq(hunterOil, { 20747 })
   end)
 
   T.it("puts Owl in a hunter's intellect row and in a balance druid's crit row", function()
@@ -56,8 +56,7 @@ T.describe("Board rows", function()
     T.truthy(Has(Ids(RowOf(hunter, "INTELLECT")), 250337))
     T.truthy(not Has(Ids(RowOf(hunter, "AGICRIT")), 250337))
     local balance = Build(State(), "DRUID_BALANCE", {})
-    T.eq(Ids(RowOf(balance, "CRIT")), { 13452, 250337, 250338, 250348 })
-    T.truthy(not Has(Ids(RowOf(balance, "INTELLECT")), 250337))
+    T.eq(Ids(RowOf(balance, "CRIT")), { 250338, 250348, 250337, 13452 })
   end)
 
   T.it("shows sharpening stones for blades and weightstones for maces and staves", function()
@@ -112,7 +111,7 @@ T.describe("Board rows", function()
     T.eq(RowOf(Build(State(), "WARRIOR_FURY", { hidden = { PHYSICAL = true } }), "PHYSICAL"), nil)
   end)
 
-  T.it("never shows an item in two rows of the same spec, except once per hand", function()
+  T.it("never shows an item in two rows of the same spec, except once per hand and crit elixirs with their stat", function()
     local all = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true, AMMO = true }
     for key in pairs(ns.Data.SPECS) do
       local rows = Build(State({ gear = { MH = "blade", OH = "blade", ranged = "bow" }, engineer = true }), key,
@@ -121,7 +120,8 @@ T.describe("Board rows", function()
       for _, row in ipairs(rows) do
         local hand = row.key:match("_(MH)$") or row.key:match("_(OH)$") or ""
         for _, cell in ipairs(row.cells) do
-          local tag = cell.id .. hand
+          local both = (row.key == "SPIRIT" or row.key == "INTELLECT") and #ns.Data.ITEMS[cell.id].effects > 1
+          local tag = cell.id .. hand .. (both and row.key or "")
           T.truthy(not seen[tag], key .. ": " .. cell.id .. " in " .. tostring(seen[tag]) .. " and " .. row.key)
           seen[tag] = row.key
         end
@@ -161,24 +161,111 @@ T.describe("Board rows", function()
     T.eq(Ids(RowOf(Build(State({ gear = { MH = "staff" } }), "DRUID_BEAR", {}), "FLASK")), { 13510, 274275, 13513, 13506 })
   end)
 
-  T.it("shows a Holy Priest the guide's list plus Mongoose, best first", function()
-    local rows = Build(State({ gear = { MH = "staff", twoHand = true } }), "PRIEST_HOLY", {})
+  T.it("shows a Holy Priest in a raid with a mage the healers' full list", function()
+    local rows = Build(State({ gear = { MH = "staff", twoHand = true }, group = { MAGE = true } }), "PRIEST_HOLY", {})
     local shown = {}
     for _, row in ipairs(rows) do shown[row.key] = Ids(row) end
-    T.eq(shown, { FLASK = { 13511, 274274 }, CRIT = { 13452, 250348 }, HEALING = { 250333 }, MANAREGEN = { 250341 },
-      FOOD = { 249870, 249876 }, ALCOHOL = { 18284 }, WEAPON_MH = { 20747, 20746 }, POTION = { 13444, 250949 },
-      RUNE = { 20520, 12662 } })
+    T.eq(shown, { FLASK = { 13511, 274274, 274276 }, CRIT = { 13452, 250348, 250338, 250337 }, HEALING = { 250333 },
+      HEALTH = { 250329, 250335 }, MANAREGEN = { 250341, 250336 }, HEALTHREGEN = { 3826 },
+      FOOD = { 249870, 249876, 250066, 250067 }, ALCOHOL = { 18284, 21151, 227286, 18269, 21114 },
+      WEAPON_MH = { 20747, 20750, 20746 }, POTION = { 13444, 250949, 282013, 18253 },
+      RUNE = { 20520, 12662, 11952, 9421, 11951, 15723 } })
   end)
 
-  T.it("offers a Discipline Priest the other two crit elixirs its guide names", function()
-    local rows = Build(State({ gear = { MH = "staff", twoHand = true } }), "PRIEST_DISC", {})
-    T.eq(Ids(RowOf(rows, "CRIT")), { 13452, 250348, 250338, 250337 })
-    T.eq(Ids(RowOf(rows, "RUNE")), { 20520, 12662 })
+  T.it("hides what cannot be had yet until it is carried or up", function()
+    local later = { 20004, 20007, 20748, 20749 }
+    for key in pairs(ns.Data.SPECS) do
+      for _, row in ipairs(Build(State({ gear = ns.Spec.TypicalGear(key) }), key, {})) do
+        for _, id in ipairs(later) do T.truthy(not Has(Ids(row), id), key .. " shows " .. id) end
+        T.truthy(#row.cells > 0, key .. " " .. row.key .. " is empty")
+      end
+    end
+    local carried = Build(State({ count = function(id) return id == 20004 and 2 or 0 end }), "WARRIOR_PROT", {})
+    T.eq(Ids(RowOf(carried, "HEALTHREGEN")), { 20004, 3826 })
+    local up = Build(State({ auras = { [24361] = { expires = 2000 } } }), "WARRIOR_PROT", {})
+    T.eq(Ids(RowOf(up, "HEALTHREGEN")), { 20004, 3826 })
+    T.eq(RowOf(up, "HEALTHREGEN").status, "active")
+  end)
+
+  T.it("shows every healer the same items in a full raid", function()
+    local raid = { MAGE = true, PRIEST = true }
+    local function Sets(spec)
+      local sets = {}
+      for _, row in ipairs(Build(State({ gear = { MH = "staff", twoHand = true }, group = raid }), spec, {})) do
+        local ids = Ids(row)
+        table.sort(ids)
+        sets[row.key] = ids
+      end
+      return sets
+    end
+    for _, spec in ipairs({ "PALADIN_HOLY", "PRIEST_DISC", "SHAMAN_RESTO", "DRUID_RESTO" }) do
+      T.eq(Sets(spec), Sets("PRIEST_HOLY"), spec)
+    end
+  end)
+
+  T.it("shows every tank the same rows, apart from what the class itself needs", function()
+    local function Shown(spec)
+      local shown = {}
+      for _, row in ipairs(Build(State({ gear = { MH = "blade", OH = "shield" } }), spec, {})) do shown[row.key] = Ids(row) end
+      return shown
+    end
+    local warrior, paladin, bear = Shown("WARRIOR_PROT"), Shown("PALADIN_PROT"), Shown("DRUID_BEAR")
+    T.eq(warrior.MANAREGEN, nil)
+    T.eq(paladin.MANAREGEN, bear.MANAREGEN)
+    T.truthy(paladin.SCHOOL_HOLY and not warrior.SCHOOL_HOLY and not bear.SCHOOL_HOLY)
+    for key, ids in pairs(warrior) do
+      T.truthy(paladin[key] and bear[key], key .. " is missing for a tank")
+      if key ~= "POTION" and key ~= "RUNE" and key ~= "WEAPON_MH" and key ~= "FLASK" and key ~= "FOOD" then
+        T.eq(paladin[key], ids, "paladin " .. key)
+      end
+      if key ~= "POTION" and key ~= "RUNE" and key ~= "WEAPON_MH" then T.eq(bear[key], ids, "bear " .. key) end
+    end
+    T.truthy(Has(warrior.POTION, 13442) and not Has(warrior.POTION, 13444), "warrior: rage, no mana")
+    T.truthy(Has(paladin.POTION, 13444) and not Has(paladin.POTION, 13442), "paladin: mana, no rage")
+    T.truthy(Has(bear.POTION, 13444) and Has(bear.POTION, 13442), "bear: both")
+  end)
+
+  T.it("offers Intellect and Spirit elixirs only without a mage or priest in the group", function()
+    local function Rows(spec, group, auras)
+      local rows = Build(State({ group = group, auras = auras }), spec, {})
+      return Ids(RowOf(rows, "CRIT"))[1], RowOf(rows, "INTELLECT") ~= nil, RowOf(rows, "SPIRIT") ~= nil
+    end
+    local both, mage, priest = { MAGE = true, PRIEST = true }, { MAGE = true }, { PRIEST = true }
+    T.eq({ Rows("SHAMAN_RESTO", both) }, { 13452, false, false })
+    T.eq({ Rows("SHAMAN_RESTO", mage) }, { 250348, false, true })
+    T.eq({ Rows("SHAMAN_RESTO", priest) }, { 250337, true, false })
+    -- neither: a Spirit crit elixir and Greater Intellect, 25 of each
+    T.eq({ Rows("SHAMAN_RESTO", nil) }, { 250348, true, true })
+    -- the player's own class brings its buff
+    T.eq({ Rows("PRIEST_HOLY", nil) }, { 250337, true, false })
+    T.eq({ Rows("MAGE_FIRE", nil) }, { 250338, false, true })
+    -- buffed by someone outside of the group: the row shows the buff, the crit comes from Mongoose
+    T.eq({ Rows("PRIEST_HOLY", nil, { [23028] = { expires = 2000 } }) }, { 13452, true, false })
+  end)
+
+  T.it("shows the crit elixirs in the row of their stat too, strongest first", function()
+    local function Row(spec, key, group) return Ids(RowOf(Build(State({ group = group }), spec, {}), key)) end
+    T.eq(Row("SHAMAN_RESTO", "SPIRIT"), { 250348, 250338, 250347 })
+    T.eq(Row("WARLOCK_AFFLI", "SPIRIT"), { 250338, 250348, 250347 })
+    T.eq(Row("HUNTER_BM", "SPIRIT"), { 250338, 250348, 250347 })
+    -- only the mage is missing: Owl gives the Intellect and the crit
+    T.eq(Row("PRIEST_HOLY", "INTELLECT"), { 250337, 9179, 250328 })
+    T.eq(Row("WARLOCK_AFFLI", "INTELLECT", { PRIEST = true }), { 250337, 9179, 250328 })
+    -- both are missing: the crit comes with the Spirit, so plain Intellect first
+    T.eq(Row("WARLOCK_AFFLI", "INTELLECT"), { 9179, 250328, 250337 })
+  end)
+
+  T.it("fills the crit and the Spirit row with one Elixir of Sages", function()
+    local rows = Build(State({ auras = { [1250941] = { expires = 2000 } } }), "SHAMAN_RESTO", {})
+    T.eq(RowOf(rows, "CRIT").status, "active")
+    T.eq(RowOf(rows, "SPIRIT").status, "active")
+    T.eq(RowOf(rows, "INTELLECT").status, "missing")
   end)
 
   T.it("marks the Whale's Spirit as wasted under Divine Spirit, not the Mongoose", function()
     for _, buff in ipairs({ 27841, 27681 }) do
-      local rows = Build(State({ auras = { [buff] = { expires = 2000 } }, count = function() return 1 end }), "PRIEST_HOLY", {})
+      local rows = Build(State({ auras = { [buff] = { expires = 2000 } }, group = { MAGE = true },
+        count = function() return 1 end }), "PRIEST_HOLY", {})
       local crit = RowOf(rows, "CRIT")
       T.eq(crit.status, "ready")
       T.eq(crit.cells[1].id, 13452)
@@ -187,15 +274,14 @@ T.describe("Board rows", function()
     end
   end)
 
-  T.it("keeps the flasks a Holy Paladin's guide does not name off the board", function()
-    T.eq(Ids(RowOf(Build(State(), "PALADIN_HOLY", {}), "FLASK")), { 13511 })
-  end)
-
   T.it("shows every row of every spec with the gear typical for it", function()
     for key, spec in pairs(ns.Data.SPECS) do
       local rows = Build(State({ gear = ns.Spec.TypicalGear(key), engineer = true }), key,
         { optional = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true, AMMO = true } })
-      T.eq(#rows, #spec.rows, key)
+      local own = { MAGE = "INTELLECT", PRIEST = "SPIRIT" } -- (their own buff)
+      local expected = #spec.rows
+      for _, row in ipairs(spec.rows) do if row.key == own[spec.class] then expected = expected - 1 end end
+      T.eq(#rows, expected, key)
     end
   end)
 
@@ -212,7 +298,34 @@ T.describe("Board rows", function()
   end)
 
   T.it("keeps every crit elixir a mage's guide names", function()
-    T.eq(Ids(RowOf(Build(State(), "MAGE_ARCANE", {}), "CRIT")), { 13452, 250338, 250351, 250337, 250348 })
+    T.eq(Ids(RowOf(Build(State({ group = { PRIEST = true } }), "MAGE_ARCANE", {}), "CRIT")), { 13452, 250338, 250351, 250337, 250348 })
+  end)
+
+  T.it("offers what the sims use and the guides leave out", function()
+    local function Row(spec, key, gear) return Ids(RowOf(Build(State({ gear = gear }), spec, {}), key)) end
+    local daggers = { MH = "blade", OH = "blade" }
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", daggers), { 12404 })
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_OH", daggers), { 12404 })
+    T.eq(Row("ROGUE_COMBAT", "IMBUE_MH", daggers)[1], 8928)
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", { MH = "blunt" }), { 12643 })
+    for _, key in ipairs({ "PHYSICAL", "SPELLPOWER", "SCHOOL_FIRE" }) do T.truthy(#Row("DRUID_CAT", key) > 0, key) end
+    for _, spec in ipairs({ "DRUID_CAT", "WARRIOR_ARMS", "WARRIOR_FURY" }) do T.truthy(Has(Row(spec, "FLASK"), 274274), spec) end
+    T.truthy(Has(Row("WARRIOR_PROT", "POTION"), 250943) and Has(Row("DRUID_BEAR", "POTION"), 250943))
+  end)
+
+  T.it("offers each mage the imbue scrolls of their school, on a staff only", function()
+    local function Imbue(spec, weapon) return Ids(RowOf(Build(State({ gear = { MH = weapon } }), spec, {}), "IMBUE_MH")) end
+    T.eq(Imbue("MAGE_FROST", "staff"), { 277502, 277501 })
+    T.eq(Imbue("MAGE_FIRE", "staff"), { 277500, 277502 })
+    T.eq(Imbue("MAGE_ARCANE", "staff"), { 277502, 277500 })
+    T.eq(Imbue("MAGE_FROST", "blade"), {})
+  end)
+
+  T.it("offers Greater Cryoblast to mages only", function()
+    for key, spec in pairs(ns.Data.SPECS) do
+      local rows = Build(State({ engineer = true }), key, { optional = { EXPLOSIVE = true } })
+      T.eq(Has(Ids(RowOf(rows, "EXPLOSIVE")), 277499), spec.class == "MAGE", key)
+    end
   end)
 
   T.it("offers the cat familiar scroll to casters only", function()

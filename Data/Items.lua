@@ -10,6 +10,7 @@
 --   classes / noClasses: only for / never for these classes
 --   engineer  needs Engineering; ammo "arrow" | "bullet"; situational: situational potions row
 --   zone      Natural flasks: their 2% only work in Mount Hyjal, Hyjal Summit and the Barrow Deeps
+--   later     in the game's files but not to be had yet (Zul'Gurub, Zandalar Tribe): hidden until it is carried or up
 --   alt       other item IDs that count as the same item (healthstone ranks from talents)
 --   enchant   the weapon enchant ID it gives (to tell which oil is on a weapon), once known in game
 local _, ns = ...
@@ -45,7 +46,7 @@ Item(9206, { { group = "STRENGTH", spell = 11405 } }) -- Elixir of Greater Stren
 Item(250351, { { group = "STRENGTH", spell = 1250986 }, { group = "CRIT", spell = 1250986 } }) -- Elixir of the Grizzly
 Item(13452, { { group = "AGILITY", spell = 17538 }, { group = "CRIT", spell = 17538 } }) -- Elixir of the Mongoose
 Item(9187, { { group = "AGILITY", spell = 11334 } }) -- Elixir of Greater Agility
-Item(250328, { { group = "AGILITY", spell = 1250918 } }) -- Elixir of Cunning
+Item(250328, { { group = "AGILITY", spell = 1250918 }, { group = "INTELLECT", spell = 1250918 } }) -- Elixir of Cunning
 Item(250337, { { group = "INTELLECT", spell = 1250940 }, { group = "CRIT", spell = 1250940 } }) -- Elixir of the Owl
 Item(250338, { { group = "SPIRIT", spell = 1250941 }, { group = "CRIT", spell = 1250941 } }) -- Elixir of Sages
 Item(250348, { { group = "SPIRIT", spell = 1250981 }, { group = "CRIT", spell = 1250981 } }) -- Elixir of the Whale
@@ -61,9 +62,9 @@ Item(250329, { { group = "HEALTH", spell = 1250920 }, { group = "ARMOR", spell =
 Item(250335, { { group = "HEALTH", spell = 1250931 } }) -- Elixir of Greater Fortitude
 Item(13445, { { group = "ARMOR", spell = 11348 } }) -- Elixir of Greater Defense
 Item(250341, { { group = "MANAREGEN", spell = 1250948 } }) -- Greater Mageblood Elixir
-Item(20007, { { group = "MANAREGEN", spell = 24363 } }) -- Mageblood Elixir
+Item(20007, { { group = "MANAREGEN", spell = 24363 } }, { later = true }) -- Mageblood Elixir
 Item(250336, { { group = "MANAREGEN", spell = 1250932 }, { group = "HEALTHREGEN", spell = 1250932 } }) -- Elixir of Wicked Regeneration
-Item(20004, { { group = "HEALTHREGEN", spell = 24361 } }) -- Major Troll's Blood Elixir
+Item(20004, { { group = "HEALTHREGEN", spell = 24361 } }, { later = true }) -- Major Troll's Blood Elixir
 Item(3826, { { group = "HEALTHREGEN", spell = 3223 } }) -- Troll's Blood Elixir
 Item(247755, { { group = "PHYSICAL", spell = 1245249 } }) -- Elixir of Minor Force
 Item(5206, { { group = "PHYSICAL", spell = 5665 } }) -- Bogling Root
@@ -113,10 +114,10 @@ Item(12404, { { group = "WEAPON_MH" }, { group = "WEAPON_OH" } }, { family = "st
 Item(12643, { { group = "WEAPON_MH" }, { group = "WEAPON_OH" } }, { family = "stone", weapon = "blunt" }) -- Dense Weightstone
 Item(3824, { { group = "WEAPON_MH" } }, { family = "procoil", hands = { MH = true } }) -- Shadow Oil
 Item(3829, { { group = "WEAPON_MH" } }, { family = "procoil", hands = { MH = true } }) -- Frost Oil
-Item(20749, { { group = "WEAPON_MH" } }, { family = "spelloil", hands = { MH = true } }) -- Brilliant Wizard Oil
+Item(20749, { { group = "WEAPON_MH" } }, { family = "spelloil", hands = { MH = true }, later = true }) -- Brilliant Wizard Oil
 Item(20750, { { group = "WEAPON_MH" } }, { family = "spelloil", hands = { MH = true } }) -- Wizard Oil
 Item(20746, { { group = "WEAPON_MH" } }, { family = "spelloil", hands = { MH = true } }) -- Lesser Wizard Oil
-Item(20748, { { group = "WEAPON_MH" } }, { family = "manaoil", hands = { MH = true } }) -- Brilliant Mana Oil
+Item(20748, { { group = "WEAPON_MH" } }, { family = "manaoil", hands = { MH = true }, later = true }) -- Brilliant Mana Oil
 Item(20747, { { group = "WEAPON_MH" } }, { family = "manaoil", hands = { MH = true } }) -- Lesser Mana Oil
 
 -- Imbues (stack with an oil or stone on the same weapon)
@@ -125,8 +126,9 @@ Item(20844, { { group = "IMBUE_MH" }, { group = "IMBUE_OH" } }, { family = "dead
 Item(8985, { { group = "IMBUE_MH" }, { group = "IMBUE_OH" } }, { family = "deadly", classes = { ROGUE = true } }) -- Deadly Poison IV
 Item(13603, { { group = "IMBUE_MH" } }, { family = "spellstone", classes = { WARLOCK = true }, hands = { MH = true } }) -- Major Spellstone
 Item(13701, { { group = "IMBUE_MH" } }, { family = "firestone", classes = { WARLOCK = true }, hands = { MH = true } }) -- Major Firestone
-Item(277502, { { group = "IMBUE_MH" } }, { family = "scroll", weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Precision
-Item(277500, { { group = "IMBUE_MH" } }, { family = "scroll", weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Flame
+Item(277502, { { group = "IMBUE_MH" } }, { family = "critscroll", classes = { MAGE = true }, weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Precision
+Item(277500, { { group = "IMBUE_MH" } }, { family = "firescroll", classes = { MAGE = true }, weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Flame
+Item(277501, { { group = "IMBUE_MH" } }, { family = "frostscroll", classes = { MAGE = true }, weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Frost
 
 -- Scrolls
 Item(10305, { { group = "SCROLL", spell = 12175 } }, { family = "armor" }) -- Scroll of Protection IV
@@ -188,7 +190,7 @@ Item(15993, { { group = "EXPLOSIVE" } }, { engineer = true }) -- Thorium Grenade
 Item(260816, { { group = "EXPLOSIVE" } }) -- EZ-Thro Thorium Grenade
 Item(16040, { { group = "EXPLOSIVE" } }, { engineer = true }) -- Arcane Bomb
 Item(260818, { { group = "EXPLOSIVE" } }) -- EZ-Thro Mana Bomb
-Item(277499, { { group = "EXPLOSIVE" } }) -- Scroll of Greater Cryoblast
+Item(277499, { { group = "EXPLOSIVE" } }, { classes = { MAGE = true } }) -- Scroll of Greater Cryoblast
 Item(13180, { { group = "EXPLOSIVE" } }) -- Stratholme Holy Water
 
 -- Ammunition

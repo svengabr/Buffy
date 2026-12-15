@@ -92,6 +92,19 @@ T.describe("Board status", function()
     T.eq(RowOf(rows, "STRENGTH").status, "active")
   end)
 
+  T.it("fills both regeneration rows with Wicked Regeneration and the health row with either elixir", function()
+    local up = { expires = 2000 }
+    local rows = Build(State({ auras = { [1250932] = up, [1250931] = up } }), "PRIEST_HOLY", {})
+    for _, key in ipairs({ "MANAREGEN", "HEALTHREGEN", "HEALTH" }) do T.eq(RowOf(rows, key).status, "active", key) end
+    T.eq(RowOf(Build(State({ auras = { [1250920] = up } }), "PRIEST_HOLY", {}), "HEALTH").status, "active")
+  end)
+
+  T.it("counts the Intellect of Elixir of Cunning", function()
+    local rows = Build(State({ auras = { [1250918] = { expires = 2000 } } }), "SHAMAN_RESTO", {})
+    T.eq(RowOf(rows, "INTELLECT").status, "active")
+    T.eq(RowOf(rows, "CRIT").status, "missing")
+  end)
+
   T.it("fills INTELLECT with Arcane Brilliance", function()
     local rows = Build(State({ auras = { [23028] = { expires = 5000 } } }), "SHAMAN_ELE", {})
     local row = RowOf(rows, "INTELLECT")
