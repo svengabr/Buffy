@@ -7,6 +7,7 @@ boot:SetScript("OnEvent", function(self, _, name)
   if name ~= ns.ADDON then return end
   self:UnregisterEvent("ADDON_LOADED")
   ns.Char()
+  if ns.UI then ns.UI.CurrentLayout() end -- (takes over the old compact setting)
   local account = ns.Account()
   local getLocale = rawget(_G, "GetLocale")
   ns.Locale.Use(ns.Locale.Resolve(account.language, getLocale and getLocale() or nil))

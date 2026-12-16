@@ -51,6 +51,8 @@ end
 button:SetScript("OnClick", function(_, mouse)
   if mouse == "RightButton" then
     ns.UI.ToggleOptions()
+  elseif ns.Try(rawget(_G, "IsShiftKeyDown")) == true then
+    ns.RaidCheck.Toggle()
   else
     ns.Events.Toggle()
   end
@@ -72,6 +74,7 @@ button:SetScript("OnEnter", function(self)
   GameTooltip:SetOwner(self, "ANCHOR_LEFT")
   GameTooltip:SetText("BuffY")
   GameTooltip:AddLine(ns.L.MINIMAP_LEFT, 1, 1, 1)
+  GameTooltip:AddLine(ns.L.MINIMAP_SHIFT, 1, 1, 1)
   GameTooltip:AddLine(ns.L.MINIMAP_RIGHT, 1, 1, 1)
   GameTooltip:Show()
 end)

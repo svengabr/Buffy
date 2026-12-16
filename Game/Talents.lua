@@ -1,4 +1,4 @@
--- The player's talent points per tree. Ported from Guildy's Game/Talents.lua (same author), own character only.
+-- The talent points per tree of the player and of an inspected unit. Ported from Guildy's Game/Talents.lua (same author).
 -- Classic Era reads GetTalentTabInfo; WoW Forever has none (and C_SpecializationInfo knows one spec per class)
 -- and keeps the points in the trait system: ONE tree whose nodes stand in three blocks of columns side by side
 -- (posX 1020-2820, 5020-6820, 9080-10880, seen in game 2026-11). The tabs are read by x position; three
@@ -149,8 +149,14 @@ local function TabsByX(nodes)
   return points
 end
 
-local function TraitPoints()
-  local configID = ns.Try(Api("C_ClassTalents", "GetActiveConfigID"))
+-- The config the client keeps for the unit inspected last (Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID)
+local function InspectConfigID()
+  local id = Field(Field(rawget(_G, "Constants"), "TraitConsts"), "INSPECT_TRAIT_CONFIG_ID")
+  return type(id) == "number" and not ns.IsSecret(id) and id or -1
+end
+
+local function TraitPoints(inspect)
+  local configID = inspect and InspectConfigID() or ns.Try(Api("C_ClassTalents", "GetActiveConfigID"))
   if type(configID) ~= "number" or ns.IsSecret(configID) then return nil end
   local read = ReadConfig(configID)
   if not read then return nil end
@@ -162,8 +168,10 @@ local function TraitPoints()
   return nil
 end
 
--- The player's points per talent tree { p1, p2, p3 } in the game's tab order, nil when they cannot be read
-function GameTalents.Points()
+-- The points per talent tree { p1, p2, p3 } in the game's tab order, nil when they cannot be read: of the player, or
+-- (inspect) of the unit whose INSPECT_READY just came
+function GameTalents.Points(inspect)
+  if inspect then return TraitPoints(true) end
   local info = rawget(_G, "GetTalentTabInfo")
   -- (Forever may have GetTalentTabInfo as a deprecation shim that knows one tree only: then the traits)
   return info and ClassicTabs(info) or TraitPoints()

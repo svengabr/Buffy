@@ -49,9 +49,13 @@ with an elixir flask. Own artwork, no game assets.
 
 `/buffy shots` (out of combat) takes most of them by itself: made-up consumables (most rows up, one in the
 bags, one missing, potions on cooldown) on a neutral dark background without the rest of the interface, the
-board 1.6 times larger. One picture each of full, column and bar, then Options → General, Layout and Rows,
+board 1.6 times larger. One picture each of full, column and bar, the raid check with 20 and with 40 made-up
+players (some with flask, food and elixirs, some without), then Options → General, Layout and Rows,
 two seconds apart, into the game's `Screenshots` folder. Everything comes back afterwards; combat stops it.
 The tooltip picture (4) is taken by hand.
+
+Set BuffY to English first (Options → General → Language, then `/reload`). Then `python tools/gallery.py <Screenshots folder>` crops the
+pictures of the last run into `media/gallery/`. The description loads them from GitHub, so push before updating it.
 
 The pictures:
 
@@ -63,6 +67,8 @@ The pictures:
    BuffY shows which part of an elixir would add nothing."
 5. Options → Layout – "Three layouts, background opacity, border, icon size."
 6. Options → Rows – "Extra rows: situational potions, explosives, Blasted Lands, scrolls."
+7. Raid check, 20 players – "On a ready check: who has which buffs, flask, food and elixirs, and what is missing."
+8. Raid check, 40 players – "A full raid side by side."
 
 ## Before each release
 

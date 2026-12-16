@@ -110,10 +110,12 @@ local function LanguageItems()
     local wanted = ns.Locale.Resolve(code, ns.Try(rawget(_G, "GetLocale")))
     if wanted ~= ns.Locale.current then
       ns.Locale.Use(wanted)
-      -- the options' texts are written once: the interface loads anew (allowed from a click)
-      local reload = (rawget(_G, "C_UI") or {}).Reload or rawget(_G, "ReloadUI")
-      ns.Try(reload)
+      -- the options' texts are written once, so the interface has to load anew; Forever blocks that from an addon's
+      -- code, even from a click: the player types it
+      ns.Print(ns.L.OPT_LANGUAGE_RELOAD)
+      Refresh()
     end
+    if options then options:Select("general") end
   end
   local items = { { text = L.OPT_LANGUAGE_AUTO:format(ns.Locale.NAMES[client]), checked = account.language == nil,
     onClick = function() Choose(nil) end } }
@@ -170,10 +172,11 @@ local function BuildGeneral(panel)
   panel.Language = W.MenuButton(panel, "", LanguageItems, 230, 300)
   panel.Language:SetPoint("LEFT", panel.Spec, "LEFT", 0, 0)
   panel.Language:SetPoint("TOP", languageLabel, "TOP", 0, 6)
+  W.Tooltip(panel.Language, L.OPT_LANGUAGE, L.OPT_LANGUAGE_TIP)
 
   local last = languageLabel
   for i, def in ipairs({
-    { L.OPT_AUTO_RAID, Auto("raid") }, { L.OPT_AUTO_READY, Auto("readyCheck") }, { L.OPT_AUTO_PULL, Auto("closeOnPull") },
+    { L.OPT_AUTO_RAID, Auto("raid") }, { L.OPT_AUTO_READY, Auto("readyCheck") }, { L.OPT_AUTO_CHECK, Auto("raidCheck") }, { L.OPT_AUTO_PULL, Auto("closeOnPull") },
     { L.OPT_LOCK, function() return ns.Char().locked end, function(on) ns.Char().locked = on or nil end },
     { L.OPT_MINIMAP, function() return not (ns.Account().minimap or {}).hide end,
       function(on) if ns.Minimap then ns.Minimap.SetShown(on) end end },
@@ -186,6 +189,8 @@ local function BuildGeneral(panel)
 
   panel.Reset = W.Button(panel, L.OPT_RESET, function() UI.ResetPosition() end, 160)
   panel.Reset:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -18)
+  panel.Raid = W.Button(panel, L.OPT_RAID, function() ns.RaidCheck.Toggle() end, 130)
+  panel.Raid:SetPoint("LEFT", panel.Reset, "RIGHT", 8, 0)
 
   function panel:Refresh()
     self.Spec:SetText(SpecText())

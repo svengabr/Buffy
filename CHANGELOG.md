@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Raid check.** Raid leaders and assistants see on a ready check who has which buffs and what is missing: one row per
+  player with their answer, class buffs, flask, food, drink and elixirs. It needs nobody else to have BuffY.
+- What counts as a gap is up to you: flask, food and the number of elixirs (menu "Asked for" in the window).
+- Click a buff to say in the raid chat who lacks it and who can cast it, click a player to whisper what is missing.
+- Open it any time with `/buffy raid` or a shift-click on the minimap button. `/buffy raid test` shows it with made-up
+  players.
+- `/buffy shots` also takes pictures of the raid check with a made-up raid of 20 and of 40: some with a flask, some without.
+- Changing the language no longer causes an error. The game does not let addons reload the interface, so BuffY asks you to
+  type `/reload`.
+
+## 0.3.1
+
+- BuffY no longer works in the background while the board is closed. Until now every change of your buffs, bags,
+  cooldowns or gear recalculated the hidden board, in combat too.
+- The board is up to date the moment it opens, not a fraction of a second later.
+
 ## 0.3.0
 
 - BuffY sees who is in your group. Without a mage, casters, healers, hunters and Enhancement get an Intellect row;

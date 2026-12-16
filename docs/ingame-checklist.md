@@ -44,6 +44,18 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Enter a raid instance: the board opens once.
 - [ ] Options → General: switch each automatic toggle off and check it no longer happens.
 
+## Raid check
+- [ ] `/buffy raid test` and `/buffy raid test 40`: the window opens, icons and tooltips are right, 40 fit the screen.
+- [ ] In a group, out of combat: `/buffy raid` shows the real buffs of the others with the time left. **Everything rests on
+      this one**: target somebody, `/buffy raid debug` must list their buffs.
+- [ ] Inside a raid instance between two pulls: the same. Does it say "Buffs cannot be read"?
+- [ ] A raid member eats a dish: the food column fills (if not: `/buffy raid debug` on them, note name, ID and icon).
+- [ ] After a minute in the raid the tooltips name the specs (feral druids: bear or cat by the gear).
+- [ ] As leader or assistant: a ready check opens the window, the answers change as they come in.
+- [ ] Click a buff head: one line in the raid chat. Click a player: a whisper. Also inside the raid instance, where the game
+      may lock the chat for addons: BuffY then prints the text only for you.
+- [ ] Pull: the window closes.
+
 ## Layouts
 - [ ] Options → Layout: the three cards show previews; a click switches the board (full, column, bar).
 - [ ] Background at 0 %: only icons float; border off: no frame. Settings survive a /reload.

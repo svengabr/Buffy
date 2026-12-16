@@ -6,7 +6,7 @@ local FILES = { "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "
   "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Board.lua",
   "Game/Talents.lua", "Game/State.lua", "Game/Events.lua" }
 
--- A world whose UI only records what it was asked to do
+-- A world whose UI only records what it was asked to do; the board starts closed, as after a login
 local function World(game)
   local world = MAKE(T, { files = FILES, game = game })
   local ui = { calls = {}, shown = false }
@@ -23,6 +23,22 @@ local function World(game)
   return world
 end
 
+local function OpenWorld(game)
+  local world = World(game)
+  world.ui.shown = true
+  return world
+end
+
+-- Counts the calls of space[name] from now on
+local function Spy(space, name)
+  local spy, original = { calls = 0 }, space[name]
+  space[name] = function(...)
+    spy.calls = spy.calls + 1
+    return original(...)
+  end
+  return spy
+end
+
 local function Count(list, value)
   local n = 0
   for _, v in ipairs(list) do if v == value then n = n + 1 end end
@@ -31,7 +47,7 @@ end
 
 T.describe("Events", function()
   T.it("renders once after the debounce", function()
-    local world = World()
+    local world = OpenWorld()
     world.Fire("BAG_UPDATE_DELAYED")
     world.Fire("UNIT_AURA", "player")
     T.eq(world.ui.calls, {})
@@ -41,21 +57,21 @@ T.describe("Events", function()
   end)
 
   T.it("renders again when the group changes", function()
-    local world = World()
+    local world = OpenWorld()
     world.Fire("GROUP_ROSTER_UPDATE")
     world.RunTimers()
     T.eq(world.ui.calls, { "render:WARRIOR_ARMS" })
   end)
 
   T.it("ignores other units' auras", function()
-    local world = World()
+    local world = OpenWorld()
     world.Fire("UNIT_AURA", "raid3")
     world.RunTimers()
     T.eq(world.ui.calls, {})
   end)
 
   T.it("only updates in combat and renders after it", function()
-    local world = World()
+    local world = OpenWorld()
     world.game.combat = true
     world.Fire("UNIT_AURA", "player")
     world.RunTimers()
@@ -66,8 +82,42 @@ T.describe("Events", function()
     T.eq(Count(world.ui.calls, "render:WARRIOR_ARMS"), 1)
   end)
 
+  T.it("reads nothing while the board is closed, in combat or out of it", function()
+    local world = World()
+    local read, talents = Spy(world.ns.State, "Read"), Spy(world.ns.GameTalents, "Points")
+    for _, combat in ipairs({ false, true }) do
+      world.game.combat = combat
+      for _, event in ipairs({ "UNIT_AURA", "BAG_UPDATE_DELAYED", "BAG_UPDATE_COOLDOWN", "PLAYER_EQUIPMENT_CHANGED" }) do
+        world.Fire(event, "player")
+        world.RunTimers()
+      end
+    end
+    T.eq(read.calls, 0)
+    T.eq(talents.calls, 0)
+    T.eq(world.ui.calls, {})
+  end)
+
+  T.it("drops a refresh that is still waiting when the board closes", function()
+    local world = OpenWorld()
+    local read = Spy(world.ns.State, "Read")
+    world.Fire("UNIT_AURA", "player")
+    world.ns.Events.Hide("manual")
+    world.RunTimers()
+    T.eq(read.calls, 0)
+  end)
+
+  T.it("draws the board before it shows, with the talents as they are now", function()
+    local world = World()
+    T.eq(world.ns.Events.CurrentSpec(), "WARRIOR_ARMS")
+    world.points = { 5, 31, 0 }
+    world.Fire("PLAYER_TALENT_UPDATE")
+    world.ns.Events.Show("manual")
+    T.eq(world.ui.calls, { "render:WARRIOR_FURY", "show:manual" })
+    T.eq(world.errors, {})
+  end)
+
   T.it("re-decides the spec after a talent change and saves it", function()
-    local world = World({ class = "MAGE" })
+    local world = OpenWorld({ class = "MAGE" })
     world.points = { 0, 0, 31 }
     world.Fire("TRAIT_CONFIG_UPDATED")
     world.RunTimers()
@@ -101,7 +151,7 @@ T.describe("Events", function()
   end)
 
   T.it("tests another class's spec without touching the player's own", function()
-    local world = World()
+    local world = OpenWorld()
     world.ns.Events.SpecChanged()
     world.ns.Events.Test("PRIEST_HOLY")
     world.RunTimers()
@@ -149,6 +199,18 @@ T.describe("Events", function()
     FightOver(world)
     T.eq(world.ui.shown, false)
     T.eq(world.errors, {})
+  end)
+
+  T.it("is drawn anew before it comes back after a fight", function()
+    local world = World()
+    world.ns.Events.Toggle()
+    Pull(world)
+    world.ui.calls = {}
+    world.Fire("UNIT_AURA", "player")
+    world.RunTimers()
+    T.eq(world.ui.calls, {})
+    FightOver(world)
+    T.eq(world.ui.calls, { "render:WARRIOR_ARMS", "show:manual" })
   end)
 
   T.it("stays closed after the fight when it had opened itself", function()
@@ -202,7 +264,7 @@ T.describe("Events", function()
   end)
 
   T.it("refreshes when item data arrives", function()
-    local world = World()
+    local world = OpenWorld()
     world.Fire("GET_ITEM_INFO_RECEIVED", 13510, true)
     world.RunTimers()
     T.eq(world.ui.calls, { "render:WARRIOR_ARMS" })

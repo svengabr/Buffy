@@ -35,7 +35,8 @@ Addons (GuildY: Talent-Erkennung, Widget-Toolkit, Optionsfenster, Testgerüst; G
 
 ### Nicht-Ziele
 
-- Keine Raid-weite Übersicht über andere Spieler (nur der eigene Charakter).
+- Keine Raid-weite Übersicht über andere Spieler (nur der eigene Charakter). Überholt seit 2026-12-15:
+  `2026-12-15-buffy-readycheck-design.md`.
 - Kein Einkaufs- oder Crafting-Planer, keine Preise.
 - Keine Verzauberungen, Edelsteine, Ausrüstung.
 - Keine anderen WoW-Versionen als Forever.

@@ -63,6 +63,20 @@ local function Test(words)
   end
 end
 
+-- /buffy raid: the raid check; "raid test" (or "raid test 40") with made-up players; "raid debug": what the client says
+-- about each member, and the buffs of the target (to report a wrong row)
+local function RaidCommand(words)
+  if words == "" then
+    ns.RaidCheck.Toggle()
+  elseif words == "debug" then
+    ns.RaidCheck.Debug()
+  elseif words:find("^test") then
+    ns.RaidCheck.Open(words:find("40") and 40 or 20)
+  else
+    ns.Print(ns.L.HELP)
+  end
+end
+
 local COMMANDS = {
   options = function() ns.UI.ToggleOptions() end,
   reset = function() ns.UI.ResetPosition() end,
@@ -80,6 +94,8 @@ SlashCmdList.BUFFY = function(msg)
     ns.Events.Toggle()
   elseif msg == "test" or msg:find("^test%s") then
     ns.SafeCall(Test, msg:match("^test%s*(.*)$"))
+  elseif msg == "raid" or msg:find("^raid%s") then
+    ns.SafeCall(RaidCommand, msg:match("^raid%s*(.*)$"))
   elseif COMMANDS[msg] then
     ns.SafeCall(COMMANDS[msg])
   else

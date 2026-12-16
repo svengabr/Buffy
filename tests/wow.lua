@@ -12,6 +12,8 @@ return function(T, opts)
     class = "WARRIOR", level = 60, locale = "enUS", combat = false, instance = "none",
     group = {}, raid = false, -- classes of the others in the party; in a raid of everyone, the player first
     auras = {},          -- { { name, spellId, expirationTime } }
+    units = {},          -- [unit] = { name, class, group, online, visible, guid, auras, traits, gear, answer } of raid or party members
+    leader = false, assistant = false, chatLocked = false, sent = {}, -- sent: { { text, kind, target } }
     bags = {},           -- [itemID] = count
     names = {},          -- [itemID] = name (an ID missing here is not cached yet)
     items = {},          -- [itemID] = { classID, subclassID, equipLoc, icon }
@@ -133,10 +135,10 @@ return function(T, opts)
     end })
   end
 
-  local function Aura(i)
-    local a = game.auras[i]
+  local function Aura(unit, i)
+    local a = ((game.units[unit] or {}).auras or (game.units[unit] and {}) or game.auras)[i]
     if not a then return nil end
-    return { name = a.name, spellId = a.spellId, expirationTime = a.expirationTime, duration = 3600 }
+    return { name = a.name, spellId = a.spellId, expirationTime = a.expirationTime, duration = 3600, icon = a.icon }
   end
 
   local function ItemInfo(id)
@@ -154,11 +156,29 @@ return function(T, opts)
     InCombatLockdown = function() return game.combat end,
     UnitClass = function(unit)
       local i = tostring(unit):match("^%a+(%d+)$")
-      return "Class", i and game.group[tonumber(i)] or not i and game.class or nil, 1
+      local u = game.units[unit]
+      return "Class", u and u.class or i and game.group[tonumber(i)] or not i and game.class or nil, 1
     end,
     UnitIsUnit = function(a, b) return a == b or (b == "player" and game.raid and a == "raid1") end,
     IsInRaid = function() return game.raid == true end,
     GetNumGroupMembers = function() return #game.group == 0 and 0 or game.raid and #game.group or #game.group + 1 end,
+    IsInGroup = function() return #game.group > 0 end,
+    UnitIsGroupLeader = function() return game.leader end,
+    UnitIsGroupAssistant = function() return game.assistant end,
+    UnitName = function(unit) local u = game.units[unit] return u and u.name or unit == "player" and "Me" or nil, u and u.realm end,
+    UnitGUID = function(unit) local u = game.units[unit] return u and (u.guid or "guid-" .. u.name) or nil end,
+    UnitIsConnected = function(unit) local u = game.units[unit] return not u or u.online ~= false end,
+    UnitIsVisible = function(unit) local u = game.units[unit] return not u or u.visible ~= false end,
+    GetRaidRosterInfo = function(i)
+      local u = game.units["raid" .. i]
+      if u then return u.name, 0, u.group or 1, 60, "Class", u.class, "Zone", u.online ~= false end
+    end,
+    GetReadyCheckStatus = function(unit) return (game.units[unit] or {}).answer end,
+    CanInspect = function(unit) return game.units[unit] ~= nil end,
+    NotifyInspect = function(unit) game.inspected = unit game.inspects = (game.inspects or 0) + 1 end,
+    C_PartyInfo = { DoReadyCheck = function() game.checks = (game.checks or 0) + 1 end },
+    C_ChatInfo = { InChatMessagingLockdown = function() return game.chatLocked end,
+      SendChatMessage = function(text, kind, _, target) game.sent[#game.sent + 1] = { text, kind, target } end },
     UnitLevel = function() return game.level end,
     IsInInstance = function() return game.instance ~= "none", game.instance end,
     issecretvalue = function(v) return v == SECRET end,
@@ -181,7 +201,7 @@ return function(T, opts)
     end,
     C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end,
       NewTicker = function() return { Cancel = function() end } end },
-    C_UnitAuras = { GetBuffDataByIndex = function(_, i) return Aura(i) end },
+    C_UnitAuras = { GetBuffDataByIndex = function(unit, i) return Aura(unit, i) end },
     C_Item = {
       GetItemCount = function(id) return game.bags[id] or 0 end,
       GetItemNameByID = function(id) return game.names[id] end,
@@ -195,7 +215,10 @@ return function(T, opts)
       GetContainerNumSlots = function() return 0 end },
     C_Spell = { GetSpellName = function(id) return game.spells[id] end, GetSpellTexture = function() return 136000 end },
     GetInventoryItemID = function(_, slot) return game.gear[slot] end,
-    GetInventoryItemLink = function(_, slot) return game.gear[slot] and ("item:" .. game.gear[slot]) end,
+    GetInventoryItemLink = function(unit, slot)
+      local gear = game.units[unit] and (game.units[unit].gear or {}) or game.gear
+      return gear[slot] and ("item:" .. gear[slot])
+    end,
     GetWeaponEnchantInfo = function()
       local mh, oh = game.weapon.MH, game.weapon.OH
       return mh ~= nil, mh and mh.ms, 0, mh and mh.enchant, oh ~= nil, oh and oh.ms, 0, oh and oh.enchant
@@ -219,7 +242,9 @@ return function(T, opts)
         table.sort(ids)
         return ids
       end,
-      GetNodeInfo = function(_, id) local n = game.traits[id] return { ID = id, posX = n.posX, ranksPurchased = n.ranks } end,
+      GetNodeInfo = function(config, id)
+        local n = (config == -1 and (game.units[game.inspected] or {}).traits or game.traits)[id]
+        return { ID = id, posX = n.posX, ranksPurchased = n.ranks } end,
     }
   end
   env._G = env -- the addon reads globals through rawget(_G, ...), as in the game
@@ -245,9 +270,10 @@ return function(T, opts)
     end
   end
 
-  local function RunTimers()
+  -- rounds: only that many (a timer set by a timer waits for the next round); all of them without it
+  local function RunTimers(rounds)
     local guard = 0
-    while #timers > 0 and guard < 50 do
+    while #timers > 0 and guard < (rounds or 50) do
       local list = timers
       timers = {}
       for _, fn in ipairs(list) do

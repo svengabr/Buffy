@@ -50,6 +50,52 @@ T.describe("Shots", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("shows the raid check with the made-up raid, as if it were a real one", function()
+    local world = Started()
+    local ns, seen = world.ns, {}
+    ns.RaidCheck.Settings().order = "gaps"
+    ns.RaidCheck.SetRule("flask", false)
+    world.env.Screenshot = function()
+      if not ns.RaidUI.IsShown() then return end
+      local up, missing, players = 0, 0, 0
+      for _, row in ipairs(ns.RaidUI.Rows()) do
+        if row:IsShown() then
+          players = players + 1
+          if row.row.flask then up = up + 1 elseif row.row.online then missing = missing + 1 end
+        end
+      end
+      seen[#seen + 1] = players
+      T.truthy(up > missing and missing > 0, "some flasks up, some missing")
+      T.eq(ns.RaidUI.frame.Title:GetText(), ns.L.RAID_TITLE)
+      T.eq(ns.RaidCheck.Rule(), { flask = true, food = true, elixirs = 3 })
+      T.truthy(ns.RaidUI.frame:GetParent() ~= world.env.UIParent, "raid check not on the stage")
+      T.eq(ns.UI.frame:GetAlpha(), 0)
+    end
+    Slash(world, "shots")
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq(seen, { 20, 40 })
+    T.eq(ns.RaidUI.IsShown(), false)
+    T.eq(ns.RaidUI.frame:GetParent(), world.env.UIParent)
+    T.eq(ns.RaidCheck.Rule().flask, false)
+    T.eq(ns.RaidCheck.Settings().order, "gaps")
+  end)
+
+  T.it("opens the raid check again when it was open, and keeps a real ready check out of the pictures", function()
+    local world = Started()
+    local ns = world.ns
+    Slash(world, "raid test 40")
+    Slash(world, "shots")
+    T.eq(ns.RaidUI.IsShown(), false)
+    ns.RaidCheck.Open(20)
+    world.Fire("READY_CHECK", "Somebody", 30)
+    T.eq(ns.RaidCheck.Size(), 20)
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq(ns.RaidUI.IsShown(), true)
+    T.eq(ns.RaidCheck.Size(), 40)
+  end)
+
   T.it("stops at once when combat starts", function()
     local world = Started()
     Slash(world, "shots")

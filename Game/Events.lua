@@ -3,6 +3,7 @@
 -- (ns.UI.Render) and any show or hide wait for PLAYER_REGEN_ENABLED. Every show/hide goes through here
 -- (Events.Show/Hide/Toggle), so Buffy knows who opened the board: hidden on the pull, it comes back after the
 -- fight when the player had opened it, and stays closed when it had opened itself.
+-- A closed board costs nothing: no event reads the game then, the board is drawn right before it shows.
 local _, ns = ...
 
 local Events = {}
@@ -62,9 +63,9 @@ function Events.Test(specKey)
   Events.Refresh()
 end
 
-local function Run()
-  pending = false
-  if not ns.UI then return end
+local function Open() return ns.UI ~= nil and ns.UI.IsShown() end
+
+local function Draw()
   local state, opts = ns.State.Read(), Events.BoardOptions()
   if test then state.gear, state.engineer = ns.Spec.TypicalGear(test), true end
   -- (/buffy shots: made-up consumables, Core/Demo.lua)
@@ -78,11 +79,15 @@ local function Run()
   end
 end
 
--- Read the game and show the result a moment later (many events come in bursts)
+-- Read the game and show the result a moment later (many events come in bursts); nothing while the board is
+-- closed, also when it closes in that moment
 function Events.Refresh()
-  if pending then return end
+  if pending or not Open() then return end
   pending = true
-  C_Timer.After(DEBOUNCE, function() ns.SafeCall(Run) end)
+  C_Timer.After(DEBOUNCE, function()
+    pending = false
+    if Open() then ns.SafeCall(Draw) end
+  end)
 end
 
 -- Rebuild the board once the fight is over (a change that needs the secure frames)
@@ -90,10 +95,10 @@ function Events.RenderAfterCombat()
   renderAfterCombat = true
 end
 
--- The talents or the worn gear changed, or the options' spec: decide the spec anew
+-- The talents or the worn gear changed, or the options' spec: decide the spec anew, once it is asked for
+-- (reading the talents is many calls, and this comes with every weapon swap)
 function Events.SpecChanged()
   spec = nil
-  Decide()
   Events.Refresh()
 end
 
@@ -107,8 +112,8 @@ local function Apply(action, reason)
   if action == "show" then
     if not ns.UI.IsShown() then
       openedBy = reason
+      ns.SafeCall(Draw)
       ns.UI.Show(reason)
-      Events.Refresh()
     elseif reason == "manual" then
       openedBy = "manual"
     end

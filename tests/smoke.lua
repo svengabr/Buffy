@@ -36,6 +36,24 @@ T.describe("Smoke", function()
     for key in pairs(world.ns.Data.SPECS) do T.truthy(en["SPEC_" .. key], "SPEC_" .. key) end
   end)
 
+  T.it("changes the language without a reload of its own, which the client blocks", function()
+    local world = Started()
+    local ns, reloads, printed, items = world.ns, 0, {}, nil
+    world.env.ReloadUI = function() reloads = reloads + 1 end
+    world.env.C_UI = { Reload = world.env.ReloadUI }
+    ns.Print = function(text) printed[#printed + 1] = text end
+    ns.Widgets.OpenMenu = function(_, list) items = list end
+    ns.UI.ShowOptions("general")
+    local button = ns.UI.Options().Panels.general.Language
+    button:GetScript("OnClick")(button)
+    for _, item in ipairs(items) do if item.text == "Deutsch" then item.onClick() end end
+    T.eq(reloads, 0)
+    T.eq(ns.Account().language, "deDE")
+    T.eq(printed, { ns.LocaleTables.deDE.OPT_LANGUAGE_RELOAD })
+    T.eq(button:GetText(), "Deutsch")
+    T.eq(world.errors, {})
+  end)
+
   T.it("opens the board for every spec in both views", function()
     local world = Started({ gear = { [16] = 1, [17] = 2, [18] = 3 }, items = {
       [1] = { classID = 2, subclassID = 15 }, [2] = { classID = 2, subclassID = 7 }, [3] = { classID = 2, subclassID = 2 } },
@@ -472,5 +490,55 @@ T.describe("Smoke", function()
     T.eq(world.env.BuffyCharDB.auto.readyCheck, nil)
     world.Fire("READY_CHECK")
     T.eq(world.ns.UI.IsShown(), true)
+  end)
+
+  T.it("draws the made-up raid of 20 and 40 players, closes and opens it again", function()
+    local world = Started({ items = {} })
+    local slash = world.env.SlashCmdList.BUFFY
+    slash("raid test")
+    T.eq(world.errors, {})
+    local ui = world.ns.RaidUI
+    T.eq(ui.IsShown(), true)
+    local function Shown(list) local n = 0 for _, f in ipairs(list) do if f:IsShown() then n = n + 1 end end return n end
+    T.eq(Shown(ui.Rows()), 20)
+    local narrow = ui.frame._w
+    slash("raid test 40")
+    T.eq({ Shown(ui.Rows()), #ui.Halves() }, { 40, 2 })
+    T.truthy(ui.frame._w > narrow, "40 players are no wider than 20")
+    slash("raid test")
+    T.eq({ Shown(ui.Rows()), ui.frame._w }, { 20, narrow })
+    -- Kessa: flask and food with a red frame, her elixirs up
+    local kessa
+    for _, f in ipairs(ui.Rows()) do if f:IsShown() and f.row.name:match("^Kessa ") then kessa = f end end
+    local looks = {}
+    for i, cell in ipairs(kessa.cells) do looks[i] = cell.look or "-" end
+    T.eq(table.concat(looks, " "), "up - - missing - missing missing -")
+    T.eq({ kessa.blessings[1].look, kessa.blessings[2].look }, { "up", "up" })
+    T.truthy(kessa.Name:GetText():find(" ", 1, true), "no last name")
+    T.eq(kessa.elixirs[1].look, "up")
+    -- tooltips and clicks of every row and head
+    for _, f in ipairs(ui.Rows()) do f:GetScript("OnEnter")(f) f:GetScript("OnClick")(f) end
+    for _, b in ipairs(ui.Halves()[1].buttons) do b:GetScript("OnEnter")(b) b:GetScript("OnClick")(b) end
+    for _, name in ipairs({ "Order", "Announce", "Check", "Rule" }) do ui.frame[name]:GetScript("OnClick")(ui.frame[name]) end
+    for _, item in ipairs(ui.RuleItems()) do item.onClick() end
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq(world.game.sent, {})
+    slash("raid")
+    T.eq(ui.IsShown(), false)
+  end)
+
+  T.it("opens for the raid leader on a ready check, next to the own board", function()
+    local world = Started({ raid = true, leader = true, group = { "WARRIOR", "PRIEST" }, units = {
+      raid1 = { name = "Me", class = "WARRIOR", answer = "ready" }, raid2 = { name = "Bo", class = "PRIEST", answer = "waiting" } } })
+    world.Fire("READY_CHECK", "Me", 30)
+    world.RunTimers()
+    T.eq(world.errors, {})
+    T.eq({ world.ns.RaidUI.IsShown(), world.ns.UI.IsShown() }, { true, true })
+    T.eq(world.ns.RaidUI.frame.Left:GetText(), world.ns.L.RAID_TIME:format(30))
+    world.game.combat = true
+    world.Fire("PLAYER_REGEN_DISABLED")
+    T.eq(world.ns.RaidUI.IsShown(), false)
+    T.eq(world.errors, {})
   end)
 end)

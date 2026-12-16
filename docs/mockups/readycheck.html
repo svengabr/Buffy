@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuffY Readycheck: drei Varianten</title>
+<style>
+@font-face{font-family:Friz;src:url("../../../Guildy/media/gallery/fonts/FRIZQT__.TTF")}
+:root{
+  --board:rgba(15,13,9,.96);--edge:#8d7234;--gold:#ffd100;--brass:#c9a34a;--parch:#f2e3b5;
+  --text:#fff;--soft:#cfc6b0;--dim:#a39a84;--line:#3a3120;--slot:#1e1a12;
+  --red:#ff5a4a;--amber:#ffb52e;--green:#4fdc4f;
+  --page:#4b5347;--bar:#23281f;
+}
+*{box-sizing:border-box}
+::selection{background:#8d7234;color:#fff}
+body{margin:0;background:var(--page);color:#fff;font:13px/1.35 Friz,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+
+/* page around the mocks */
+.tool{background:var(--bar);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-family:"Segoe UI",system-ui,sans-serif}
+.tool h1{font-size:16px;font-weight:600;margin:0 8px 0 0}
+.set{display:flex;align-items:center;gap:8px;color:#c9cfc2;border:0;padding:0;margin:0}
+.seg{display:flex;background:#12150f;border-radius:5px;padding:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:#c9cfc2}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:#5d6a52;color:#fff}
+.note{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:74ch;margin:20px 24px 16px;color:#f1f3ee}
+.note b{font-weight:600}
+main{padding:0 24px 40px}
+
+/* the addon's look: UI/Widgets.lua W.Box, GameFont colours */
+.win{position:relative;background:var(--board);border:2px solid var(--edge);border-radius:6px;box-shadow:0 0 0 1px #000,0 8px 22px rgba(0,0,0,.45);padding:10px;width:max-content;max-width:100%}
+.head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.head h2{font-size:14px;font-weight:400;color:var(--gold);margin:0}
+.head .sum{color:var(--soft);font-size:12px}
+.head .sum b{font-weight:400;color:#fff}
+.head .x{margin-left:auto;width:18px;height:18px;border:1px solid #5a1a12;background:#7c1c12;color:var(--gold);border-radius:3px;padding:2px;display:grid;place-items:center}
+.time{height:6px;background:#000;border:1px solid var(--line);margin:0 0 10px;border-radius:2px;overflow:hidden}
+.time i{display:block;height:100%;background:var(--brass)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.foot .gap{flex:1}
+.btn{background:linear-gradient(#97201a,#5e0d09);border:1px solid #2a0503;box-shadow:inset 0 1px 0 rgba(255,190,150,.3);color:var(--gold);border-radius:3px;padding:4px 12px;font-size:12px;white-space:nowrap}
+.btn:hover{background:linear-gradient(#b92a22,#75130d);color:#fff}
+.btn:active{background:#5e0d09}
+.btn:disabled{background:#37312a;color:#8d8575;box-shadow:none;cursor:default}
+.lite{background:var(--slot);border:1px solid #5c4b25;color:var(--parch);border-radius:3px;padding:3px 9px;font-size:11.5px;white-space:nowrap}
+.lite:hover{border-color:var(--gold);color:var(--gold)}
+.lite[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.mk{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
+.ic{position:relative;display:inline-block;flex:none;width:var(--s,18px);height:var(--s,18px);border:1px solid #6e5828;background:var(--slot) center/112% no-repeat}
+.ic.miss{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.ic.miss>i{position:absolute;inset:0;background:inherit;filter:grayscale(.75) brightness(.85)}
+.ic.empty{border-color:#39301d}
+.ic.soon{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.c-WARRIOR{color:#c69b6d}.c-PALADIN{color:#f48cba}.c-HUNTER{color:#aad372}.c-ROGUE{color:#fff468}.c-PRIEST{color:#fff}
+.c-SHAMAN{color:#2d8ceb}.c-MAGE{color:#3fc7eb}.c-WARLOCK{color:#a09ff5}.c-DRUID{color:#ff8a2b}
+.r{color:var(--red)}.a{color:var(--amber)}.g{color:var(--green)}.d{color:var(--dim)}
+.num{font-variant-numeric:tabular-nums}
+
+/* A: table */
+.halves{display:flex;gap:18px}
+table{border-collapse:collapse;font-size:12px}
+th{font-weight:400;padding:0 2px 5px;vertical-align:bottom;text-align:center;color:var(--soft)}
+th.l{text-align:left}
+th .ic{--s:22px;display:block;margin:0 auto 2px}
+th .n{display:block;font-size:12px;line-height:14px;height:14px}
+td{padding:1px 2px;height:20px;text-align:center;white-space:nowrap}
+td.nm{text-align:left;width:98px;padding-left:4px}
+td.gr{color:var(--dim);width:16px;font-size:11px}
+tbody tr:hover td{background:#2a2315}
+tbody tr.first td{border-top:1px solid var(--line)}
+td .ic{vertical-align:middle}
+td.el{text-align:left;padding-left:10px}
+td.el .ic{--s:16px;margin-right:2px}
+td.sep,th.sep{padding-left:10px}
+td.far{color:var(--dim);text-align:left;padding-left:10px;font-size:11.5px}
+
+/* B: gaps only */
+.gaps{width:392px}
+.gaps h3{font-size:12px;font-weight:400;color:var(--gold);margin:14px 0 5px}
+.gaps h3:first-child{margin-top:2px}
+.scroll{max-height:560px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) #000}
+.row{display:grid;grid-template-columns:26px 1fr auto;gap:0 8px;align-items:center;padding:4px 4px;border-radius:3px}
+.row:hover{background:#211b10}
+.row .ic{--s:26px}
+.row .t{min-width:0;font-size:12.5px;line-height:16px}
+.row .t small{display:block;font-size:11.5px;color:var(--soft)}
+.row .mk{width:20px;height:20px;margin:0 3px}
+.row .pile{display:flex;gap:3px;margin-top:3px}
+.row .pile .ic{--s:20px}
+.open{display:grid;grid-template-columns:20px auto 1fr;gap:3px 6px;align-items:center;font-size:12.5px;margin:0 4px 4px}
+.open span{color:var(--soft)}.open b{font-weight:400}
+.row.one{padding:2px 4px}.row.one .ic{--s:20px}.row.one small{display:inline;margin-left:8px}
+.done{display:flex;gap:10px;align-items:center;padding:12px 4px 8px;font-size:13px}
+.done .mk{width:28px;height:28px}
+
+/* C: raid grid with a lens */
+.lens{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.lens button{display:flex;align-items:center;gap:6px;background:var(--slot);border:1px solid #4a3d1f;border-radius:3px;padding:3px 8px 3px 3px;font-size:12px;color:var(--soft)}
+.lens button:hover{border-color:var(--gold)}
+.lens button[aria-pressed=true]{border-color:var(--gold);background:#3a2e12;color:#fff}
+.lens .ic{--s:20px}
+.grid{display:grid;grid-auto-flow:column;grid-template-rows:auto repeat(5,46px);gap:3px 6px;justify-content:start}
+.grid .gh{font-size:11.5px;color:var(--dim);padding-left:2px}
+.tile{position:relative;width:var(--w,118px);border:1px solid #4a3d1f;background:#1a160e;border-radius:2px;text-align:left;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile:hover{border-color:var(--brass)}
+.tile.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile.bad{background:#3a130e}
+.tile.warn{background:#33250c}
+.tile.unk{background:#24231f}
+.tile.off{opacity:.28}
+.tile .nm{font-size:12.5px;line-height:15px;display:flex;justify-content:space-between}
+.tile .in{display:flex;gap:2px;font-size:11px;line-height:17px;color:var(--soft)}
+.tile .in .ic{--s:17px}
+.card{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;min-height:142px}
+.card .who{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.card .who .btn{margin-left:auto}
+.strip{display:flex;flex-wrap:wrap;gap:6px 5px}
+.strip .cell{width:34px;text-align:center;font-size:10.5px;line-height:13px}
+.strip .cell .ic{--s:30px;display:block;margin:0 auto 1px}
+.strip .bar{width:1px;background:var(--line);margin:0 5px}
+
+/* tooltip and chat, as in the game */
+#tip{position:fixed;z-index:9;pointer-events:none;background:rgba(9,9,22,.96);border:1px solid #b9b9c4;border-radius:5px;padding:8px 10px;font-size:12px;line-height:17px;max-width:290px;visibility:hidden}
+#tip .tt{font-size:14px;margin-bottom:2px}
+#tip .two{display:flex;justify-content:space-between;gap:20px}
+.chat{margin-top:14px;max-width:640px;min-height:58px;background:rgba(0,0,0,.5);border-radius:4px;padding:8px 12px;font-size:13px;line-height:19px;color:#ff9d5c}
+.chat .w{color:#ff9cff}
+.chat .hint{color:#dfe4d8}
+@media (max-width:1000px){.win{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="tool">
+  <h1>BuffY Readycheck</h1>
+  <div class="set"><div class="seg" id="s-view" role="group" aria-label="Variante"></div></div>
+  <div class="set"><span>Lage</span><div class="seg" id="s-state" role="group" aria-label="Lage"></div></div>
+  <div class="set"><span>Raid</span><div class="seg" id="s-size" role="group" aria-label="Raidgröße"></div></div>
+</div>
+<p class="note" id="note"></p>
+<main>
+  <div id="stage"></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+</main>
+<div id="tip"></div>
+
+<script>
+const ICON = n => `https://wow.zamimg.com/images/wow/icons/large/${n}.jpg`;
+// id -> [icon, name] (Wowhead, Forever, deDE)
+const I = {13510:['inv_potion_62','Fläschchen der Titanen'],13511:['inv_potion_97','Fläschchen mit destillierter Weisheit'],13512:['inv_potion_41','Fläschchen mit oberster Macht'],274274:['inv_potionc_1','Fläschchen der natürlichen Aggression'],274275:['inv_potionc_3','Fläschchen der natürlichen Präzision'],12451:['inv_misc_monsterscales_11','Kraft des Juju'],9206:['inv_potion_59','Elixier der großen Stärke'],13452:['inv_potion_32','Elixier des Mungos'],12460:['inv_misc_monsterscales_07','Macht des Juju'],13454:['inv_potion_109','Großes Arkanelixier'],9264:['inv_potion_48','Elixier der Schattenmacht'],6373:['inv_potion_55','Elixier der Feuermacht'],17708:['inv_potion_76','Elixier der Frostmacht'],250343:['inv_potion_97','Elixier der Naturmacht'],21546:['inv_potion_62','Elixier der heiligen Kraft'],250333:['inv_potion_150','Großes Klerikerelixier'],250329:['trade_alchemy_dpotion_a25','Elixier der Phalanx'],250335:['inv_potion_45','Elixier der großen Seelenstärke'],250341:['inv_potion_168','Großes Magierblutelixier'],3826:['inv_potion_80','Trollblutelixier'],247755:['inv_potion_77','Elixier der schwachen Gewalt'],9088:['inv_potion_28','Arthas’ Gabe'],250081:['inv_misc_bowl_01','Muschellinguine'],250072:['inv_misc_food_49','Flinkschlagsteak'],13935:['inv_misc_fish_20','Gebackener Lachs'],13933:['inv_drink_17','Hummereintopf'],13932:['inv_misc_fish_19','Gedünsteter Sonnenschuppenlachs'],20452:['inv_misc_food_64','Geräucherte Wüstenknödel'],249870:['inv_drink_15','Tee des Weisen'],21151:['inv_drink_04','Schwarzer Rumsey Rum'],18284:['inv_drink_05','Kreegs Hauwegstarkbier'],20747:['inv_potion_99','Geringes Manaöl'],20750:['inv_potion_104','Zauberöl'],12404:['inv_stone_sharpeningstone_05','Verdichteter Wetzstein'],12643:['inv_stone_weightstone_05','Verdichteter Gewichtsstein'],3829:['inv_potion_20','Frostöl'],3824:['inv_potion_23','Schattenöl']};
+// the rows of Data/Specs.lua: [flask, elixirs, food, drink, weapon (not readable on others)] (Intellect and Spirit rows are hidden: mage and priest are here)
+const T=[13510,[12451,13452,12460,13454,6373,250329,3826,247755,9088],250081,21151,12404], H=[13511,[13452,250333,250329,250341,3826],249870,18284,20747],
+ HU=[274274,[13452,12460,250335,250341,3826],250072,0,20747], RO=[274275,[12451,13452,12460,250335,3826],13932,0,12404], WA=[13510,[12451,13452,12460,250329,3826,247755],20452,21151,12404],
+ LO=[13512,[13452,13454,9264,6373,250335,250341,3826],13933,0,20750];
+const SPEC={WARRIOR_PROT:['Schutz-Krieger',T],WARRIOR_FURY:['Furor-Krieger',WA],WARRIOR_ARMS:['Waffen-Krieger',WA],PALADIN_PROT:['Schutz-Paladin',[13510,[12451,13452,12460,13454,21546,250329,250341,3826,9088],250081,21151,3829]],PALADIN_HOLY:['Heilig-Paladin',H],PALADIN_RET:['Vergelter-Paladin',[13512,[12451,13452,12460,13454,21546,250329,3826],13933,21151,3824]],
+ DRUID_BEAR:['Wilder Kampf-Druide (Bär)',[13510,[12451,13452,12460,250329,250341,3826,247755,9088],250081,21151,12643]],DRUID_CAT:['Wilder Kampf-Druide (Katze)',[13510,[12451,13452,12460,250329,250341,3826,247755],250072,18284,12643]],DRUID_RESTO:['Wiederherstellung-Druide',H],DRUID_BALANCE:['Gleichgewicht-Druide',[13512,[13452,13454,250343,250329,250341,3826],13935,0,20750]],
+ PRIEST_HOLY:['Heilig-Priester',H],PRIEST_DISC:['Disziplin-Priester',H],PRIEST_SHADOW:['Schatten-Priester',[13512,[13452,13454,9264,250335,250341,3826],13933,0,20750]],HUNTER_MM:['Treffsicherheit-Jäger',HU],HUNTER_BM:['Tierherrschaft-Jäger',HU],HUNTER_SV:['Überleben-Jäger',HU],
+ ROGUE_COMBAT:['Kampf-Schurke',RO],ROGUE_ASSA:['Meucheln-Schurke',RO],MAGE_FIRE:['Feuer-Magier',[13512,[13452,13454,6373,250329,250341,3826],13933,0,20750]],MAGE_ARCANE:['Arkan-Magier',[13512,[13452,13454,6373,250329,250341,3826],13933,0,20750]],MAGE_FROST:['Frost-Magier',[13512,[13452,13454,17708,250329,250341,3826],13933,0,20750]],
+ WARLOCK_DESTRO:['Zerstörung-Hexenmeister',LO],WARLOCK_AFFLI:['Gebrechen-Hexenmeister',LO],WARLOCK_DEMO:['Dämonologie-Hexenmeister',LO]};
+const RAID=`Brokkar WARRIOR_PROT|Lysanne PRIEST_HOLY|Torvin PALADIN_PROT|Grimmea DRUID_BEAR|Halvard WARRIOR_FURY
+Dornwin ROGUE_COMBAT|Kessa ROGUE_COMBAT|Aldric PALADIN_RET|Rauko WARRIOR_FURY|Mirell DRUID_RESTO
+Felindra MAGE_FIRE|Ysolde MAGE_FROST|Varnok WARLOCK_DESTRO|Sybill WARLOCK_AFFLI|Nerion PRIEST_SHADOW
+Eldrin HUNTER_MM|Thessaly HUNTER_BM|Josmund PALADIN_HOLY|Orlena PRIEST_DISC|Caelia DRUID_BALANCE
+Ragmar WARRIOR_PROT|Ilvara PRIEST_HOLY|Bredo WARRIOR_ARMS|Sigrun WARRIOR_FURY|Quill ROGUE_ASSA
+Tavish HUNTER_MM|Odalys MAGE_FROST|Fenja MAGE_ARCANE|Korwin WARLOCK_DEMO|Maelis PRIEST_DISC
+Hadrian PALADIN_HOLY|Ulvar PALADIN_RET|Nessa DRUID_CAT|Perrin ROGUE_COMBAT|Dagna HUNTER_SV
+Wendelin MAGE_FIRE|Isolt WARLOCK_DESTRO|Barnabas PALADIN_HOLY|Rhea DRUID_RESTO|Gorm HUNTER_BM`.split('\n').map(g=>g.split('|').map(s=>s.split(' ')));
+const CB={fort:{n:'Seelenstärke',i:'spell_holy_prayeroffortitude',by:'PRIEST'},spi:{n:'Willenskraft',i:'spell_holy_prayerofspirit',by:'PRIEST',mana:1},int:{n:'Intelligenz',i:'spell_holy_arcaneintellect',by:'MAGE',mana:1},wild:{n:'Gabe der Wildnis',i:'spell_nature_regeneration',by:'DRUID'},seg:{n:'Segen',i:'spell_magic_greaterblessingofkings',by:'PALADIN'}};
+const CK=Object.keys(CB), OWN={flask:['Fläschchen','inv_potion_62'],elix:['Elixiere','inv_potion_32'],food:['Essen','inv_misc_food_64']};
+// what is missing in each situation; m: minutes left, e: elixirs up, s: blessings up
+const LAGE={
+ run:{Felindra:{x:['fort']},Ysolde:{x:['fort','food']},Varnok:{x:['fort','flask'],r:'no'},Sybill:{x:['fort'],r:'wait'},Nerion:{x:['fort']},Kessa:{x:['wild','flask','food']},Eldrin:{x:['wild']},Josmund:{x:['int'],r:'wait'},Thessaly:{e:2},Rauko:{x:['food'],e:1},Halvard:{m:{food:4}},Aldric:{m:{fort:6}},Torvin:{s:-1},
+   Odalys:{x:['fort']},Korwin:{x:['fort','flask']},Wendelin:{r:'off'},Quill:{x:['food'],r:'wait'},Nessa:{e:2},Gorm:{m:{flask:8}}},
+ pull:{Kessa:{x:['food']},Rauko:{e:2},Halvard:{m:{food:3}},Wendelin:{r:'off'}},
+ done:{}};
+const RULES={pro:{n:'Progress',flask:1,food:1,elix:3},farm:{n:'Farm',flask:0,food:1,elix:1}};
+let S={view:'B',lage:'run',size:20,rule:'pro',lens:null,sel:'Kessa',order:'group'};
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+
+function raid(){
+  const ps=RAID.slice(0,S.size/5).flatMap((g,gi)=>g.map(([n,sp])=>({n,sp,g:gi+1,cls:sp.split('_')[0]})));
+  const want=Math.min(2,ps.filter(p=>p.cls=='PALADIN').length), R=RULES[S.rule];
+  ps.forEach(p=>{
+    const o=LAGE[S.lage][p.n]||{}, h=hash(p.n), x=o.x||[], m=o.m||{}, [spec,[fl,el,fo,dr]]=SPEC[p.sp];
+    const up=(k,d)=>x.includes(k)?0:m[k]||d;
+    Object.assign(p,{spec,r:o.r||'yes',far:o.r=='off',mana:!/WARRIOR|ROGUE/.test(p.cls),want,cb:{},issues:[]});
+    CK.forEach((k,i)=>{ if(k=='seg')p.cb.seg=want+(o.s||0); else if(!CB[k].mana||p.mana)p.cb[k]=up(k,22+(h>>>i)%31); });
+    const ne=Math.min(el.length,o.e||Math.max(3,el.length-(h%3)));
+    p.flask={id:fl,m:up('flask',64+h%50)};
+    p.elix=el.map((id,i)=>({id,m:i<ne?18+(h>>>i)%38:0})); p.ne=ne;
+    p.food={id:fo,m:up('food',6+h%9+3)}; p.drink=dr?{id:dr,m:h%4?9+h%5:0}:null;
+    if(p.far)return;
+    const add=(k,lv,t)=>p.issues.push({k,lv,t});
+    CK.forEach(k=>{ if(k=='seg'){ if(p.cb.seg<want)add(k,'miss',`Segen ${p.cb.seg} von ${want}`);} else if(k in p.cb){ if(!p.cb[k])add(k,'miss',CB[k].n); else if(p.cb[k]<10)add(k,'soon',`${CB[k].n} noch ${p.cb[k]} min`);} });
+    if(R.flask){ if(!p.flask.m)add('flask','miss','Fläschchen'); else if(p.flask.m<10)add('flask','soon',`Fläschchen noch ${p.flask.m} min`); }
+    if(ne<R.elix)add('elix','miss',`Elixiere ${ne} von ${R.elix}`);
+    if(R.food){ if(!p.food.m)add('food','miss','Essen'); else if(p.food.m<5)add('food','soon',`Essen noch ${p.food.m} min`); }
+  });
+  return ps;
+}
+const svg=(b,f)=>`<svg class="mk" viewBox="0 0 16 16" role="img" aria-label="${b}">${f}</svg>`;
+const MK={
+ yes:svg('bereit','<path d="M2 8.6 4.4 6l2.4 2.5L12.2 2 14.4 4 7 13.2z" fill="#3fd63f" stroke="#06230a"/>'),
+ no:svg('nicht bereit','<path d="M3.4 1.8 8 6l4.6-4.2 1.8 2L10.2 8l4.2 4.2-1.9 2L8 10l-4.5 4.2-1.9-2L5.8 8 1.6 3.8z" fill="#f0392b" stroke="#2c0603"/>'),
+ wait:svg('keine Antwort','<path d="M4 5.4C4 2.8 5.8 1.4 8.2 1.4s4.2 1.4 4.2 3.6c0 1.700-1 2.500-2 3.200-.8.500-1 .9-1 1.700H6.700c0-1.800.7-2.700 1.800-3.400.700-.500 1-.8 1-1.400 0-.700-.5-1.100-1.300-1.100-.9 0-1.400.5-1.500 1.400zM6.500 11.400h3v3h-3z" fill="#ffd100" stroke="#2e2300" stroke-width=".8"/>'),
+ off:svg('offline','<path d="M8 1.500v6M4.600 3.600a5.500 5.500 0 1 0 6.800 0" fill="none" stroke="#a39a84" stroke-width="2" stroke-linecap="round"/>')};
+const ic=(icon,c='',a='')=>`<span class="ic ${c}" style="background-image:url(${ICON(icon)})" ${a}>${c.includes('miss')?'<i></i>':''}</span>`;
+const own=(o,req,soon)=>o.m?ic(I[o.id][0],o.m<soon?'soon':''):req?`<span class="ic miss"></span>`:`<span class="ic empty"></span>`;
+const nm=p=>`<span class="c-${p.cls}">${p.n}</span>`;
+const isIcon=k=>CB[k]?CB[k].i:OWN[k][1];
+const count=(ps,k)=>ps.filter(p=>p.issues.some(i=>i.k==k&&i.lv=='miss')).length;
+const miss=p=>p.issues.filter(i=>i.lv=='miss');
+const ready=ps=>ps.filter(p=>p.r=='yes').length;
+
+function head(ps){
+  const n=ps.filter(p=>miss(p).length).length;
+  return `<div class="head"><h2>Readycheck</h2><span class="sum num"><b>${ready(ps)} von ${ps.length}</b> bereit${n?`, <span class="r">${n} mit Lücken</span>`:''}${S.lage=='run'?', noch 18 s':''}</span><button class="x" aria-label="Schließen"><svg viewBox="0 0 10 10" width="10"><path d="M1.500 1.500l7 7m0-7l-7 7" stroke="currentColor" stroke-width="2"/></svg></button></div>`
+   +(S.lage=='run'?'<div class="time"><i style="width:60%"></i></div>':'');
+}
+const ruleText=()=>{const r=RULES[S.rule];return `${r.n}: ${r.flask?'Fläschchen, ':''}Essen, ${r.elix} Elixier${r.elix>1?'e':''}`};
+const foot=(ps,extra='')=>`<div class="foot"><button class="lite" data-do="rule" data-tip="rule">Pflicht ${ruleText()}</button>${extra}<span class="gap"></span><button class="btn" data-do="all" ${ps.some(p=>miss(p).length)?'':'disabled'}>Lücken ansagen</button><button class="btn" data-do="again">Neuer Check</button></div>`;
+
+function viewA(ps){
+  const R=RULES[S.rule];
+  const th=k=>{const c=count(ps,k);return `<th class="${k=='flask'?'sep':''}" title="">${ic(isIcon(k),'',`data-col="${k}"`)}<span class="n num ${c?'r':'d'}">${c||''}</span></th>`};
+  const thead=`<thead><tr><th></th><th></th><th class="l">Spieler</th>${CK.map(th).join('')}${th('flask')}${th('food')}<th>${ic('inv_drink_04','','data-col="drink"')}<span class="n"></span></th><th class="l" style="padding-left:10px">Elixiere ${count(ps,'elix')?`<span class="r num">${count(ps,'elix')}</span>`:''}</th></tr></thead>`;
+  const tr=(p,f)=>{
+    const cells=p.far?`<td class="far" colspan="9">Offline</td>`:
+      CK.map(k=>`<td>${k=='seg'?`<span class="num ${p.cb.seg<p.want?'r':'d'}">${p.cb.seg}/${p.want}</span>`:!(k in p.cb)?'':p.cb[k]?ic(CB[k].i,p.cb[k]<10?'soon':''):'<span class="ic miss"></span>'}</td>`).join('')
+      +`<td class="sep">${own(p.flask,R.flask,10)}</td><td>${own(p.food,R.food,5)}</td><td>${p.drink?own(p.drink,0,0):''}</td>`
+      +`<td class="el">${p.elix.map((e,i)=>e.m?ic(I[e.id][0]):`<span class="ic ${p.ne<R.elix&&i<R.elix?'miss':'empty'}"></span>`).join('')}</td>`;
+    return `<tr class="${f?'first':''}" data-p="${p.n}"><td class="gr num">${f||S.order=='gaps'?p.g:''}</td><td>${MK[p.r]}</td><td class="nm">${nm(p)}</td>${cells}</tr>`};
+  let list=ps; if(S.order=='gaps')list=[...ps].sort((a,b)=>(miss(b).length*4+(b.r!='yes')*2+b.issues.length)-(miss(a).length*4+(a.r!='yes')*2+a.issues.length));
+  const halves=[];for(let i=0;i<list.length;i+=20)halves.push(list.slice(i,i+20));
+  return `<div class="win">${head(ps)}<div class="halves">${halves.map(h=>`<table>${thead}<tbody>${h.map((p,i)=>tr(p,S.order=='group'&&i%5==0)).join('')}</tbody></table>`).join('')}</div>
+   ${foot(ps,`<button class="lite" data-do="order" aria-pressed="${S.order=='gaps'}">Lücken zuerst</button>`)}</div>`;
+}
+function whom(ps,k){ // whole groups are named as a group
+  const out=[],hit=ps.filter(p=>p.issues.some(i=>i.k==k&&i.lv=='miss'));
+  for(let g=1;g<=8;g++){const all=ps.filter(p=>p.g==g&&!p.far),h=hit.filter(p=>p.g==g);if(h.length>2&&h.length==all.length)out.push({g});else h.forEach(p=>out.push({p}));}
+  return out;
+}
+const whoHtml=w=>w.map(x=>x.g?`Gruppe ${x.g}`:nm(x.p)).join(', '), whoText=w=>w.map(x=>x.g?`Gruppe ${x.g}`:x.p.n).join(', ');
+const casters=(ps,k)=>ps.filter(p=>p.cls==CB[k].by&&!p.far);
+function viewB(ps){
+  const cls=CK.filter(k=>count(ps,k)), ow=ps.map(p=>({p,m:miss(p).filter(i=>OWN[i.k])})).filter(o=>o.m.length).sort((a,b)=>b.m.length-a.m.length);
+  const soon=ps.flatMap(p=>p.issues.filter(i=>i.lv=='soon').map(i=>({p,i}))), open=ps.filter(p=>p.r!='yes');
+  const OPEN=[['no','Nicht bereit',p=>p.r=='no'],['wait','Keine Antwort',p=>p.r=='wait'],['off','Offline',p=>p.r=='off']];
+  let h=open.length?`<div class="open">${OPEN.filter(o=>ps.some(o[2])).map(o=>`${MK[o[0]]}<span>${o[1]}</span><b>${ps.filter(o[2]).map(nm).join(', ')}</b>`).join('')}</div>`:'';
+  if(cls.length)h+=`<h3>Klassenbuffs fehlen</h3>`+cls.map(k=>`<div class="row">${ic(CB[k].i)}<div class="t">${CB[k].n}: ${whoHtml(whom(ps,k))}<small>${casters(ps,k).length>1?'Können buffen':'Kann buffen'}: ${casters(ps,k).map(p=>p.n).join(', ')}</small></div><button class="lite" data-do="cb" data-k="${k}">Ansagen</button></div>`).join('');
+  if(ow.length)h+=`<h3>Eigene Buffs fehlen</h3>`+ow.map(o=>`<div class="row one">${ic(OWN[o.m[0].k][1],'miss')}<div class="t">${nm(o.p)}<small>${o.m.map(i=>i.t).join(', ')}</small></div><button class="lite" data-do="pm" data-n="${o.p.n}">Anflüstern</button></div>`).join('');
+  if(soon.length)h+=`<h3>Läuft bald ab</h3>`+soon.map(({p,i})=>`<div class="row one">${ic(isIcon(i.k),'soon')}<div class="t">${nm(p)}<small class="num">${i.t}</small></div></div>`).join('');
+  if(!h)h=`<div class="done">${MK.yes}<span>Alle haben ihre Buffs.<br><span class="d">Der kürzeste läuft noch ${Math.min(...ps.filter(p=>!p.far).map(p=>Math.min(p.food.m,p.flask.m,...CK.filter(k=>k!='seg'&&k in p.cb).map(k=>p.cb[k]))))} Minuten.</span></span></div>`;
+  return `<div class="win gaps">${head(ps)}<div class="scroll">${h}</div>${foot(ps)}</div>`;
+}
+function viewC(ps){
+  const keys=[...CK,'flask','elix','food'], sel=ps.find(p=>p.n==S.sel)||ps[0], R=RULES[S.rule];
+  const lens=`<div class="lens">${keys.map(k=>{const c=count(ps,k);return `<button data-do="lens" data-k="${k}" aria-pressed="${S.lens==k}" aria-label="${(CB[k]||{n:OWN[k]&&OWN[k][0]}).n}, fehlt ${c}" data-col="${k}">${ic(isIcon(k))}<span class="num ${c?'r':'d'}">${c}</span></button>`}).join('')}</div>`;
+  let g='';for(let n=1;n<=S.size/5;n++)g+=`<div class="gh">Gruppe ${n}</div>`+ps.filter(p=>p.g==n).map(p=>{
+    const mi=miss(p),st=p.far?'unk':mi.length||p.r=='no'?'bad':p.issues.length||p.r!='yes'?'warn':'';
+    const off=S.lens&&!mi.some(i=>i.k==S.lens);
+    const inn=p.far?'Offline':p.issues.map(i=>ic(isIcon(i.k),i.lv)).join('');
+    return `<button class="tile ${st} ${off?'off':''} ${p==sel?'sel':''}" data-do="sel" data-n="${p.n}" data-p="${p.n}"><span class="nm">${nm(p)}${MK[p.r]}</span><span class="in">${inn}</span></button>`}).join('');
+  const t=m=>m?`<span class="${m<10?'a':''}">${m}m</span>`:'<span class="r">fehlt</span>';
+  const cell=(i,m,req=1,tx)=>`<div class="cell num">${ic(i,!m?(req?'miss':'empty miss0'):m<10?'soon':'')}${!m&&!req?'<span class="d">leer</span>':tx||t(m)}</div>`;
+  const card=sel.far?`<div class="d">Offline</div>`:
+   `<div class="strip">${CK.filter(k=>k in sel.cb).map(k=>k=='seg'?cell(CB.seg.i,sel.cb.seg<sel.want?0:30,1,`<span class="${sel.cb.seg<sel.want?'r':''}">${sel.cb.seg}/${sel.want}</span>`):cell(CB[k].i,sel.cb[k])).join('')}<span class="bar"></span>${cell(I[sel.flask.id][0],sel.flask.m,R.flask)}${cell(I[sel.food.id][0],sel.food.m,R.food)}${sel.drink?cell(I[sel.drink.id][0],sel.drink.m,0):''}<span class="bar"></span>${sel.elix.map((e,i)=>cell(I[e.id][0],e.m,sel.ne<R.elix&&i<R.elix)).join('')}</div>`;
+  return `<div class="win" style="--w:${S.size==20?146:118}px">${head(ps)}${lens}<div class="grid">${g}</div>
+   <div class="card"><div class="who">${MK[sel.r]}${nm(sel)}<span class="d">${sel.spec}</span><button class="btn" data-do="pm" data-n="${sel.n}" ${miss(sel).some(i=>OWN[i.k])?'':'disabled'}>Anflüstern</button></div>${card}</div>${foot(ps)}</div>`;
+}
+const NOTES={
+ A:'<b>A, Tabelle.</b> Jeder Spieler eine Zeile, jeder Buff eine Spalte. Zeigt auch, was jemand hat und nicht nur, was fehlt. Rot umrandet fehlt, gelb läuft bald ab. Die rote Zahl im Kopf zählt die Lücken pro Buff.',
+ B:'<b>B, Lückenliste.</b> Zeigt nur, was noch zu tun ist. Klassenbuffs stehen nach Buff sortiert, weil du den Priester ansprichst. Fläschchen und Essen stehen nach Spieler, weil du den Spieler ansprichst. Die Liste schrumpft bis „Alle haben ihre Buffs“.',
+ C:'<b>C, Raidgitter.</b> Aufgebaut wie Raidframes, jede Kachel zeigt nur ihre Lücken. Ein Klick auf einen Buff oben blendet alle aus, die ihn haben. Ein Klick auf einen Spieler zeigt unten sein ganzes Board.'};
+const seg=(id,key,opts)=>document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" aria-pressed="${S[key]==v}">${l}</button>`).join('');
+let PS;
+function draw(){
+  PS=raid();
+  seg('s-view','view',[['A','A Tabelle'],['B','B Lückenliste'],['C','C Raidgitter']]);
+  seg('s-state','lage',[['run','Check läuft'],['pull','Kurz vor dem Pull'],['done','Alle bereit']]);
+  seg('s-size','size',[[20,'20'],[40,'40']]);
+  note.innerHTML=NOTES[S.view]; stage.innerHTML={A:viewA,B:viewB,C:viewC}[S.view](PS); tip.style.visibility='hidden';
+}
+const say=t=>chat.innerHTML=t, HINT='<span class="hint">Hier erscheint, was BuffY in den Chat schreibt. Klick auf „Ansagen“ oder „Anflüstern“.</span>';
+const cbLine=k=>`${CB[k].n} fehlt: ${whoText(whom(PS,k))}`;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.set){S[b.dataset.set]=b.dataset.set=='size'?+b.dataset.v:b.dataset.v;if(b.dataset.set!='view')S.lens=null;say(HINT);return draw();}
+  const d=b.dataset;
+  if(d.do=='rule'){S.rule=S.rule=='pro'?'farm':'pro';draw();}
+  if(d.do=='order'){S.order=S.order=='gaps'?'group':'gaps';draw();}
+  if(d.do=='lens'){S.lens=S.lens==d.k?null:d.k;draw();}
+  if(d.do=='sel'){S.sel=d.n;draw();}
+  if(d.do=='again'){S.lage='run';draw();}
+  if(d.do=='cb')say(`[Schlachtzug] BuffY: ${cbLine(d.k)}. ${casters(PS,d.k).map(p=>p.n).join(', ')}, bitte buffen.`);
+  if(d.do=='pm'){const p=PS.find(p=>p.n==d.n);say(`<span class="w">An [${p.n}]: BuffY: Dir fehlt noch: ${miss(p).filter(i=>OWN[i.k]).map(i=>i.t).join(', ')}.</span>`);}
+  if(d.do=='all')say([...CK.filter(k=>count(PS,k)).map(k=>`[Schlachtzug] BuffY: ${cbLine(k)}`),...['flask','elix','food'].filter(k=>count(PS,k)).map(k=>`[Schlachtzug] BuffY: ${OWN[k][0]}: ${whoText(whom(PS,k))}`)].join('<br>'));
+});
+const left=m=>m?`<span class="${m<10?'a':'g'}">${m} min</span>`:'<span class="r">fehlt</span>';
+document.addEventListener('mousemove',e=>{
+  const r=e.target.closest('[data-p]'),c=e.target.closest('[data-col]'),u=e.target.closest('[data-tip]');let h='';
+  if(c){const k=c.dataset.col;const N={drink:['Getränk','Keine Pflicht, nur zur Ansicht.']};
+    h=N[k]?`<div class="tt">${N[k][0]}</div><span class="d">${N[k][1]}</span>`:`<div class="tt">${CB[k]?CB[k].n:OWN[k][0]}</div>${count(PS,k)?`<span class="r">Fehlt:</span> ${whoHtml(whom(PS,k))}`:'<span class="g">Haben alle</span>'}${CB[k]?`<br><span class="d">Buffen: ${casters(PS,k).map(p=>p.n).join(', ')}</span>`:''}`;}
+  else if(u)h='<div class="tt">Was zählt als Lücke?</div><span class="d">Klick wechselt zwischen Progress und Farm. Alles andere zeigt BuffY, meldet es aber nicht.</span>';
+  else if(r){const p=PS.find(p=>p.n==r.dataset.p),l=(n,m)=>`<div class="two"><span>${n}</span>${left(m)}</div>`;
+    h=`<div class="tt">${nm(p)}</div><span class="d">${p.spec}, Gruppe ${p.g}</span>`+(p.far?'<br>Offline':CK.filter(k=>k in p.cb&&k!='seg').map(k=>l(CB[k].n,p.cb[k])).join('')+`<div class="two"><span>Segen</span><span class="${p.cb.seg<p.want?'r':'g'}">${p.cb.seg} von ${p.want}</span></div>`+[p.flask,p.food,p.drink].filter(Boolean).map(o=>l(I[o.id][1],o.m)).join('')+p.elix.map(o=>o.m?l(I[o.id][1],o.m):`<div class="two"><span class="d">${I[o.id][1]}</span><span class="d">leer</span></div>`).join(''));}
+  if(!h){tip.style.visibility='hidden';return;}
+  tip.innerHTML=h;const b=tip.getBoundingClientRect();
+  tip.style.left=Math.min(e.clientX+16,innerWidth-b.width-8)+'px';tip.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-b.height-8))+'px';tip.style.visibility='visible';
+});
+for(const [k,v] of new URLSearchParams(location.search))if(k in S)S[k]=k=='size'?+v:v;
+say(HINT);draw();
+</script>
+</body>
+</html>

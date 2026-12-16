@@ -14,22 +14,26 @@ local function Now()
   return ns.Try(rawget(_G, "GetTime")) or 0
 end
 
--- The player's buffs: by spell ID and by name; an aura with any secret field is left out
-local function Auras()
-  local byId, byName = {}, {}
+-- The buffs of a unit (the player, or a member of the raid: Game/Raid.lua): by spell ID and by name; an aura with any
+-- secret field is left out, the third value counts those
+function State.Auras(unit)
+  local byId, byName, hidden = {}, {}, 0
   local get = Api("C_UnitAuras", "GetBuffDataByIndex")
-  if not get then return byId, byName end
+  if not get then return byId, byName, hidden end
   for i = 1, 255 do
-    local aura = ns.Try(get, "player", i)
+    local aura = ns.Try(get, unit, i)
     if type(aura) ~= "table" then break end
-    local name, id, expires = aura.name, aura.spellId, aura.expirationTime
-    if not ns.AnySecret(name, id, expires) then
-      local entry = { name = name, spellID = id, expires = type(expires) == "number" and expires > 0 and expires or nil }
+    local name, id, expires, icon = aura.name, aura.spellId, aura.expirationTime, aura.icon
+    if ns.AnySecret(name, id, expires) then
+      hidden = hidden + 1
+    else
+      if ns.IsSecret(icon) then icon = nil end
+      local entry = { name = name, spellID = id, icon = icon, expires = type(expires) == "number" and expires > 0 and expires or nil }
       if type(id) == "number" then byId[id] = entry end
       if type(name) == "string" then byName[name] = entry end
     end
   end
-  return byId, byName
+  return byId, byName, hidden
 end
 
 -- Weapon subclasses (classID 2)
@@ -124,7 +128,7 @@ end
 
 -- The item's use spell from the client (name, spellID), cached once the client knows it
 local spellCache = {}
-local function ItemSpell(id)
+function State.ItemSpell(id)
   local known = spellCache[id]
   if known then return known[1], known[2] end
   local name, spellID = ns.Try(Api("C_Item", "GetItemSpell"), id)
@@ -185,7 +189,7 @@ end
 
 function State.Read()
   local now = Now()
-  local byId, byName = Auras()
+  local byId, byName = State.Auras("player")
   return {
     now = now,
     auras = byId,
@@ -196,20 +200,20 @@ function State.Read()
     engineer = Engineer(),
     group = Group(),
     itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,
-    itemSpell = ItemSpell,
+    itemSpell = State.ItemSpell,
     wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),
     cooldown = Cooldowns(),
     itemCooldown = ItemCooldown,
   }
 end
 
--- The worn pieces' stats (feral cat or bear, Core/Spec.lua)
-function State.Worn()
+-- The worn pieces' stats (feral cat or bear, Core/Spec.lua) of the player or of an inspected unit
+function State.Worn(unit)
   local list = {}
   local getStats = Api("C_Item", "GetItemStats") or rawget(_G, "GetItemStats")
   if not getStats then return list end
   for slot = 1, 19 do
-    local link = ns.Try(rawget(_G, "GetInventoryItemLink"), "player", slot)
+    local link = ns.Try(rawget(_G, "GetInventoryItemLink"), unit or "player", slot)
     if link then
       local stats = ns.Try(getStats, link)
       if type(stats) == "table" then list[#list + 1] = stats end

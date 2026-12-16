@@ -1,6 +1,6 @@
 -- /buffy shots: screenshots for the CurseForge gallery, like Cooldowny's. Turns the demo on (made-up
--- consumables, Core/Demo.lua), then shows every layout and the options tabs in turn and takes a screenshot of
--- each (Screenshot(), saved in the client's Screenshots folder). Puts everything back as it was afterwards.
+-- consumables, Core/Demo.lua), then shows every layout, the raid check with a made-up raid (Core/RaidDemo.lua) and the
+-- options tabs in turn and takes a screenshot of each (Screenshot(), saved in the client's Screenshots folder). Puts everything back as it was afterwards.
 --
 -- The pictures get a neutral background: BuffY's frames move onto a "stage" (a dark full-screen frame outside
 -- UIParent) and the rest of the interface is hidden, so neither the game world nor action bars or chat show up.
@@ -50,7 +50,7 @@ local function EnterStage()
   stage:SetScale(UIParent:GetScale())
   stage:Show()
   Shots.staged = true
-  for _, f in ipairs({ UI.frame, UI.Options() }) do
+  for _, f in ipairs({ UI.frame, UI.Options(), ns.RaidUI.frame }) do
     if f:GetParent() == UIParent then
       moved[f] = UIParent
       f:SetParent(stage)
@@ -70,8 +70,8 @@ local function LeaveStage()
   if not UIParent:IsShown() then UIParent:Show() end
 end
 
--- What each picture shows: the board in every layout, then the options alone (the board would sit half
--- behind them)
+-- What each picture shows: the board in every layout, then the raid check and the options alone (the board would
+-- sit half behind them)
 local function Layout(key)
   return function()
     UI.frame:SetAlpha(1)
@@ -80,15 +80,23 @@ local function Layout(key)
   end
 end
 
+local function Raid(size)
+  return function()
+    UI.frame:SetAlpha(0)
+    ns.RaidCheck.Open(size)
+  end
+end
+
 local function Options(tab)
   return function()
+    ns.RaidUI.Hide()
     UI.frame:SetAlpha(0)
     UI.ShowOptions(tab)
   end
 end
 
-Shots.STEPS = { Layout("full"), Layout("column"), Layout("bar"), Options("general"), Options("layout"),
-  Options("rows") }
+Shots.STEPS = { Layout("full"), Layout("column"), Layout("bar"), Raid(20), Raid(40),
+  Options("general"), Options("layout"), Options("rows") }
 
 function Shots.Run()
   if running then
@@ -103,11 +111,12 @@ function Shots.Run()
   generation = generation + 1
   local mine = generation
   local char = ns.Char()
-  local before = { layout = char.layout, shown = UI.IsShown() }
+  local before = { layout = char.layout, shown = UI.IsShown(), raid = ns.RaidUI.IsShown(), raidSize = ns.RaidCheck.Size() }
   local index, taken = 0, 0
 
-  local function Finish(message)
+  local function Finish(message, combat)
     abort = nil
+    ns.RaidUI.Hide()
     ns.SafeCall(LeaveStage)
     local options = UI.Options()
     if options then options:Hide() end
@@ -115,6 +124,7 @@ function Shots.Run()
     ns.Demo.Stop()
     if not before.shown then ns.Events.Hide("manual") end
     ns.Events.Refresh()
+    if before.raid and not combat then ns.RaidCheck.Open(before.raidSize) end
     running = false
     ns.Print(message)
   end
@@ -149,6 +159,8 @@ function Shots.Run()
   ns.Print(L().SHOTS_START:format(math.ceil((#Shots.STEPS + 1) * (WAIT + AFTER))))
   if not UI.Options() then UI.ShowOptions() end
   UI.Options():Hide()
+  ns.RaidCheck.Open(20) -- (builds the window)
+  ns.RaidUI.Hide()
   ns.Demo.Start(ns.Try(rawget(_G, "GetTime")) or 0)
   if not before.shown then ns.Events.Show("manual") end
   local ok, err = pcall(EnterStage)
@@ -164,5 +176,5 @@ end
 local frame = ns.CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 frame:SetScript("OnEvent", function()
-  if abort then abort(L().SHOTS_STOPPED_COMBAT) end
+  if abort then abort(L().SHOTS_STOPPED_COMBAT, true) end
 end)
