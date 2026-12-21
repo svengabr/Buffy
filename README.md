@@ -19,7 +19,7 @@ Every row is one stacking group, with the best item first and its alternatives n
 | Red cross | Missing: not up and not in your bags. |
 | No mark | Potions, healthstones, runes and explosives: how many you carry and their shared cooldown. |
 
-Oils, stones and poisons go straight onto the right weapon when you click them. At the auction house, Shift-click searches for the item with Auctionator.
+Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. At the auction house, Shift-click searches for the item with Auctionator.
 
 ## What it recommends
 
@@ -30,7 +30,9 @@ Oils, stones and poisons go straight onto the right weapon when you click them. 
 
 ## Beside the character window
 
-The board opens and closes with your character window (C), on every tab. It is as tall as the window and never scrolls: with more rows, the rows get lower. The arrow folds it into a slim handle; it stays folded until you click the handle.
+The board opens and closes with your character window (C), on every tab. It fills the window's height and never scrolls: with many rows they get a little lower, and if they still don't fit, the board reaches below the window. Size and spacing (across and down) are under Options → General.
+
+The arrow folds it in two steps: first to one icon per row with its time left or a short name of the row, then to a slim handle. It stays that way until you open it again.
 
 When you enter a raid, on a ready check or with `/buffy`, the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
@@ -38,7 +40,7 @@ Under Options → Rows you hide whole rows or add rows for situational potions, 
 
 ## Your own rows
 
-Click the pen to edit:
+Click the pen to edit. Outside edit mode, dragging an icon does nothing, so you can't drink a flask by accident.
 
 - Drag an icon left or right. The left one is your first choice.
 - The cross hides an icon from its row.

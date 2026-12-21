@@ -113,7 +113,7 @@ function Shots.Run()
   generation = generation + 1
   local mine = generation
   local char = ns.Char()
-  local before = { folded = char.folded, shown = UI.IsShown(), handle = UI.HandleShown(), raid = ns.RaidUI.IsShown(), raidSize = ns.RaidCheck.Size() }
+  local before = { fold = char.fold, shown = UI.IsShown(), handle = UI.HandleShown(), raid = ns.RaidUI.IsShown(), raidSize = ns.RaidCheck.Size() }
   local index, taken = 0, 0
 
   local function Finish(message, combat)
@@ -123,7 +123,7 @@ function Shots.Run()
     local options = UI.Options()
     if options then options:Hide() end
     UI.SetEditing(false)
-    char.folded = before.folded
+    char.fold = before.fold
     ns.Demo.Stop()
     if not before.shown then UI.Hide() end
     if before.handle and not combat then UI.Show() end
@@ -166,7 +166,7 @@ function Shots.Run()
   ns.RaidCheck.Open(20) -- (builds the window)
   ns.RaidUI.Hide()
   ns.Demo.Start(ns.Try(rawget(_G, "GetTime")) or 0)
-  char.folded = nil
+  char.fold, char.folded = nil, nil
   local ok, err = pcall(EnterStage)
   if not ok then
     Finish(L().SHOTS_STOPPED:format(tostring(err)))

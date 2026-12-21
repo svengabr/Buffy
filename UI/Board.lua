@@ -95,7 +95,7 @@ end
 
 local board = W.Box(UIParent, 0.055, 0.75)
 UI.frame = board
-board:SetSize(Layout.MIN_WIDTH, 420)
+board:SetSize(250, 420)
 board:SetFrameStrata("MEDIUM")
 board:EnableMouse(true)
 board:Hide()
@@ -159,7 +159,11 @@ local function Place()
       handle:SetFrameStrata(strata)
     end
   end
-  if board.SetScale then board:SetScale(Staged() and ns.Shots.ZOOM or 1) end
+  -- (no frame scale for the size from the options: it would put text between pixels and blur it, Core/Layout.lua;
+  -- only the screenshot stage zooms)
+  local scale = Staged() and ns.Shots.ZOOM or 1
+  if board.SetScale then board:SetScale(scale) end
+  if handle.SetScale then handle:SetScale(scale) end
 end
 UI.Place = Place
 
@@ -173,7 +177,45 @@ local function HostHeight()
   return h * theirs / mine
 end
 
-function UI.Folded() return ns.Char().folded == true end
+-- The size from the options (a little larger by default): a factor on every measure and font, not a frame scale
+UI.DEFAULT_SCALE, UI.MIN_SCALE, UI.MAX_SCALE = Layout.SIZE, Layout.SIZE_MIN, Layout.SIZE_MAX
+function UI.Scale()
+  return Layout.Size(ns.Char().scale)
+end
+
+-- The spacing from the options (0.4.x had one, the vertical one)
+function UI.Spacing()
+  local char = ns.Char()
+  if char.spacing ~= nil then char.spacingY, char.spacing = char.spacingY or char.spacing, nil end
+  return Layout.SpacingX(char.spacingX), Layout.SpacingY(char.spacingY)
+end
+
+-- A font string at the size from the options: the font of a game font object, its size times the factor
+local function Font(region, object, size)
+  local font = type(object) == "string" and rawget(_G, object) or nil
+  local file, base, flags
+  if font and font.GetFont then file, base, flags = font:GetFont() end
+  if type(object) == "table" then file, base, flags = object[1], object[2], object[3] end
+  if file and base and region.SetFont then pcall(region.SetFont, region, file, math.floor(base * size + 0.5), flags or "") end
+end
+UI.Font = Font
+
+-- The size and the spacing changed in the options: at once out of combat, else after the fight
+function UI.SetLook()
+  if InCombat() or not (board:IsShown() or handle:IsShown()) then return end
+  Place()
+  Draw()
+end
+
+-- Folding in two steps: nil open, "compact" one icon per row (as the old column), "handle" only a slim handle
+function UI.FoldLevel()
+  local char = ns.Char()
+  if char.folded == true then char.folded, char.fold = nil, "handle" end -- (0.4.0 knew only the handle)
+  if char.fold ~= "compact" and char.fold ~= "handle" then char.fold = nil end
+  return char.fold
+end
+function UI.Folded() return UI.FoldLevel() == "handle" end
+function UI.Compact() return UI.FoldLevel() == "compact" end
 
 ---------------------------------------------------------------------------------------------------------
 -- Header, strip, footer, edit bar
@@ -182,7 +224,7 @@ function UI.Folded() return ns.Char().folded == true end
 local head = ns.CreateFrame("Frame", nil, board)
 head:SetPoint("TOPLEFT", 4, -4)
 head:SetPoint("TOPRIGHT", -4, -4)
-head:SetHeight(Layout.HEADER - 6)
+head:SetHeight(28) -- (set again with the size, UI.Render)
 do
   local back = head:CreateTexture(nil, "BACKGROUND")
   back:SetAllPoints()
@@ -214,22 +256,42 @@ local function HeadButton(texture, onClick, title, text)
   return b
 end
 
-local fold = HeadButton("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", function() UI.SetFolded(true) end,
-  function() return ns.L.FOLD end, function() return ns.L.FOLD_TIP end)
+local fold = HeadButton("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", function() UI.FoldStep() end,
+  function() return ns.L.FOLD end, function() return UI.Compact() and ns.L.FOLD_TIP_COMPACT or ns.L.FOLD_TIP end)
 fold:SetPoint("RIGHT", -2, 0)
+-- (compact: back to the whole board)
+local expand = HeadButton("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up", function() UI.SetFold(nil) end,
+  function() return ns.L.UNFOLD end)
+UI.expand = expand
+expand:SetPoint("RIGHT", fold, "LEFT", -2, 0)
+expand:Hide()
 local cog = HeadButton(COG, function() if UI.ToggleOptions then UI.ToggleOptions() end end,
   function() return ns.L.OPTIONS_TITLE end)
 UI.cog = cog
 cog:SetPoint("RIGHT", fold, "LEFT", -2, 0)
-local pen = HeadButton(PEN, function() UI.SetEditing(not editing) end,
-  function() return ns.L.EDIT end, function() return ns.L.EDIT_TIP end)
+-- Edit: a framed button with the game's pencil (the note icon before was not read as a button), gold while editing
+local pen = ns.CreateFrame("Button", nil, head)
 UI.pen = pen
-pen:SetPoint("RIGHT", cog, "LEFT", -2, 0)
-local penOn = pen:CreateTexture(nil, "BACKGROUND")
-penOn:SetPoint("TOPLEFT", -2, 2)
-penOn:SetPoint("BOTTOMRIGHT", 2, -2)
-penOn:SetColorTexture(1, 0.82, 0, 0.35)
+pen:SetSize(24, 20)
+pen:SetPoint("RIGHT", cog, "LEFT", -4, 0)
+local penBack = pen:CreateTexture(nil, "BACKGROUND")
+penBack:SetAllPoints()
+penBack:SetColorTexture(0.16, 0.14, 0.09, 1)
+local penOn = pen:CreateTexture(nil, "BORDER")
+penOn:SetAllPoints()
+penOn:SetColorTexture(1, 0.82, 0, 0.45)
 penOn:Hide()
+pen.icon = pen:CreateTexture(nil, "ARTWORK")
+pen.icon:SetSize(14, 14)
+pen.icon:SetPoint("CENTER")
+local atlases = rawget(_G, "C_Texture") or {}
+if ns.Try(atlases.GetAtlasInfo, "Pencil-Icon") then pen.icon:SetAtlas("Pencil-Icon") else pen.icon:SetTexture(PEN) end
+pen:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+pen:SetScript("OnClick", function()
+  GameTooltip:Hide()
+  UI.SetEditing(not editing)
+end)
+W.Tooltip(pen, function() return ns.L.EDIT end, function() return ns.L.EDIT_TIP end)
 
 -- "4/14 active" on one line, the label on the number's baseline
 local countLabel = W.Text(head, "GameFontDisableSmall", "")
@@ -430,8 +492,25 @@ local function CreateCell(parent)
     GameTooltip:Hide()
     if not ns.Try(self.remove.IsMouseOver, self.remove) then self.remove:Hide() end
   end)
-  b:SetScript("OnDragStart", function(self) if editing then Drag.Start(self) end end)
-  b:SetScript("OnDragStop", function(self) Drag.Stop(self) end)
+  -- A drag never uses the item: the game uses it on the release, and a drag that starts cancels that click. To be sure,
+  -- the item leaves the button while a drag runs outside of edit mode (out of combat only: the panel is hidden in it).
+  b:SetScript("OnDragStart", function(self)
+    if editing then return Drag.Start(self) end
+    if not InCombat() then self:SetAttribute("type1", nil) end
+    self.dragging = true
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(ns.L.DRAG_NEEDS_EDIT, 1, 0.82, 0, 1, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnDragStop", function(self)
+    Drag.Stop(self)
+    if self.dragging then
+      self.dragging = nil
+      GameTooltip:Hide()
+      -- (after the release's click has passed)
+      C_Timer.After(0, function() if not InCombat() then UI.Arm(self) end end)
+    end
+  end)
   -- shift + left click: auction house search or chat link; in edit mode a right click hides the icon
   b:HookScript("OnClick", function(self, button, down)
     if down or not self.cell then return end
@@ -439,7 +518,12 @@ local function CreateCell(parent)
       if button == "RightButton" then UI.RemoveCell(self) end
       return
     end
-    if button == "LeftButton" and ns.Try(rawget(_G, "IsShiftKeyDown")) then UI.SearchOrLink(self.cell.id) end
+    if button ~= "LeftButton" then return end
+    if ns.Try(rawget(_G, "IsShiftKeyDown")) then
+      UI.SearchOrLink(self.cell.id)
+    elseif UI.Locked() then
+      UI.AskFirstUse(self.cell.id)
+    end
   end)
   allCells[#allCells + 1] = b
   return b
@@ -562,18 +646,20 @@ local function Seconds(cd)
 end
 
 -- The right column: time left, "bags", "missing", a stock row's cooldown or "ready"
+-- (compact board: the row's short name in place of "bags", "missing" and "ready", there being no name column)
 local function PaintTime(r)
   local row, L = r.row, ns.L
   r.timer:SetText("")
   r.tag:SetText("")
   if not row or editing then return end
+  local short = UI.Compact() and L["ROW_SHORT_" .. row.key] or nil
   if row.status == "stocked" then
     local left = Seconds(row.cooldown)
     if left > 0 then
       r.timer:SetText(("%d:%02d"):format(left / 60, left % 60))
       Color(r.timer, C.dim)
     else
-      r.tag:SetText(L.TAG_STOCKED)
+      r.tag:SetText(short or L.TAG_STOCKED)
       Color(r.tag, C.dim)
     end
   elseif row.status == "active" then
@@ -583,10 +669,10 @@ local function PaintTime(r)
       Color(r.timer, left < SOON and C.soon or C.text)
     end
   elseif row.status == "ready" then
-    r.tag:SetText(L.TAG_BAGS)
+    r.tag:SetText(short or L.TAG_BAGS)
     Color(r.tag, C.bags)
   else
-    r.tag:SetText(L.TAG_MISSING)
+    r.tag:SetText(short or L.TAG_MISSING)
     Color(r.tag, C.missing)
   end
 end
@@ -631,7 +717,7 @@ local function PaintStrip(rows)
     for _, s in ipairs(strips) do s:Hide() end
     return
   end
-  local x0, x1 = Layout.PAD, g.width - Layout.PAD
+  local x0, x1 = g.metrics.pad, g.width - g.metrics.pad
   local each = #kept > 0 and (x1 - x0 - (#kept - 1) * 2) / #kept or 0
   for i, row in ipairs(kept) do
     local s = Strip(i)
@@ -650,13 +736,15 @@ function UI.Render(rows, specKey)
   lastRows, lastSpec = rows, specKey
   if InCombat() then return end
   local L, char = ns.L, ns.Char()
+  local size = UI.Scale()
+  local spacingX, spacingY = UI.Spacing()
   local spec = specKey and ns.Data.SPECS[specKey]
   specText:SetText(spec and L["SPEC_" .. specKey] or L.NO_SPEC)
   local origin = ns.Events.TestSpec() and L.ORIGIN_TEST or char.forcedSpec and L.ORIGIN_FORCED or L.ORIGIN_AUTO
   originText:SetText(spec and origin or "")
   countLabel:SetText(L.COUNT_ACTIVE)
   penOn:SetShown(editing)
-  footer:SetText(L.FOOTER)
+  footer:SetText(UI.Locked() and L.FOOTER_LOCKED or L.FOOTER)
   editBar.text:SetText(L.EDIT_HINT)
   editBar.done:SetText(L.EDIT_DONE)
   editBar.reset:SetText(L.EDIT_RESET)
@@ -668,8 +756,32 @@ function UI.Render(rows, specKey)
     names[i] = L["ROW_" .. row.key]
   end
   -- the name column as wide as the longest name in the client's font (German names run longer)
-  local labelWidth = W.FitWidth("GameFontHighlightSmall", names, Layout.LABEL_MIN, 4)
-  local g = Layout.Panel(counts, { height = HostHeight(), edit = editing, labelWidth = labelWidth })
+  local labelWidth = math.ceil(W.FitWidth("GameFontHighlightSmall", names, 0, 0) * size) + 4
+  local compact = UI.Compact()
+  -- (compact: the right column as wide as the longest short name)
+  local shorts = {}
+  for i, row in ipairs(rows) do shorts[i] = L["ROW_SHORT_" .. row.key] end
+  local shortWidth = compact and math.ceil(W.FitWidth("GameFontHighlightSmall", shorts, 0, 0) * size) + 4 or nil
+  local g = Layout.Panel(counts, { height = HostHeight(), edit = editing, labelWidth = labelWidth, shortWidth = shortWidth,
+    size = size, spacingX = spacingX, spacingY = spacingY, compact = compact })
+  local m = g.metrics
+  -- the fonts and the header's buttons at the size
+  head:SetHeight(m.header - 6)
+  Font(specText, "GameFontNormalSmall", size)
+  Font(originText, "GameFontDisableSmall", size)
+  Font(countText, "GameFontHighlightLarge", size)
+  Font(countLabel, "GameFontDisableSmall", size)
+  Font(footer, "GameFontDisableSmall", size)
+  Font(editBar.text, "GameFontHighlightSmall", size)
+  local button = math.floor(18 * size + 0.5)
+  for _, b in ipairs({ fold, cog, expand }) do b:SetSize(button, button) end
+  pen:SetSize(math.floor(24 * size + 0.5), math.floor(20 * size + 0.5))
+  pen.icon:SetSize(math.floor(14 * size + 0.5), math.floor(14 * size + 0.5))
+  -- the header of the compact board: the count and the two arrows
+  for _, region in ipairs({ specText, originText, cog, pen }) do region:SetShown(not compact) end
+  expand:SetShown(compact)
+  countLabel:ClearAllPoints()
+  countLabel:SetPoint("RIGHT", compact and expand or pen, "LEFT", compact and -4 or -8, -2)
   layout = { geometry = g }
   board:SetSize(g.width, g.height)
 
@@ -677,10 +789,11 @@ function UI.Render(rows, specKey)
     local s = Section(i)
     s.label:SetText(L["SECTION_" .. section.key])
     s.label:ClearAllPoints()
-    s.label:SetPoint("BOTTOMLEFT", board, "TOPLEFT", Layout.PAD, -(section.y + section.h - 2))
+    Font(s.label, "GameFontNormalSmall", size)
+    s.label:SetPoint("BOTTOMLEFT", board, "TOPLEFT", m.pad, -(section.y + section.h - 2))
     s.line:ClearAllPoints()
     s.line:SetPoint("LEFT", s.label, "RIGHT", 6, 0)
-    s.line:SetPoint("RIGHT", board, "RIGHT", -Layout.PAD, 0)
+    s.line:SetPoint("RIGHT", board, "RIGHT", -m.pad, 0)
     s.label:Show()
     s.line:Show()
   end
@@ -691,31 +804,52 @@ function UI.Render(rows, specKey)
 
   for i, row in ipairs(rows) do
     local r, place = GetRow(i), g.rows[i]
+    Font(r.label, "GameFontHighlightSmall", size)
+    Font(r.tag, "GameFontHighlightSmall", size)
+    Font(r.timer, { NUMBER_FONT, 13 }, size)
     At(r.status, place.status, place.status.size)
-    r.label:SetText(L["ROW_" .. row.key])
-    At(r.label, place.label, place.label.w, place.label.h)
-    At(r.hit, { x = place.status.x, y = place.y }, place.label.x + place.label.w - place.status.x, place.h)
+    if place.label then
+      r.label:SetText(L["ROW_" .. row.key])
+      At(r.label, place.label, place.label.w, place.label.h)
+      At(r.hit, { x = place.status.x, y = place.y }, place.label.x + place.label.w - place.status.x, place.h)
+    else
+      At(r.hit, { x = place.status.x, y = place.y }, place.status.size + 4, place.h)
+    end
+    r.label:SetShown(place.label ~= nil)
     if place.time then
       At(r.timer, place.time, place.time.w, place.time.h)
       At(r.tag, place.time, place.time.w, place.time.h)
+      -- (compact: beside the icon, so from the left)
+      r.timer:SetJustifyH(compact and "LEFT" or "RIGHT")
+      r.tag:SetJustifyH(compact and "LEFT" or "RIGHT")
     end
     local hand = HandOf(row.key)
     local entry = { key = row.key, ids = {} }
-    for j, cell in ipairs(row.cells) do
-      local b = r.cells[j] or CreateCell(r)
-      r.cells[j] = b
-      At(b, place.cells[j], g.icon)
+    -- (compact: only the icon that is up, else the one to use, else the first)
+    local shown = {}
+    if compact then
+      shown[1] = Wanted(row) or 1
+      for j, cell in ipairs(row.cells) do if cell.active then shown[1] = j end end
+    else
+      for j = 1, #row.cells do shown[j] = j end
+    end
+    for slot, j in ipairs(shown) do
+      local cell = row.cells[j]
+      local b = r.cells[slot] or CreateCell(r)
+      r.cells[slot] = b
+      At(b, place.cells[slot], g.icon)
       -- (edit mode: a click does nothing, the icon is dragged instead)
-      b:SetAttribute("type1", not editing and "item" or nil)
-      b:SetAttribute("item1", not editing and ("item:" .. cell.id) or nil)
-      b:SetAttribute("target-slot1", not editing and hand and HAND_SLOT[hand] or nil)
       b.cell, b.rowKey, b.index, b.row = cell, row.key, j, row
-      if editing then b:RegisterForDrag("LeftButton") else b:RegisterForDrag() end
+      Font(b.count, "NumberFontNormalSmall", size)
+      Font(b.rank, "NumberFontNormalSmall", size)
+      UI.Arm(b)
+      -- (also outside of edit mode: a drag that starts cancels the click that would use the item)
+      b:RegisterForDrag("LeftButton")
       Paint(b, row, j)
       b:Show()
-      entry.ids[j] = cell.id
+      entry.ids[slot] = cell.id
     end
-    for j = #row.cells + 1, #r.cells do r.cells[j]:Hide() end
+    for j = #shown + 1, #r.cells do r.cells[j]:Hide() end
     if place.add then
       At(r.add, place.add, g.icon)
       r.add.rowKey = row.key
@@ -731,7 +865,7 @@ function UI.Render(rows, specKey)
 
   if g.footer then
     footer:ClearAllPoints()
-    footer:SetPoint("TOPLEFT", board, "TOPLEFT", Layout.PAD, -(g.footer.y + 3))
+    footer:SetPoint("TOPLEFT", board, "TOPLEFT", m.pad, -(g.footer.y + 3))
     footer:Show()
   else
     footer:Hide()
@@ -745,6 +879,9 @@ function UI.Render(rows, specKey)
   else
     editBar:Hide()
   end
+  -- the handle at the size
+  handle:SetSize(math.floor(22 * size + 0.5), math.floor(86 * size + 0.5))
+  Font(handle.count, "GameFontHighlightSmall", size)
   PaintStrip(rows)
 end
 
@@ -763,7 +900,7 @@ function UI.Update(rows)
         local b = r.cells[j]
         if b and byId[id] then
           b.cell, b.row = byId[id], row
-          Paint(b, row, j)
+          Paint(b, row, b.index or j)
         end
       end
       PaintRow(r, row)
@@ -784,6 +921,55 @@ board:SetScript("OnUpdate", function(_, delta)
   end
   if lastRows then PaintStrip(lastRows) end
 end)
+
+---------------------------------------------------------------------------------------------------------
+-- Asking before the first use in an instance (opt-in, Options -> General)
+---------------------------------------------------------------------------------------------------------
+
+-- Where the player is: the instance, outside of one the zone (a city is not an instance)
+local function InstanceKey()
+  local name, kind, _, _, _, _, _, id = ns.Try(rawget(_G, "GetInstanceInfo"))
+  if kind and kind ~= "none" then return "instance:" .. tostring(id or name) end
+  local maps = rawget(_G, "C_Map") or {}
+  local map = ns.Try(maps.GetBestMapForUnit, "player")
+  return "zone:" .. tostring(map or ns.Try(rawget(_G, "GetRealZoneText")) or "?")
+end
+
+local unlocked -- the instance in which the player said yes (this session only)
+
+-- Whether a click must ask first: the option is on (by default) and the player has not said yes in this instance
+function UI.Locked()
+  return ns.Char().askFirstUse ~= false and unlocked ~= InstanceKey()
+end
+
+-- The secure attributes of an icon: the item to use on a left click, or nothing in edit mode or while locked
+-- (out of combat only)
+function UI.Arm(b)
+  local cell = b.cell
+  local use = cell and not editing and not UI.Locked()
+  local hand = use and HandOf(b.rowKey)
+  b:SetAttribute("type1", use and "item" or nil)
+  b:SetAttribute("item1", use and ("item:" .. cell.id) or nil)
+  b:SetAttribute("target-slot1", hand and HAND_SLOT[hand] or nil)
+end
+
+-- The question; a yes unlocks the icons for this instance (a dialog may not use an item itself: the next click does)
+function UI.AskFirstUse(id)
+  if InCombat() then return end
+  local popups, show = rawget(_G, "StaticPopupDialogs"), rawget(_G, "StaticPopup_Show")
+  local function Yes()
+    unlocked = InstanceKey()
+    Draw()
+  end
+  if type(popups) ~= "table" or not show then return Yes() end
+  popups.BUFFY_FIRST_USE = popups.BUFFY_FIRST_USE or {
+    button1 = rawget(_G, "YES") or "Yes", button2 = rawget(_G, "NO") or "No",
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+  }
+  popups.BUFFY_FIRST_USE.text = ns.L.ASK_FIRST_USE:format(ItemName(id))
+  popups.BUFFY_FIRST_USE.OnAccept = Yes
+  show("BUFFY_FIRST_USE")
+end
 
 ---------------------------------------------------------------------------------------------------------
 -- Edit mode
@@ -1138,17 +1324,27 @@ function UI.HandleShown()
   return handle:IsShown() == true
 end
 
--- Folds the panel into the handle or opens it again (remembered per character)
-function UI.SetFolded(on)
-  ns.Char().folded = on and true or nil
+-- Folds the board to a level (nil, "compact", "handle"; remembered per character)
+function UI.SetFold(level)
+  ns.Char().fold = level
+  ns.Char().folded = nil
   if InCombat() then return end
-  if on then UI.SetEditing(false) end
+  if level then UI.SetEditing(false) end
   if board:IsShown() or handle:IsShown() then
     UI.Show()
-    if not on then Draw() end
+    Draw()
   end
 end
-handle:SetScript("OnClick", function() UI.SetFolded(false) end)
+
+-- The arrow: open -> compact -> handle
+function UI.FoldStep()
+  UI.SetFold(UI.FoldLevel() == nil and "compact" or "handle")
+end
+
+function UI.SetFolded(on)
+  UI.SetFold(on and "handle" or nil)
+end
+handle:SetScript("OnClick", function() UI.SetFold(nil) end)
 W.Tooltip(handle, "BuffY", function() return ns.L.UNFOLD_TIP end)
 
 -- Every icon button there is (tests)

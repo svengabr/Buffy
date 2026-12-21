@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0
+
+- Dragging an icon without edit mode no longer uses the item. Until now letting go of a drag counted as a click and
+  drank the flask. Sorting still needs the pen; a hint says so.
+- The edit button is a real button with a pencil.
+- The board is a little larger, and Options → General has sliders for its size and for the spacing across (between
+  the icons) and down (between the rows). The size changes the icons and the fonts themselves, so the text stays
+  sharp. When the board no longer fits the character window's height, it reaches below it; it still never scrolls.
+- Folding takes two steps: the first click on the arrow leaves one icon per row (like the old column) with its time
+  left, or a short name of the row (Strength, 2% crit) in the colour of its state; the second folds the board into
+  the handle.
+- BuffY asks before the first use in each instance or zone. Until you say yes, a click only asks; after that the icons
+  work as usual until you leave the instance or zone. Switch it off under Options → General.
+
 ## 0.4.0
 
 - **The board lives beside the character window.** It opens and closes with it (C), right of its side tabs, and is as

@@ -62,8 +62,11 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Every tab of the character window (reputation, skills, ...): the board stays. The right pane folded in: the board
       follows the window's edge.
 - [ ] A spec with many rows (optional rows on): no scrolling, rows get lower, nothing cut off at the bottom.
-- [ ] The arrow folds the board into the handle (count up/total); C again: still folded; a click on the handle opens it,
-      with every row drawn.
+- [ ] The arrow folds in two steps: one icon per row with its time (the active one, else the one to use), then the
+      handle (count up/total); C again: still folded; a click on the handle opens the whole board, every row drawn.
+- [ ] Options → General: size 70-160 % and spacing across and down 0-10 change the board at once; large sizes reach
+      below the window. Text stays sharp at 130 % and more (no frame scale).
+- [ ] Compact view: short row names (Stärke, 2 % Krit) in yellow/red/grey where the board said "Tasche"/"fehlt".
 - [ ] Ready check and entering a raid with the window closed: the board shows alone where it docks; C: it docks. Pull: it
       goes. Opened with C: it hides in combat and comes back after the fight.
 - [ ] Open a second window (spellbook, bags) in and out of combat: no "action blocked" error, the board follows.
@@ -71,6 +74,10 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] /buffy shots with the character window open: the board is in the first two pictures, everything back afterwards.
 
 ## Edit mode
+- [ ] Without the pen: drag an icon and let go (also onto another icon): nothing is used, a hint names the pen.
+- [ ] "Ask before the first use" (on by default): first click asks, after Yes the next click uses; another zone or
+      instance asks again. Switched off: a click uses at once.
+- [ ] The pen is a framed button with a pencil, gold while editing.
 - [ ] The pen: numbers on the icons, crosses, a + per row; clicks no longer use items.
 - [ ] Drag an icon left or right: the gold bar shows where it lands; the order stays after a /reload and on another
       character of the same spec.

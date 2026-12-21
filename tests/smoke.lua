@@ -4,8 +4,10 @@ local T = ...
 
 local MAKE = dofile(T.testsDir .. "/wow.lua")
 
+-- (most tests click icons: asking before the first use, on by default, is switched off for them)
 local function Started(game)
   local world = MAKE(T, { game = game })
+  world.env.BuffyCharDB = { askFirstUse = false }
   world.Fire("ADDON_LOADED", "Buffy")
   world.Fire("PLAYER_LOGIN")
   world.Fire("PLAYER_ENTERING_WORLD")
@@ -34,6 +36,7 @@ T.describe("Smoke", function()
     local en = world.ns.LocaleTables.enUS
     for _, key in ipairs(world.ns.Data.ROW_ORDER) do T.truthy(en["ROW_" .. key], "ROW_" .. key) end
     for key in pairs(world.ns.Data.SPECS) do T.truthy(en["SPEC_" .. key], "SPEC_" .. key) end
+    for _, key in ipairs(world.ns.Data.ROW_ORDER) do T.truthy(en["ROW_SHORT_" .. key], "ROW_SHORT_" .. key) end
   end)
 
   T.it("changes the language without a reload of its own, which the client blocks", function()
@@ -358,14 +361,80 @@ T.describe("Smoke", function()
     local world = Open()
     local ui = world.ns.UI
     ui.SetFolded(true)
-    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.folded }, { false, true, true })
+    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.fold }, { false, true, "handle" })
     world.env.CharacterFrame:Hide()
     T.eq(ui.HandleShown(), false)
     world.env.CharacterFrame:Show()
     T.eq({ ui.IsShown(), ui.HandleShown() }, { false, true })
     ui.handle:GetScript("OnClick")(ui.handle)
-    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.folded }, { true, false, nil })
+    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.fold }, { true, false, nil })
     T.eq(world.errors, {})
+  end)
+
+  T.it("folds in two steps: first one icon per row, then the handle", function()
+    local world = Open({ bags = { [13452] = 2 }, auras = {
+      { name = "Flask of the Titans", spellId = 17626, expirationTime = 1000 + 3600 } } })
+    local ui = world.ns.UI
+    local wide = ui.frame._w
+    ui.FoldStep()
+    T.eq({ ui.IsShown(), ui.Compact(), world.env.BuffyCharDB.fold }, { true, true, "compact" })
+    T.truthy(ui.frame._w < wide, "compact is not narrower")
+    T.eq(ui.expand:IsShown(), true)
+    T.eq(ui.pen:IsShown(), false)
+    local _, flaskRow = Ids(world, "FLASK")
+    local shown = 0
+    for _, b in ipairs(flaskRow.cells) do if b:IsShown() then shown = shown + 1 end end
+    T.eq(shown, 1)
+    T.eq(flaskRow.cells[1].cell.id, 13510) -- (the one that is up)
+    T.eq(flaskRow.timer:GetText(), "1h 0m")
+    T.eq(flaskRow.label:IsShown(), false)
+    local _, agiRow = Ids(world, "AGICRIT")
+    T.eq(agiRow.tag:GetText(), world.ns.L.ROW_SHORT_AGICRIT) -- (in the bags: its short name in place of "bags")
+    ui.FoldStep()
+    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.fold }, { false, true, "handle" })
+    ui.handle:GetScript("OnClick")(ui.handle)
+    T.eq({ ui.IsShown(), ui.Compact() }, { true, false })
+    ui.FoldStep()
+    ui.expand:GetScript("OnClick")(ui.expand)
+    T.eq({ ui.Compact(), flaskRow.label:IsShown() }, { false, true })
+    T.eq(world.errors, {})
+  end)
+
+  T.it("takes over the handle of 0.4.0", function()
+    local world = MAKE(T, {})
+    world.env.BuffyCharDB = { folded = true }
+    world.Fire("ADDON_LOADED", "Buffy")
+    T.eq(world.ns.UI.Folded(), true)
+    T.eq({ world.env.BuffyCharDB.fold, world.env.BuffyCharDB.folded }, { "handle", nil })
+  end)
+
+  T.it("is a little larger by default, sharp at every size (no frame scale), size and spacings from the options", function()
+    local world = Open({ bags = { [13510] = 1 } })
+    local board = world.ns.UI.frame
+    T.truthy(world.ns.UI.DEFAULT_SCALE > 1)
+    T.eq(board._scale, 1)
+    local icon = CellOf(world, 13510)._w
+    world.ns.UI.ShowOptions("general")
+    local panel = world.ns.UI.Options().Panels.general
+    panel.Size:GetScript("OnValueChanged")(panel.Size, 1.5)
+    T.eq(world.env.BuffyCharDB.scale, 1.5)
+    T.eq(board._scale, 1)
+    T.truthy(CellOf(world, 13510)._w > icon, "the icons did not grow")
+    local w, h = board._w, board._h
+    panel.SpacingX:GetScript("OnValueChanged")(panel.SpacingX, 10)
+    T.eq(world.env.BuffyCharDB.spacingX, 10)
+    T.truthy(board._w >= w)
+    panel.SpacingY:GetScript("OnValueChanged")(panel.SpacingY, 10)
+    T.eq(world.env.BuffyCharDB.spacingY, 10)
+    T.truthy(board._h >= h)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("takes over the one spacing of 0.4.x as the vertical one", function()
+    local world = Open()
+    world.env.BuffyCharDB.spacing = 7
+    local x, y = world.ns.UI.Spacing()
+    T.eq({ x, y, world.env.BuffyCharDB.spacingY, world.env.BuffyCharDB.spacing }, { 3, 7, 7, nil })
   end)
 
   T.it("draws the board when it is unfolded, and keeps the handle's count current while folded", function()
@@ -479,6 +548,57 @@ T.describe("Smoke", function()
     world.Fire("PLAYER_REGEN_ENABLED")
     T.eq(world.ns.UI.IsShown(), true)
     T.eq(board._points[1][2], host)
+  end)
+
+  T.it("never uses an item when an icon is dragged outside edit mode, and says how to sort", function()
+    local world = Open({ bags = { [13510] = 1 } })
+    local flask = CellOf(world, 13510)
+    T.eq(flask:GetAttribute("type1"), "item")
+    flask:GetScript("OnDragStart")(flask)
+    T.eq(flask:GetAttribute("type1"), nil)
+    flask:GetScript("OnDragStop")(flask)
+    T.eq(flask:GetAttribute("type1"), nil) -- (still off for the release's click)
+    world.RunTimers()
+    T.eq(flask:GetAttribute("type1"), "item")
+    T.eq(next(world.env.BuffyDB.custom or {}), nil) -- (nothing sorted either)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("asks before the first use in a zone or instance when switched on, the next click uses", function()
+    local zone = 1453
+    local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
+    world.env.C_Map = { GetBestMapForUnit = function() return zone end }
+    world.env.GetInstanceInfo = function() return "Stormwind", "none", 0, "", 0, 0, false, 0 end
+    local asked = {}
+    world.env.StaticPopupDialogs = {}
+    world.env.StaticPopup_Show = function(name) asked[#asked + 1] = name end
+    world.env.BuffyCharDB = {} -- (asking first is on by default)
+    world.Fire("ADDON_LOADED", "Buffy")
+    world.Fire("PLAYER_ENTERING_WORLD")
+    world.RunTimers()
+    world.env.CharacterFrame:Show()
+    world.RunTimers()
+    local flask = CellOf(world, 13510)
+    T.eq(flask:GetAttribute("type1"), nil)
+    flask:GetScript("OnClick")(flask, "LeftButton", false)
+    T.eq(asked, { "BUFFY_FIRST_USE" })
+    world.env.StaticPopupDialogs.BUFFY_FIRST_USE.OnAccept()
+    T.eq(CellOf(world, 13510):GetAttribute("type1"), "item")
+    zone = 1429
+    world.Fire("ZONE_CHANGED_NEW_AREA")
+    world.RunTimers()
+    T.eq(CellOf(world, 13510):GetAttribute("type1"), nil)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("leaves item use alone when asking first is off", function()
+    local world = Open({ bags = { [13510] = 1 } })
+    local asked = 0
+    world.env.StaticPopup_Show = function() asked = asked + 1 end
+    local flask = CellOf(world, 13510)
+    flask:GetScript("OnClick")(flask, "LeftButton", false)
+    T.eq(asked, 0)
+    T.eq(flask:GetAttribute("type1"), "item")
   end)
 
   T.it("turns item use off in edit mode and on again after it", function()

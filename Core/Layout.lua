@@ -1,7 +1,11 @@
 -- Where the panel beside the character frame puts things, pure: the rows in sections, spread over the frame's
--- height with no scrolling (the row height and icon size follow the number of rows), every icon of a row on one
--- line (the panel grows wider for a long row). UI/Board.lua draws from it. Coordinates from the panel's top left
--- corner, y growing downwards.
+-- height with no scrolling: rows grow a little to fill it and shrink a little to fit it, beyond that the panel is
+-- longer than the frame (a larger size in the options would otherwise be undone). Every icon of a row on one line
+-- (the panel grows wider for a long row). UI/Board.lua draws from it. Coordinates from the panel's top left corner,
+-- y growing downwards, all whole numbers.
+-- The size (options) is not a frame scale: a scaled frame puts text and icons between pixels, which blurs them.
+-- Every measure here grows with it instead, and UI/Board.lua sets its fonts to the same factor.
+-- The spacing (options) is the room around the icons: horizontal between them, vertical between the rows.
 local _, ns = ...
 
 local Layout = {}
@@ -12,33 +16,63 @@ local SECTION_OF = { FOOD = "FOOD", CHILI = "FOOD", ALCOHOL = "FOOD", WEAPON_MH 
   IMBUE_MH = "WEAPON", IMBUE_OH = "WEAPON", BLASTED = "EXTRA", SCROLL = "EXTRA", POTION = "STOCK", SITUATIONAL = "STOCK",
   RUNE = "STOCK", EXPLOSIVE = "STOCK", AMMO = "STOCK" }
 
-Layout.ROW_MAX, Layout.ROW_MIN = 26, 15
-Layout.MIN_WIDTH = 250
-Layout.PAD = 8
-Layout.HEADER = 34   -- spec, count, buttons
-Layout.STRIP = 10    -- a stroke per row in its status colour, with room below
-Layout.FOOTER = 16   -- what a click does
-Layout.EDIT_BAR = 44 -- the edit mode's hint and buttons
-local SECTION, SECTION_TIGHT = 16, 13
-local STATUS, TIME_W, ICON_MAX = 11, 40, 22
-local GAP, GAP_EDIT = 3, 7 -- (edit mode: room between the icons to see where one is dropped)
-Layout.LABEL_MIN, Layout.LABEL_MAX = 70, 150
+Layout.SIZE, Layout.SIZE_MIN, Layout.SIZE_MAX = 1.15, 0.7, 1.6
+Layout.SPACING_X, Layout.SPACING_Y, Layout.SPACING_MAX = 3, 4, 10 -- the room around the icons: defaults, largest
+
+-- The measures at size 1
+local BASE = { icon = 22, status = 11, time = 42, header = 34, strip = 10, footer = 20, editBar = 44, section = 16,
+  sectionTight = 13, pad = 8, stretch = 4, labelMin = 70, labelMax = 150, minWidth = 250, compactWidth = 124,
+  editGap = 4 }
 
 function Layout.SectionOf(rowKey)
   return SECTION_OF[rowKey] or "ELIXIRS"
 end
 
+function Layout.Size(size)
+  return math.max(Layout.SIZE_MIN, math.min(Layout.SIZE_MAX, tonumber(size) or Layout.SIZE))
+end
+
+local function Spacing(value, default)
+  return math.max(0, math.min(Layout.SPACING_MAX, math.floor(tonumber(value) or default)))
+end
+function Layout.SpacingX(value) return Spacing(value, Layout.SPACING_X) end
+function Layout.SpacingY(value) return Spacing(value, Layout.SPACING_Y) end
+
+-- Every measure at a size, in whole pixels
+function Layout.Metrics(size)
+  local s = Layout.Size(size)
+  local m = { size = s }
+  for key, value in pairs(BASE) do m[key] = math.floor(value * s + 0.5) end
+  return m
+end
+
+-- The heights a row may take: least, natural, most (opts: size, spacingY). Squeezed, a row keeps the spacing the
+-- player chose and only its icon gets a little smaller, so a larger size stays larger; beyond that the panel is longer.
+function Layout.RowRange(opts)
+  opts = opts or {}
+  local m = Layout.Metrics(opts.size)
+  local natural = m.icon + Layout.SpacingY(opts.spacingY)
+  return natural - math.floor(m.stretch / 2), natural, natural + m.stretch
+end
+
+local function Half(n) return math.floor(n / 2) end
+
 -- rows: { { key, count = icons } }; opts: { height = the character frame's, edit = bool, labelWidth = the longest
--- row name in px (UI/Board.lua measures it in the client's font) }
--- -> { width, height, rowHeight, icon, order = { row index in display order }, sections = { { key, y, h } },
+-- row name in px at this size (UI/Board.lua measures it in the client's font), size, spacingX, spacingY, compact,
+-- shortWidth = compact: the longest short row name in px (it stands in the time column) }
+-- compact (the first step of folding): status, one icon and the time per row, no names and no section heads, as
+-- tall as its rows (not the frame)
+-- -> { width, height, rowHeight, icon, metrics, order = { row index in display order }, sections = { { key, y, h } },
 --      strip = { y, h }|nil, footer = { y, h }|nil, editBar = { y, h }|nil,
---      rows = { [index] = { y, h, status = { x, y, size }, label = { x, y, w, h }, cells = { { x, y } },
+--      rows = { [index] = { y, h, status = { x, y, size }, label = { x, y, w, h }|nil, cells = { { x, y } },
 --      add = { x, y }|nil, time = { x, y, w, h }|nil } } }
 function Layout.Panel(rows, opts)
   opts = opts or {}
-  local edit = opts.edit == true
-  local frame = math.max(200, tonumber(opts.height) or 420)
+  local m = Layout.Metrics(opts.size)
+  local edit = opts.edit == true and not opts.compact
+  local frame = math.max(200, math.floor(tonumber(opts.height) or 420))
   local n = #rows
+  local spacingX, spacingY = Layout.SpacingX(opts.spacingX), Layout.SpacingY(opts.spacingY)
 
   -- display order: by section, the spec's order inside one
   local order, sections = {}, {}
@@ -53,28 +87,53 @@ function Layout.Panel(rows, opts)
     end
   end
 
-  local top = Layout.HEADER + (edit and Layout.EDIT_BAR or Layout.STRIP)
-  local bottom = edit and Layout.PAD or Layout.FOOTER + 4
-  local sectionH = n > 14 and SECTION_TIGHT or SECTION
-  local room = frame - top - bottom - #sections * sectionH
-  local rowH = n > 0 and math.floor(room / n) or Layout.ROW_MAX
-  rowH = math.max(Layout.ROW_MIN, math.min(Layout.ROW_MAX, rowH))
-  local icon = math.min(ICON_MAX, rowH - 4)
+  local least, natural, most = Layout.RowRange({ size = m.size, spacingY = spacingY })
+  local gap = 2 + spacingX + (edit and m.editGap or 0)
 
-  local gap = edit and GAP_EDIT or GAP
+  if opts.compact then
+    local rowH, icon = natural, m.icon
+    local left = m.pad + m.status + 5
+    local timeW = math.max(m.time, math.ceil(tonumber(opts.shortWidth) or 0))
+    local timeX = left + icon + 4 + spacingX
+    local width = math.max(m.compactWidth, timeX + timeW + m.pad)
+    local g = { width = width, rowHeight = rowH, icon = icon, metrics = m, order = order, sections = {}, rows = {},
+      compact = true, strip = { y = m.header, h = m.strip } }
+    local y = m.header + m.strip
+    for _, i in ipairs(order) do
+      g.rows[i] = {
+        y = y, h = rowH,
+        status = { x = m.pad, y = y + Half(rowH - m.status), size = m.status },
+        cells = { { x = left, y = y + Half(rowH - icon) } },
+        time = { x = timeX, y = y, w = timeW, h = rowH },
+      }
+      y = y + rowH
+    end
+    g.height = y + m.pad
+    return g
+  end
+
+  local top = m.header + (edit and m.editBar or m.strip)
+  local bottom = edit and m.pad or m.footer + 4
+  local sectionH = (n > 14 and m.sectionTight or m.section) + Half(spacingY)
+  local room = frame - top - bottom - #sections * sectionH
+  local rowH = n > 0 and math.floor(room / n) or natural
+  rowH = math.max(least, math.min(most, rowH))
+  local icon = math.max(m.icon - math.floor(m.stretch / 2), math.min(m.icon + 2, rowH - spacingY))
+
   local widest = 0
   for _, row in ipairs(rows) do widest = math.max(widest, (row.count or 0) + (edit and 1 or 0)) end
-  local labelW = math.max(Layout.LABEL_MIN, math.min(Layout.LABEL_MAX, math.ceil(tonumber(opts.labelWidth) or 0)))
-  local left = Layout.PAD + STATUS + 5 + labelW + 4
+  local labelW = math.max(m.labelMin, math.min(m.labelMax, math.ceil(tonumber(opts.labelWidth) or 0)))
+  local labelX = m.pad + m.status + 5
+  local left = labelX + labelW + 4 + spacingX
   local icons = widest * (icon + gap)
-  local width = math.max(Layout.MIN_WIDTH, left + icons + (edit and 0 or TIME_W) + Layout.PAD)
-  local timeX = width - Layout.PAD - TIME_W
+  local width = math.max(m.minWidth, left + icons + (edit and 0 or m.time + spacingX) + m.pad)
+  local timeX = width - m.pad - m.time
 
-  local g = { width = width, rowHeight = rowH, icon = icon, order = order, sections = {}, rows = {} }
+  local g = { width = width, rowHeight = rowH, icon = icon, metrics = m, order = order, sections = {}, rows = {} }
   if edit then
-    g.editBar = { y = Layout.HEADER, h = Layout.EDIT_BAR }
+    g.editBar = { y = m.header, h = m.editBar }
   else
-    g.strip = { y = Layout.HEADER, h = Layout.STRIP }
+    g.strip = { y = m.header, h = m.strip }
   end
 
   local y, s = top, 1
@@ -86,22 +145,22 @@ function Layout.Panel(rows, opts)
       s = s + 1
     end
     local row = rows[i]
-    local cy = y + (rowH - icon) / 2
+    local cy = y + Half(rowH - icon)
     local cells = {}
     for j = 1, row.count or 0 do cells[j] = { x = left + (j - 1) * (icon + gap), y = cy } end
     g.rows[i] = {
       y = y, h = rowH,
-      status = { x = Layout.PAD, y = y + (rowH - STATUS) / 2, size = STATUS },
-      label = { x = Layout.PAD + STATUS + 5, y = y, w = labelW, h = rowH },
+      status = { x = m.pad, y = y + Half(rowH - m.status), size = m.status },
+      label = { x = labelX, y = y, w = labelW, h = rowH },
       cells = cells,
       add = edit and { x = left + (row.count or 0) * (icon + gap) + 2, y = cy } or nil,
-      time = not edit and { x = timeX, y = y, w = TIME_W, h = rowH } or nil,
+      time = not edit and { x = timeX, y = y, w = m.time, h = rowH } or nil,
     }
     y = y + rowH
   end
 
   g.height = math.max(frame, y + bottom)
-  if not edit then g.footer = { y = g.height - Layout.FOOTER - 2, h = Layout.FOOTER } end
+  if not edit then g.footer = { y = g.height - m.footer - 2, h = m.footer } end
   return g
 end
 

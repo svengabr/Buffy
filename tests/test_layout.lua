@@ -35,28 +35,72 @@ T.describe("Layout", function()
   end)
 
   T.it("fills the frame's height with no row below the footer", function()
-    local g = Layout.Panel(Rows(BEAR), { height = 500 })
+    local g = Layout.Panel(Rows(BEAR), { height = 500, size = 1 })
     T.eq(g.height, 500)
     T.truthy(Bottom(g) <= g.footer.y, "a row reaches into the footer")
-    T.eq(g.rowHeight, Layout.ROW_MAX)
+    local _, _, most = Layout.RowRange({ size = 1 })
+    T.eq(g.rowHeight, most)
   end)
 
-  T.it("makes rows lower when there are many, never below the minimum", function()
+  T.it("makes rows a little lower when there are many, never below the least height", function()
     local keys = {}
-    for i = 1, 16 do keys[i] = BEAR[(i - 1) % #BEAR + 1] end
-    local g12 = Layout.Panel(Rows(BEAR), { height = 420 })
-    local g16 = Layout.Panel(Rows(keys), { height = 420 })
-    T.truthy(g16.rowHeight < g12.rowHeight, "16 rows are not lower than 12")
-    T.eq(g16.height, 420)
-    T.truthy(Bottom(g16) <= g16.footer.y)
-    T.truthy(g16.icon <= g16.rowHeight - 2)
+    for i = 1, 14 do keys[i] = BEAR[(i - 1) % #BEAR + 1] end
+    local g12 = Layout.Panel(Rows(BEAR), { height = 540 })
+    local g14 = Layout.Panel(Rows(keys), { height = 540 })
+    local least = Layout.RowRange()
+    T.truthy(g14.rowHeight < g12.rowHeight, "14 rows are not lower than 12")
+    T.truthy(g14.rowHeight >= least)
+    T.truthy(Bottom(g14) <= g14.footer.y)
+    T.truthy(g14.icon <= g14.rowHeight - 2)
+  end)
+
+  T.it("spaces the icons apart with the horizontal spacing and the rows with the vertical one", function()
+    local gap = function(g) return g.rows[1].cells[2].x - g.rows[1].cells[1].x - g.icon end
+    local base = Layout.Panel(Rows(BEAR, 8), { height = 900, spacingX = 0, spacingY = 0 })
+    local wide = Layout.Panel(Rows(BEAR, 8), { height = 900, spacingX = 10, spacingY = 0 })
+    local tall = Layout.Panel(Rows(BEAR, 8), { height = 900, spacingX = 0, spacingY = 10 })
+    T.truthy(gap(wide) > gap(base))
+    T.eq(wide.rowHeight, base.rowHeight)
+    T.truthy(wide.width > base.width)
+    T.eq(gap(tall), gap(base))
+    T.truthy(tall.rowHeight > base.rowHeight)
+    T.truthy(Bottom(tall) > Bottom(base))
+    T.eq(Layout.SpacingX(99), Layout.SPACING_MAX)
+    T.eq(Layout.SpacingY(nil), Layout.SPACING_Y)
+  end)
+
+  T.it("keeps the vertical spacing when the frame is too low for the rows, the panel gets longer instead", function()
+    local keys = {}
+    for i = 1, 14 do keys[i] = BEAR[(i - 1) % #BEAR + 1] end
+    local tight = Layout.Panel(Rows(keys), { height = 520, size = 1.6, spacingY = 0 })
+    local loose = Layout.Panel(Rows(keys), { height = 520, size = 1.6, spacingY = 10 })
+    T.truthy(loose.rowHeight - loose.icon >= 10, "the spacing was squeezed away")
+    T.truthy(loose.rowHeight > tight.rowHeight)
+    T.truthy(loose.height > tight.height)
+    T.truthy(Bottom(loose) <= loose.footer.y)
+  end)
+
+  T.it("grows every measure with the size, on whole pixels", function()
+    local small = Layout.Panel(Rows(BEAR, 3), { height = 300, size = 1 })
+    local big = Layout.Panel(Rows(BEAR, 3), { height = 300, size = 1.5 })
+    T.truthy(big.icon > small.icon)
+    T.truthy(big.width > small.width)
+    T.truthy(big.metrics.header > small.metrics.header)
+    for _, g in ipairs({ small, big, Layout.Panel(Rows(BEAR, 3), { height = 517, size = 1.15 }) }) do
+      for _, row in pairs(g.rows) do
+        for _, v in ipairs({ row.y, row.h, row.status.y, row.cells[1].x, row.cells[1].y, row.time.x }) do
+          T.eq(v, math.floor(v))
+        end
+      end
+    end
+    T.eq(Layout.Size(9), Layout.SIZE_MAX)
   end)
 
   T.it("grows past the frame instead of cutting rows off", function()
     local keys = {}
     for i = 1, 30 do keys[i] = "FLASK" end
     local g = Layout.Panel(Rows(keys), { height = 300 })
-    T.eq(g.rowHeight, Layout.ROW_MIN)
+    T.eq(g.rowHeight, (Layout.RowRange()))
     T.truthy(g.height > 300)
     T.truthy(Bottom(g) <= g.footer.y)
   end)
@@ -77,7 +121,7 @@ T.describe("Layout", function()
   T.it("keeps every icon of a row on one line, the panel wider for a long row", function()
     local narrow = Layout.Panel(Rows({ "FLASK" }, 2), { height = 400 })
     local wide = Layout.Panel(Rows({ "FLASK", "POTION" }, 9), { height = 400 })
-    T.eq(narrow.width, Layout.MIN_WIDTH)
+    T.eq(narrow.width, narrow.metrics.minWidth)
     T.truthy(wide.width > narrow.width)
     local cells = wide.rows[2].cells
     T.eq(cells[9].y, cells[1].y)
@@ -90,17 +134,17 @@ T.describe("Layout", function()
     local huge = Layout.Panel(Rows(BEAR), { height = 500, labelWidth = 900 })
     T.eq(long.rows[1].label.w, 120)
     T.eq(long.rows[1].cells[1].x - short.rows[1].cells[1].x, 120 - short.rows[1].label.w)
-    T.eq(huge.rows[1].label.w, Layout.LABEL_MAX)
+    T.eq(huge.rows[1].label.w, huge.metrics.labelMax)
     T.truthy(long.width >= short.width)
   end)
 
   T.it("centres status, name, icons and time in each row", function()
     local g = Layout.Panel(Rows(BEAR), { height = 500 })
     local row = g.rows[1]
-    T.eq(row.cells[1].y, row.y + (row.h - g.icon) / 2)
+    T.eq(row.cells[1].y, row.y + math.floor((row.h - g.icon) / 2))
     T.eq(row.label.y, row.y)
     T.eq(row.label.h, row.h)
-    T.eq(row.status.y, row.y + (row.h - row.status.size) / 2)
+    T.eq(row.status.y, row.y + math.floor((row.h - row.status.size) / 2))
   end)
 
   T.it("finds the slot a dragged icon lands in and the place it gets", function()
@@ -112,6 +156,21 @@ T.describe("Layout", function()
     T.eq(Layout.MoveTarget(1, 4), 3) -- the first behind the last
     T.eq(Layout.MoveTarget(2, 2), 2) -- dropped where it was
     T.eq(Layout.MoveTarget(2, 3), 2) -- dropped right behind itself: stays
+  end)
+
+  T.it("folds to one icon per row with its status and time, as tall as its rows", function()
+    local g = Layout.Panel(Rows(BEAR, 4), { height = 600, compact = true })
+    T.eq(g.compact, true)
+    T.eq(#g.sections, 0)
+    T.eq(#g.rows[1].cells, 1)
+    T.eq(g.rows[1].label, nil)
+    T.truthy(g.rows[1].time.x > g.rows[1].cells[1].x + g.icon)
+    T.truthy(g.height < 600, "compact still as tall as the frame")
+    T.truthy(g.width < Layout.Panel(Rows(BEAR, 4), { height = 600 }).width)
+    T.eq(g.footer, nil)
+    local named = Layout.Panel(Rows(BEAR, 4), { height = 600, compact = true, shortWidth = 90 })
+    T.eq(named.rows[1].time.w, 90)
+    T.truthy(named.width > g.width)
   end)
 
   T.it("copes with no rows", function()

@@ -178,6 +178,8 @@ local function BuildGeneral(panel)
   local last = languageLabel
   for i, def in ipairs({
     { L.OPT_AUTO_RAID, Auto("raid") }, { L.OPT_AUTO_READY, Auto("readyCheck") }, { L.OPT_AUTO_CHECK, Auto("raidCheck") }, { L.OPT_AUTO_PULL, Auto("closeOnPull") },
+    { L.OPT_ASK_FIRST, function() return ns.Char().askFirstUse ~= false end,
+      function(on) ns.Char().askFirstUse = OffOrNil(on); Refresh() end },
   }) do
     local check = Check(panel, def[1], def[2], def[3])
     check:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and -4 or 0, i == 1 and -18 or -2)
@@ -191,9 +193,50 @@ local function BuildGeneral(panel)
   panel.Raid = W.Button(panel, L.OPT_RAID, function() ns.RaidCheck.Toggle() end, 130)
   panel.Raid:SetPoint("LEFT", panel.Reset, "RIGHT", 8, 0)
 
+  -- the board's size and the room around its icons
+  local lookHead = W.Text(panel, "GameFontNormal", L.OPT_LOOK)
+  lookHead:SetPoint("TOPLEFT", panel.Reset, "BOTTOMLEFT", -4, -22)
+  panel.SizeLabel = W.Text(panel, "GameFontHighlightSmall", "")
+  panel.SizeLabel:SetPoint("TOPLEFT", lookHead, "BOTTOMLEFT", 4, -14)
+  panel.SizeLabel:SetWidth(130)
+  panel.Size = W.Slider(panel, 200, UI.MIN_SCALE, UI.MAX_SCALE, 0.05, function(value)
+    value = math.floor(value * 100 + 0.5) / 100 -- (the slider's steps add up to 1.2000000000000002)
+    ns.Char().scale = value
+    panel.SizeLabel:SetText(L.OPT_SIZE:format(math.floor(value * 100 + 0.5)))
+    UI.SetLook()
+  end)
+  panel.Size:SetPoint("LEFT", panel.SizeLabel, "RIGHT", 10, 0)
+  W.Tooltip(panel.Size, L.OPT_SIZE_TITLE, L.OPT_SIZE_TIP)
+  -- the spacing: horizontal between the icons, vertical between the rows
+  local last = panel.SizeLabel
+  for _, def in ipairs({ { "X", L.OPT_SPACING_X, L.OPT_SPACING_X_TIP }, { "Y", L.OPT_SPACING_Y, L.OPT_SPACING_Y_TIP } }) do
+    local key = def[1]
+    local label = W.Text(panel, "GameFontHighlightSmall", "")
+    label:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -18)
+    label:SetWidth(130)
+    local slider = W.Slider(panel, 200, 0, ns.Layout.SPACING_MAX, 1, function(value)
+      ns.Char()["spacing" .. key] = value
+      label:SetText(def[2]:format(value))
+      UI.SetLook()
+    end)
+    slider:SetPoint("LEFT", label, "RIGHT", 10, 0)
+    W.Tooltip(slider, (def[2]:gsub(":.*$", "")), def[3])
+    panel["Spacing" .. key], panel["Spacing" .. key .. "Label"], panel["Spacing" .. key .. "Format"] = slider, label, def[2]
+    last = label
+  end
+
   function panel:Refresh()
     self.Spec:SetText(SpecText())
     self.Language:SetText(LanguageText())
+    local scale = UI.Scale()
+    local spacing = {}
+    spacing.X, spacing.Y = UI.Spacing()
+    self.Size:Set(scale)
+    self.SizeLabel:SetText(ns.L.OPT_SIZE:format(math.floor(scale * 100 + 0.5)))
+    for _, key in ipairs({ "X", "Y" }) do
+      self["Spacing" .. key]:Set(spacing[key])
+      self["Spacing" .. key .. "Label"]:SetText(self["Spacing" .. key .. "Format"]:format(spacing[key]))
+    end
     Sync(self)
   end
 end

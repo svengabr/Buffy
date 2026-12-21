@@ -155,7 +155,7 @@ local function Apply(action, reason)
   end
   if action == "show" then
     -- (asked for: a folded panel opens)
-    if ns.UI.Folded and ns.UI.Folded() then ns.Char().folded = nil end
+    if ns.UI.Folded and ns.UI.Folded() then ns.Char().fold, ns.Char().folded = nil, nil end
     if not ns.UI.IsShown() then
       openedBy = reason
       ShowPanel(reason)
