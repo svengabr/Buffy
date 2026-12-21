@@ -4,7 +4,7 @@
 
 BuffY is a raid consumable checklist for World of Warcraft: Forever. It reads your class and talents and shows which flasks, elixirs, food, weapon buffs and potions your spec wants, what is already up and what you still have to drink. It sits right beside your character window and opens with it. Click an icon to use the item.
 
-<img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/01-board.jpg" alt="The board with every row of a Demonology Warlock" width="360">
+<img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/01-board.jpg" alt="The board of a Bear Druid beside the character window" width="360">
 
 More screenshots are in the gallery on [CurseForge](https://www.curseforge.com/wow/addons/buffy-raid-consumables).
 
