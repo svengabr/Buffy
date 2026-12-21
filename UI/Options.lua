@@ -1,6 +1,7 @@
 -- Buffy's options: a window of its own like Guildy's (ButtonFrameTemplate, tabs on top): General (spec,
--- automatic showing, minimap button, language, size, position), Rows (extra rows, rows of the spec, only
--- what is carried) and FAQ. Everything is per character except language and minimap button.
+-- automatic showing, language, the player's own changes of the rows), Rows (extra rows, rows of the
+-- spec, only what is carried) and FAQ. Everything is per character except language and the own
+-- changes of the rows (per spec, for every character).
 local _, ns = ...
 local W = ns.Widgets
 local UI = ns.UI
@@ -177,9 +178,6 @@ local function BuildGeneral(panel)
   local last = languageLabel
   for i, def in ipairs({
     { L.OPT_AUTO_RAID, Auto("raid") }, { L.OPT_AUTO_READY, Auto("readyCheck") }, { L.OPT_AUTO_CHECK, Auto("raidCheck") }, { L.OPT_AUTO_PULL, Auto("closeOnPull") },
-    { L.OPT_LOCK, function() return ns.Char().locked end, function(on) ns.Char().locked = on or nil end },
-    { L.OPT_MINIMAP, function() return not (ns.Account().minimap or {}).hide end,
-      function(on) if ns.Minimap then ns.Minimap.SetShown(on) end end },
   }) do
     local check = Check(panel, def[1], def[2], def[3])
     check:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and -4 or 0, i == 1 and -18 or -2)
@@ -187,7 +185,8 @@ local function BuildGeneral(panel)
     last = check
   end
 
-  panel.Reset = W.Button(panel, L.OPT_RESET, function() UI.ResetPosition() end, 160)
+  panel.Reset = W.Button(panel, L.OPT_RESET_CUSTOM, function() UI.ResetAllCustom() end, 160, { fit = { L.OPT_RESET_CUSTOM } })
+  W.Tooltip(panel.Reset, L.OPT_RESET_CUSTOM, L.OPT_RESET_CUSTOM_TIP)
   panel.Reset:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -18)
   panel.Raid = W.Button(panel, L.OPT_RAID, function() ns.RaidCheck.Toggle() end, 130)
   panel.Raid:SetPoint("LEFT", panel.Reset, "RIGHT", 8, 0)
@@ -288,220 +287,6 @@ local function BuildRows(panel)
   end
 end
 
--- Layout tab (like Cooldowny's): a card with a preview per layout, a click uses it; below, what applies to
--- every layout (size, background, border) and the settings of the layout in use (icon size, names, time)
-local CARD_H, PREVIEW_H = 196, 118 -- (the card text takes up to three lines above the preview)
-local SAMPLE_TIMES = { "57m", "46m", "", "38m", "", "21m" }
-local SAMPLE_STATUS = { "active", "active", "ready", "active", "missing", "active" }
-local MARKS = { active = W.ICON_YES, ready = W.ICON_WAIT, missing = W.ICON_NO }
-
--- Up to six rows of the current spec with their picks, for the previews
-local function SampleRows()
-  local spec = ns.Data.SPECS[ns.Events.CurrentSpec() or ""] or ns.Data.SPECS.WARRIOR_FURY
-  local rows = {}
-  for _, row in ipairs(spec.rows) do
-    if not row.optional and #rows < 6 then
-      local ids = {}
-      for _, id in ipairs(row.picks) do
-        if #ids < 3 and not ns.Data.ITEMS[id].later then ids[#ids + 1] = id end
-      end
-      rows[#rows + 1] = ids
-    end
-  end
-  return rows
-end
-
--- Draws a layout into a card's box with plain textures (no secure buttons), scaled to fit
-local function DrawPreview(card)
-  local p = card.preview
-  local layoutKey = card.layout
-  local small = layoutKey ~= "full"
-  local rows = SampleRows()
-  local counts = {}
-  for i, ids in ipairs(rows) do counts[i] = { count = small and 1 or #ids } end
-  local opts = UI.LayoutOpts(layoutKey)
-  local g = ns.Layout.Compute(layoutKey, counts, { iconSize = opts.iconSize, labels = opts.labels, time = opts.time })
-  local boxW, boxH = card.box:GetWidth() - 8, PREVIEW_H - 8
-  local scale = math.min(boxW / g.width, boxH / g.height, 1)
-  p.canvas:SetScale(scale)
-  p.canvas:SetSize(g.width, g.height)
-  p.canvas:ClearAllPoints()
-  p.canvas:SetPoint("TOP", card.box, "TOP", 0, -4 / scale)
-  local char = ns.Char()
-  p.ground:SetColorTexture(0.06, 0.051, 0.036, math.max(0, math.min(100, tonumber(char.bgAlpha) or 95)) / 100)
-  local nIcon, nMark, nText = 0, 0, 0
-  local function Take(list, make)
-    local item = list.free[#list.free]
-    if item then list.free[#list.free] = nil else item = make() end
-    list.used[#list.used + 1] = item
-    item:Show()
-    return item
-  end
-  for _, kind in ipairs({ "iconPool", "markPool", "textPool" }) do
-    for _, item in ipairs(p[kind].used) do item:Hide() table.insert(p[kind].free, item) end
-    p[kind].used = {}
-  end
-  p.icons = {}
-  for i, ids in ipairs(rows) do
-    local place = g.rows[i]
-    local mark = Take(p.markPool, function() return p.canvas:CreateTexture(nil, "OVERLAY") end)
-    mark:SetTexture(MARKS[SAMPLE_STATUS[i]])
-    mark:SetSize(place.status.size, place.status.size)
-    mark:ClearAllPoints()
-    mark:SetPoint("TOPLEFT", p.canvas, "TOPLEFT", place.status.x, -place.status.y)
-    nMark = nMark + 1
-    for j, spot in ipairs(place.cells) do
-      local tex = Take(p.iconPool, function() return p.canvas:CreateTexture(nil, "ARTWORK") end)
-      tex:SetTexture(ns.Try(C_Item and C_Item.GetItemIconByID, ids[j] or ids[1]) or "Interface\\Icons\\INV_Misc_QuestionMark")
-      tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-      tex:SetSize(g.iconSize, g.iconSize)
-      tex:ClearAllPoints()
-      tex:SetPoint("TOPLEFT", p.canvas, "TOPLEFT", spot.x, -spot.y)
-      p.icons[#p.icons + 1] = tex
-      nIcon = nIcon + 1
-    end
-    if place.time and SAMPLE_TIMES[i] ~= "" then
-      local text = Take(p.textPool, function() return W.Text(p.canvas, "GameFontHighlightSmall", "") end)
-      text:SetText(SAMPLE_TIMES[i])
-      text:SetSize(place.time.w, place.time.h)
-      text:SetJustifyH(place.time.align)
-      text:ClearAllPoints()
-      text:SetPoint("TOPLEFT", p.canvas, "TOPLEFT", place.time.x, -place.time.y)
-      nText = nText + 1
-    end
-  end
-  return nIcon, nMark, nText
-end
-
-local function BuildLayout(panel)
-  local L = ns.L
-  panel.checks, panel.cards = {}, {}
-  local cardW = math.floor((WIDTH - 26 - 2 * 8) / 3)
-  for i, key in ipairs(ns.Layout.LIST) do
-    local card = ns.CreateFrame("Button", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
-    card.layout = key
-    card:SetSize(cardW, CARD_H)
-    card:SetPoint("TOPLEFT", (i - 1) * (cardW + 8), 0)
-    if card.SetBackdrop then
-      card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-      card:SetBackdropColor(0.08, 0.07, 0.05, 0.95)
-    end
-    card.mark = card:CreateTexture(nil, "OVERLAY")
-    card.mark:SetSize(16, 16)
-    card.mark:SetPoint("TOPLEFT", 8, -8)
-    card.mark:SetTexture(W.ICON_YES)
-    card.title = W.Text(card, "GameFontNormal", L["LAYOUT_" .. key])
-    card.title:SetPoint("TOPLEFT", 28, -9)
-    card.text = W.Text(card, "GameFontHighlightSmall", L["LAYOUT_TEXT_" .. key])
-    card.text:SetPoint("TOPLEFT", 10, -30)
-    card.text:SetWidth(cardW - 20)
-    card.text:SetJustifyH("LEFT")
-    card.box = ns.CreateFrame("Frame", nil, card)
-    card.box:SetPoint("BOTTOMLEFT", 6, 6)
-    card.box:SetPoint("BOTTOMRIGHT", -6, 6)
-    card.box:SetHeight(PREVIEW_H)
-    card.box:SetWidth(cardW - 12)
-    local canvas = ns.CreateFrame("Frame", nil, card.box)
-    local ground = canvas:CreateTexture(nil, "BACKGROUND")
-    ground:SetAllPoints(canvas)
-    card.preview = { canvas = canvas, ground = ground, icons = {},
-      iconPool = { free = {}, used = {} }, markPool = { free = {}, used = {} }, textPool = { free = {}, used = {} } }
-    card:SetScript("OnClick", function(self)
-      UI.SetLayout(self.layout)
-      panel:Refresh()
-    end)
-    panel.cards[i] = card
-  end
-
-  local function Rerender()
-    Refresh()
-    for _, card in ipairs(panel.cards) do DrawPreview(card) end
-  end
-
-  -- every layout
-  local allHead = W.Text(panel, "GameFontNormal", L.OPT_ALL_LAYOUTS)
-  allHead:SetPoint("TOPLEFT", 8, -(CARD_H + 16))
-  panel.ScaleLabel = W.Text(panel, "GameFontHighlightSmall", "")
-  panel.ScaleLabel:SetPoint("TOPLEFT", allHead, "BOTTOMLEFT", 0, -14)
-  panel.ScaleLabel:SetWidth(150)
-  panel.ScaleLabel:SetJustifyH("LEFT")
-  panel.Scale = W.Slider(panel, 200, 0.6, 1.6, 0.05, function(value)
-    value = math.floor(value * 100 + 0.5) / 100 -- (the slider's steps add up to 1.2000000000000002)
-    ns.Char().scale = value
-    panel.ScaleLabel:SetText(L.OPT_SCALE:format(math.floor(value * 100 + 0.5)))
-    UI.SetScale(value)
-  end)
-  panel.Scale:SetPoint("LEFT", panel.ScaleLabel, "RIGHT", 10, 0)
-  panel.OpacityLabel = W.Text(panel, "GameFontHighlightSmall", "")
-  panel.OpacityLabel:SetPoint("TOPLEFT", panel.ScaleLabel, "BOTTOMLEFT", 0, -16)
-  panel.OpacityLabel:SetWidth(150)
-  panel.OpacityLabel:SetJustifyH("LEFT")
-  panel.Opacity = W.Slider(panel, 200, 0, 100, 5, function(value)
-    ns.Char().bgAlpha = value
-    panel.OpacityLabel:SetText(L.OPT_OPACITY:format(value))
-    UI.ApplyLook()
-    for _, card in ipairs(panel.cards) do DrawPreview(card) end
-  end)
-  panel.Opacity:SetPoint("LEFT", panel.OpacityLabel, "RIGHT", 10, 0)
-  panel.Border = Check(panel, L.OPT_BORDER, function() return ns.Char().border ~= false end,
-    function(on)
-      ns.Char().border = OffOrNil(on)
-      UI.ApplyLook()
-    end)
-  panel.Border:SetPoint("TOPLEFT", panel.OpacityLabel, "BOTTOMLEFT", -4, -10)
-  panel.checks[#panel.checks + 1] = panel.Border
-
-  -- the layout in use
-  panel.OwnHead = W.Text(panel, "GameFontNormal", "")
-  panel.OwnHead:SetPoint("TOPLEFT", panel.Border, "BOTTOMLEFT", 4, -14)
-  panel.IconLabel = W.Text(panel, "GameFontHighlightSmall", "")
-  panel.IconLabel:SetPoint("TOPLEFT", panel.OwnHead, "BOTTOMLEFT", 0, -14)
-  panel.IconLabel:SetWidth(150)
-  panel.IconLabel:SetJustifyH("LEFT")
-  panel.IconSize = W.Slider(panel, 200, ns.Layout.MIN_ICON, ns.Layout.MAX_ICON, 1, function(value)
-    UI.LayoutOpts(UI.CurrentLayout(), true).iconSize = value
-    panel.IconLabel:SetText(L.OPT_ICON_SIZE:format(value))
-    Rerender()
-  end)
-  panel.IconSize:SetPoint("LEFT", panel.IconLabel, "RIGHT", 10, 0)
-  panel.Labels = Check(panel, L.OPT_LABELS, function() return UI.LayoutOpts("full").labels ~= false end,
-    function(on) UI.LayoutOpts("full", true).labels = OffOrNil(on) end)
-  panel.Labels:SetPoint("TOPLEFT", panel.IconLabel, "BOTTOMLEFT", -4, -10)
-  panel.Time = Check(panel, L.OPT_TIME, function() return UI.LayoutOpts(UI.CurrentLayout()).time ~= false end,
-    function(on) UI.LayoutOpts(UI.CurrentLayout(), true).time = OffOrNil(on) end)
-  panel.Time:SetPoint("TOPLEFT", panel.IconLabel, "BOTTOMLEFT", -4, -10)
-  for _, check in ipairs({ panel.Labels, panel.Time }) do
-    panel.checks[#panel.checks + 1] = check
-    check:HookScript("OnClick", function() for _, card in ipairs(panel.cards) do DrawPreview(card) end end)
-  end
-
-  function panel:Refresh()
-    local char, current = ns.Char(), UI.CurrentLayout()
-    for _, card in ipairs(self.cards) do
-      local on = card.layout == current
-      if card.SetBackdropBorderColor then card:SetBackdropBorderColor(on and 1 or 0.35, on and 0.82 or 0.35, on and 0 or 0.35, 1) end
-      card.mark:SetShown(on)
-      DrawPreview(card)
-    end
-    local scale = tonumber(char.scale) or 1
-    self.Scale:Set(scale)
-    self.ScaleLabel:SetText(L.OPT_SCALE:format(math.floor(scale * 100 + 0.5)))
-    local alpha = tonumber(char.bgAlpha) or 95
-    self.Opacity:Set(alpha)
-    self.OpacityLabel:SetText(L.OPT_OPACITY:format(alpha))
-    self.OwnHead:SetText(L.OPT_LAYOUT_OWN:format(L["LAYOUT_" .. current]))
-    local size = UI.LayoutOpts(current).iconSize or ns.Layout.DEFAULT_ICON[current]
-    self.IconSize:Set(size)
-    self.IconLabel:SetText(L.OPT_ICON_SIZE:format(size))
-    self.Labels:SetShown(current == "full")
-    self.Labels.Label:SetShown(current == "full")
-    self.Time:SetShown(current ~= "full")
-    self.Time.Label:SetShown(current ~= "full")
-    Sync(self)
-  end
-end
-
 local function BuildFaq(panel)
   local text = W.Text(panel, "GameFontHighlight", ns.L.FAQ_TEXT)
   text:SetPoint("TOPLEFT", 8, -10)
@@ -545,7 +330,7 @@ local function Build()
   body:SetPoint("BOTTOMRIGHT", -12, 12)
   options.Panels = {}
   local tabs = {}
-  for i, def in ipairs({ { "general", L.OPT_GENERAL, BuildGeneral }, { "layout", L.OPT_LAYOUT, BuildLayout },
+  for i, def in ipairs({ { "general", L.OPT_GENERAL, BuildGeneral },
     { "rows", L.OPT_ROWS, BuildRows },
     { "faq", L.OPT_FAQ, BuildFaq } }) do
     local panel = ns.CreateFrame("Frame", nil, body)
@@ -596,6 +381,27 @@ local function Build()
     end
   end
   options:HookScript("OnShow", function(self) self:Select(self.selected or "general") end)
+end
+
+-- Forgets the order, hidden and added items of every spec (after a question)
+function UI.ResetAllCustom()
+  local function Reset()
+    ns.Account().custom = nil
+    Refresh()
+    ns.Print(ns.L.OPT_RESET_CUSTOM_DONE)
+  end
+  local popups = rawget(_G, "StaticPopupDialogs")
+  local show = rawget(_G, "StaticPopup_Show")
+  if type(popups) == "table" and show then
+    popups.BUFFY_RESET_CUSTOM = popups.BUFFY_RESET_CUSTOM or {
+      text = ns.L.OPT_RESET_CUSTOM_ASK, button1 = rawget(_G, "YES") or "Yes", button2 = rawget(_G, "NO") or "No",
+      timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+    }
+    popups.BUFFY_RESET_CUSTOM.OnAccept = Reset
+    show("BUFFY_RESET_CUSTOM")
+  else
+    Reset()
+  end
 end
 
 function UI.ShowOptions(key)

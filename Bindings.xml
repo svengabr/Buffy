@@ -1,5 +1,3 @@
 <Bindings>
-  <Binding name="BUFFY_TOGGLE" header="BUFFY" category="ADDONS">
-    BuffyBindingToggle()
-  </Binding>
+  <Binding name="CLICK BuffyCharacterButton:LeftButton" header="BUFFY" category="ADDONS"/>
 </Bindings>

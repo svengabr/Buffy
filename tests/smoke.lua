@@ -1,5 +1,5 @@
 -- Load smoke test: every TOC file in order against the stub client, the start-up events, the board for every
--- spec in both views, a refresh in combat; fails on any Lua error (also those sent to geterrorhandler)
+-- spec, plain and in edit mode, a refresh in combat; fails on any Lua error (also those sent to geterrorhandler)
 local T = ...
 
 local MAKE = dofile(T.testsDir .. "/wow.lua")
@@ -54,7 +54,7 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
-  T.it("opens the board for every spec in both views", function()
+  T.it("opens the board for every spec, plain and in edit mode", function()
     local world = Started({ gear = { [16] = 1, [17] = 2, [18] = 3 }, items = {
       [1] = { classID = 2, subclassID = 15 }, [2] = { classID = 2, subclassID = 7 }, [3] = { classID = 2, subclassID = 2 } },
       bags = { [13510] = 1, [13452] = 2, [12404] = 5, [9421] = 1 } })
@@ -63,13 +63,14 @@ T.describe("Smoke", function()
     for key, spec in pairs(world.ns.Data.SPECS) do
       world.game.class = spec.class
       char.forcedSpec = key
-      for _, layout in ipairs({ "full", "column", "bar" }) do
-        char.layout = layout
+      for _, edit in ipairs({ false, true }) do
         world.ns.Events.SpecChanged()
         world.ns.Events.Show("manual")
         world.RunTimers()
         T.eq(world.ns.Events.CurrentSpec(), key)
         T.truthy(world.ns.UI.IsShown(), key .. " not shown")
+        world.ns.UI.SetEditing(edit)
+        T.eq(world.ns.UI.Editing(), edit)
         world.ns.Events.Hide("manual")
       end
     end
@@ -219,56 +220,30 @@ T.describe("Smoke", function()
     local world = Started({ auras = { { name = "Flask of the Titans", spellId = 17626, expirationTime = 4600 } } })
     local slash = world.env.SlashCmdList.BUFFY
     T.truthy(slash, "no /buffy")
-    for _, msg in ipairs({ "", "", "options", "reset", "debug", "scan", "help", "nonsense" }) do slash(msg) end
+    for _, msg in ipairs({ "", "", "options", "debug", "scan", "help", "nonsense" }) do slash(msg) end
     world.RunTimers()
     T.eq(world.errors, {})
     T.eq(world.env.SLASH_BUFFY1, "/buffy")
     T.eq(world.env.SLASH_BUFFY2, "/bfy")
   end)
 
-  T.it("toggles the board from the minimap button and the key binding", function()
+  T.it("toggles the board from /buffy", function()
     local world = Started()
-    world.ns.Minimap.button:GetScript("OnClick")(world.ns.Minimap.button, "LeftButton")
+    world.env.SlashCmdList.BUFFY("")
     T.eq(world.ns.UI.IsShown(), true)
-    world.env.BuffyBindingToggle()
+    world.env.SlashCmdList.BUFFY("")
     T.eq(world.ns.UI.IsShown(), false)
-    world.ns.Minimap.button:GetScript("OnClick")(world.ns.Minimap.button, "RightButton")
-    T.truthy(world.ns.UI.Options():IsShown())
     T.eq(world.errors, {})
   end)
 
-  T.it("keeps the minimap button hidden when the player hid it", function()
+  T.it("has no minimap button any more and forgets its settings", function()
     local world = MAKE(T, {})
-    world.env.BuffyDB = { minimap = { hide = true } }
+    world.env.BuffyDB = { minimap = { hide = true, angle = 200 }, language = "deDE" }
     world.Fire("ADDON_LOADED", "Buffy")
-    T.eq(world.ns.Minimap.button:IsShown(), false)
+    T.eq(world.env.BuffyMinimapButton, nil)
+    T.eq(world.env.BuffyDB.minimap, nil)
+    T.eq(world.env.BuffyDB.language, "deDE")
     T.eq(world.errors, {})
-  end)
-
-  T.it("keeps the scale slider off the board in combat and applies it after", function()
-    local world = Started({ bags = { [13510] = 1 } })
-    world.ns.Events.Show("manual")
-    world.RunTimers()
-    world.ns.UI.ShowOptions("layout")
-    world.game.combat = true
-    local slider = world.ns.UI.Options().Panels.layout.Scale
-    slider:GetScript("OnValueChanged")(slider, 1.2)
-    T.eq(world.errors, {})
-    T.eq(world.env.BuffyCharDB.scale, 1.2)
-    world.game.combat = false
-    world.Fire("PLAYER_REGEN_ENABLED")
-    world.RunTimers()
-    T.eq(world.ns.UI.frame._scale, 1.2)
-    T.eq(world.errors, {})
-  end)
-
-  T.it("does not stop a drag of the board in combat", function()
-    local world = Started({ bags = { [13510] = 1 } })
-    world.ns.Events.Show("manual")
-    world.RunTimers()
-    world.game.combat = true
-    local ok, err = pcall(world.ns.UI.frame:GetScript("OnDragStop"), world.ns.UI.frame)
-    T.truthy(ok, tostring(err))
   end)
 
   T.it("asks the client for the food items at login, so the buff can be told by the dish name", function()
@@ -327,46 +302,292 @@ T.describe("Smoke", function()
     T.eq(world.searches, {})
   end)
 
-  local function CompactWorld()
-    local world = Started({ bags = { [13510] = 1, [13452] = 2 }, auras = {
-      { name = "Flask of the Titans", spellId = 17626, expirationTime = 1000 + 3600 } } })
-    world.env.BuffyCharDB.layout = "column"
-    world.ns.Events.Show("manual")
+  local function CellOf(world, id)
+    for _, cell in ipairs(world.ns.UI.Cells()) do
+      if cell.cell and cell.cell.id == id and cell:IsShown() and cell:GetParent():IsShown() then return cell end
+    end
+  end
+
+  local function Ids(world, rowKey)
+    for _, r in ipairs(world.ns.UI.Rows()) do
+      if r:IsShown() and r.row and r.row.key == rowKey then
+        local ids = {}
+        for j, cell in ipairs(r.row.cells) do ids[j] = cell.id end
+        return ids, r
+      end
+    end
+  end
+
+  -- the player opens the character window (C): the board comes with it
+  local function Open(game)
+    local world = Started(game)
+    world.env.CharacterFrame:Show()
     world.RunTimers()
     return world
   end
 
-  local function CellOf(world, id)
-    for _, cell in ipairs(world.ns.UI.Cells()) do
-      if cell:GetAttribute("item1") == "item:" .. id and cell:IsShown() then return cell end
-    end
-  end
-
-  T.it("shows the compact view as a column of status, icon and time left beside it", function()
-    local world = CompactWorld()
-    local flask = CellOf(world, 13510)
-    T.truthy(flask, "no flask icon")
-    T.eq(flask._w, 32)
-    T.eq(flask:GetParent().timer:GetText(), "1h 0m")
-    T.eq(CellOf(world, 13452):GetParent().timer:GetText(), "")
+  T.it("shows the time left, in bags and missing in the right column", function()
+    local world = Open({ bags = { [13452] = 2 }, auras = {
+      { name = "Flask of the Titans", spellId = 17626, expirationTime = 1000 + 3600 } } })
+    local flask = CellOf(world, 13510):GetParent()
+    T.eq(flask.timer:GetText(), "1h 0m")
+    T.eq(CellOf(world, 13452):GetParent().tag:GetText(), world.ns.L.TAG_BAGS)
+    T.eq(CellOf(world, 12451):GetParent().tag:GetText(), world.ns.L.TAG_MISSING)
     T.eq(world.errors, {})
-  end)
-
-  T.it("keeps the time left next to the icons in the full view", function()
-    local world = CompactWorld()
-    world.env.BuffyCharDB.layout = "full"
-    world.ns.Events.Refresh()
-    world.RunTimers()
-    T.truthy(world.ns.UI.frame._w >= 220)
   end)
 
   T.it("opens the options from the cog on the board", function()
-    local world = CompactWorld()
+    local world = Open()
     local cog = world.ns.UI.cog
-    T.truthy(cog, "no cog")
     cog:GetScript("OnClick")(cog, "LeftButton")
     T.truthy(world.ns.UI.Options() and world.ns.UI.Options():IsShown(), "options not open")
     T.eq(world.errors, {})
+  end)
+
+  T.it("docks right of the character window's side tabs and fills its height", function()
+    local world = Open()
+    local board, host = world.ns.UI.frame, world.env.CharacterFrame
+    T.eq(host:IsShown(), true)
+    local point = board._points[#board._points]
+    T.eq({ point[1], point[2], point[3] }, { "TOPLEFT", host, "TOPRIGHT" })
+    T.truthy(point[4] > 0, "not right of the side tabs")
+    T.eq(board._h, 520)
+  end)
+
+  T.it("folds into a handle and opens again, remembered across the character window", function()
+    local world = Open()
+    local ui = world.ns.UI
+    ui.SetFolded(true)
+    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.folded }, { false, true, true })
+    world.env.CharacterFrame:Hide()
+    T.eq(ui.HandleShown(), false)
+    world.env.CharacterFrame:Show()
+    T.eq({ ui.IsShown(), ui.HandleShown() }, { false, true })
+    ui.handle:GetScript("OnClick")(ui.handle)
+    T.eq({ ui.IsShown(), ui.HandleShown(), world.env.BuffyCharDB.folded }, { true, false, nil })
+    T.eq(world.errors, {})
+  end)
+
+  T.it("draws the board when it is unfolded, and keeps the handle's count current while folded", function()
+    local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
+    world.env.BuffyCharDB = { folded = true }
+    world.Fire("ADDON_LOADED", "Buffy")
+    world.Fire("PLAYER_LOGIN")
+    world.Fire("PLAYER_ENTERING_WORLD")
+    world.RunTimers()
+    world.env.CharacterFrame:Show()
+    world.RunTimers()
+    local ui = world.ns.UI
+    T.truthy(ui.handle.count:GetText() and ui.handle.count:GetText() ~= "", "no count on the handle")
+    ui.handle:GetScript("OnClick")(ui.handle)
+    T.eq(ui.IsShown(), true)
+    T.truthy(CellOf(world, 13510), "the board is empty after unfolding")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("drops a drag that is under way when edit mode ends", function()
+    local world = Open()
+    world.ns.UI.SetEditing(true)
+    local first = CellOf(world, Ids(world, "STRENGTH")[1])
+    first:GetScript("OnDragStart")(first)
+    world.env.CharacterFrame:Hide()
+    T.eq(world.ns.UI.Dragging(), false)
+    first:GetScript("OnDragStop")(first)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("hooks the shift-click of the chat utility, not only its old name", function()
+    local world = MAKE(T, {})
+    local hooked = {}
+    world.env.ChatFrameUtil = { InsertLink = function() return false end }
+    world.env.hooksecurefunc = function(a, b)
+      hooked[#hooked + 1] = type(a) == "table" and b or a
+    end
+    world.Fire("ADDON_LOADED", "Buffy")
+    world.ns.Custom.Add(world.ns.UI.CustomDB(), "WARRIOR_ARMS", "FLASK", 99001)
+    world.env.CharacterFrame:Show()
+    world.ns.UI.SetEditing(true)
+    for _, r in ipairs(world.ns.UI.Rows()) do
+      if r.row and r.row.key == "FLASK" then r.add:GetScript("OnClick")(r.add) end
+    end
+    local found = false
+    for _, name in ipairs(hooked) do if name == "InsertLink" then found = true end end
+    T.truthy(found, "ChatFrameUtil.InsertLink not hooked")
+  end)
+
+  T.it("never opens or closes the character window itself, its scripts would run tainted", function()
+    local world = Started()
+    local calls = 0
+    for _, name in ipairs({ "ToggleCharacter", "ShowUIPanel", "HideUIPanel" }) do
+      world.env[name] = function() calls = calls + 1 end
+    end
+    world.env.SlashCmdList.BUFFY("")
+    T.eq(world.ns.UI.IsShown(), true)
+    T.eq(world.env.CharacterFrame:IsShown(), false)
+    world.Fire("PLAYER_REGEN_DISABLED")
+    world.env.SlashCmdList.BUFFY("")
+    world.Fire("READY_CHECK")
+    world.game.instance = "raid"
+    world.Fire("ZONE_CHANGED_NEW_AREA")
+    world.ns.Events.Toggle()
+    T.eq(calls, 0)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("binds a key to a secure click on the game's character button", function()
+    local world = MAKE(T, {})
+    world.env.CharacterMicroButton = world.env.CreateFrame("Button", "CharacterMicroButton")
+    world.Fire("ADDON_LOADED", "Buffy")
+    local button = world.env.BuffyCharacterButton
+    T.eq({ button:GetAttribute("type"), button:GetAttribute("clickbutton") }, { "click", world.env.CharacterMicroButton })
+    T.truthy(T.readFile(T.addonDir .. "/Bindings.xml"):find("CLICK BuffyCharacterButton:LeftButton", 1, true))
+    T.eq(world.env["BINDING_NAME_CLICK BuffyCharacterButton:LeftButton"], world.ns.L.BINDING_TOGGLE)
+  end)
+
+  T.it("opens a folded board when asked for by name", function()
+    local world = Open()
+    world.ns.UI.SetFolded(true)
+    world.ns.Events.Toggle()
+    T.eq(world.ns.UI.IsShown(), true)
+  end)
+
+  T.it("hides the panel and its handle on the pull, and does not touch it in combat", function()
+    local world = Open()
+    world.Fire("PLAYER_REGEN_DISABLED")
+    world.game.combat = true
+    T.eq(world.ns.UI.IsShown(), false)
+    world.Fire("UNIT_AURA", "player")
+    world.RunTimers()
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq(world.ns.UI.IsShown(), true)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("lets go of the character window when it hides, and never touches the panel in combat", function()
+    local world = Open()
+    local board, host = world.ns.UI.frame, world.env.CharacterFrame
+    world.Fire("PLAYER_REGEN_DISABLED")
+    world.game.combat = true
+    T.truthy(board._points[1][2] ~= host, "still anchored to the character window in combat")
+    host:Hide()
+    host:Show()
+    T.eq(world.errors, {})
+    T.eq(world.ns.UI.IsShown(), false)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.ns.UI.IsShown(), true)
+    T.eq(board._points[1][2], host)
+  end)
+
+  T.it("turns item use off in edit mode and on again after it", function()
+    local world = Open({ bags = { [13510] = 1 } })
+    world.ns.UI.SetEditing(true)
+    local flask = CellOf(world, 13510)
+    T.eq(flask:GetAttribute("type1"), nil)
+    T.eq(flask.count:GetText(), "")
+    T.eq(flask.remove:IsShown(), false)
+    flask:GetScript("OnEnter")(flask)
+    T.eq(flask.remove:IsShown(), true)
+    flask:GetScript("OnLeave")(flask)
+    T.eq(flask.remove:IsShown(), false)
+    world.ns.UI.SetEditing(false)
+    T.eq(CellOf(world, 13510):GetAttribute("type1"), "item")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("does not start edit mode in combat and ends it when the board closes", function()
+    local world = Open()
+    world.game.combat = true
+    world.ns.UI.SetEditing(true)
+    T.eq(world.ns.UI.Editing(), false)
+    world.game.combat = false
+    world.ns.UI.SetEditing(true)
+    world.ns.Events.Hide("manual")
+    T.eq(world.ns.UI.Editing(), false)
+  end)
+
+  T.it("sorts an icon to the front by dragging it, for every character of the account", function()
+    local world = Open()
+    world.ns.UI.SetEditing(true)
+    local before = Ids(world, "STRENGTH")
+    local second = CellOf(world, before[2])
+    world.env.GetCursorPosition = function() return 0, 0 end
+    second:GetScript("OnDragStart")(second)
+    second:GetScript("OnDragStop")(second)
+    world.RunTimers()
+    local after = Ids(world, "STRENGTH")
+    T.eq({ after[1], after[2] }, { before[2], before[1] })
+    T.eq(world.env.BuffyDB.custom.WARRIOR_ARMS.STRENGTH.order[1], before[2])
+    T.eq(world.errors, {})
+  end)
+
+  T.it("hides an icon with its cross and keeps the last one of a row", function()
+    local world = Open()
+    world.ns.UI.SetEditing(true)
+    local before = Ids(world, "STRENGTH")
+    local first = CellOf(world, before[1])
+    first.remove:GetScript("OnClick")(first.remove)
+    world.RunTimers()
+    T.eq(Ids(world, "STRENGTH")[1], before[2])
+    local printed = {}
+    world.ns.Print = function(text) printed[#printed + 1] = text end
+    local _, row = Ids(world, "ENEMYDMG")
+    if row then
+      world.ns.UI.RemoveCell(row.cells[1])
+      T.eq(printed, { world.ns.L.EDIT_LAST })
+    end
+  end)
+
+  T.it("adds an item from the cursor onto the plus, marked as one's own", function()
+    local world = Open({ gear = { [16] = 1 }, items = { [1] = { classID = 2, subclassID = 7 } } })
+    world.ns.UI.SetEditing(true)
+    local _, row = Ids(world, "FLASK")
+    local cleared = false
+    world.env.GetCursorInfo = function() return "item", 99001 end
+    world.env.ClearCursor = function() cleared = true end
+    row.add:GetScript("OnReceiveDrag")(row.add)
+    world.RunTimers()
+    local ids = Ids(world, "FLASK")
+    T.eq(ids[#ids], 99001)
+    T.truthy(cleared, "cursor not cleared")
+    T.eq(CellOf(world, 99001).own:IsShown(), true)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("refuses a known item in the wrong row and names the right one", function()
+    local world = Open()
+    world.ns.UI.SetEditing(true)
+    local printed = {}
+    world.ns.Print = function(text) printed[#printed + 1] = text end
+    T.eq(world.ns.UI.AddItem("FLASK", 9206), false)
+    T.eq(#printed, 1)
+  end)
+
+  T.it("finds a carried consumable by name behind the plus, the bags first", function()
+    local world = Open({ gear = { [16] = 1 }, items = { [1] = { classID = 2, subclassID = 7 }, [18262] = { classID = 0 },
+      [77] = { classID = 0 } }, names = { [18262] = "Elemental Sharpening Stone", [12404] = "Dense Sharpening Stone",
+      [77] = "Elemental Something" }, bags = { [18262] = 3 } })
+    world.env.C_Container.GetContainerNumSlots = function(bag) return bag == 0 and 2 or 0 end
+    world.env.C_Container.GetContainerItemID = function(_, slot) return slot == 1 and 18262 or 77 end
+    world.ns.UI.SetEditing(true)
+    world.ns.Custom.Remove(world.env.BuffyDB.custom or {}, "WARRIOR_ARMS", "WEAPON_MH", 18262)
+    local list = world.ns.UI.PickerItems("WEAPON_MH", "elemental")
+    T.truthy(#list >= 1)
+    local _, row = Ids(world, "WEAPON_MH")
+    row.add:GetScript("OnClick")(row.add)
+    T.truthy(world.ns.UI.Picker():IsShown(), "no search")
+    world.ns.UI.SetEditing(false)
+    T.eq(world.ns.UI.Picker():IsShown(), false)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("forgets old settings of the free-floating board", function()
+    local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
+    world.env.BuffyCharDB = { compact = true, layout = "bar", point = { "CENTER" }, scale = 1.2, locked = true, optional = { SCROLL = true } }
+    world.Fire("ADDON_LOADED", "Buffy")
+    T.eq(world.env.BuffyCharDB, { optional = { SCROLL = true } })
   end)
 
   T.it("shows no status mark on a stock row with something carried, a red cross without", function()
@@ -382,96 +603,6 @@ T.describe("Smoke", function()
     T.eq(potion.status:IsShown(), false)
     T.eq(rune.status:IsShown(), true)
     T.eq(rune.status._texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
-  end)
-
-  T.it("turns the old compact setting into the column layout", function()
-    local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
-    world.env.BuffyCharDB = { compact = true }
-    world.Fire("ADDON_LOADED", "Buffy")
-    world.Fire("PLAYER_ENTERING_WORLD")
-    world.RunTimers()
-    T.eq(world.env.BuffyCharDB.layout, "column")
-    T.eq(world.env.BuffyCharDB.compact, nil)
-  end)
-
-  local function LayoutWorld()
-    local world = Started({ bags = { [13510] = 1, [13452] = 2, [9421] = 1 } })
-    world.ns.Events.Show("manual")
-    world.RunTimers()
-    world.ns.UI.ShowOptions("layout")
-    return world, world.ns.UI.Options().Panels.layout
-  end
-
-  T.it("offers three layout cards and switches the board on a click", function()
-    local world, panel = LayoutWorld()
-    T.eq(#panel.cards, 3)
-    local bar = panel.cards[3]
-    T.eq(bar.layout, "bar")
-    bar:GetScript("OnClick")(bar)
-    world.RunTimers()
-    T.eq(world.env.BuffyCharDB.layout, "bar")
-    T.truthy(world.ns.UI.frame._w > world.ns.UI.frame._h, "the bar is not wider than high")
-    T.eq(world.errors, {})
-  end)
-
-  T.it("draws a preview of every layout without secure buttons", function()
-    local world, panel = LayoutWorld()
-    for _, card in ipairs(panel.cards) do
-      T.truthy(card.preview and #card.preview.icons > 0, card.layout .. " preview has no icons")
-      for _, icon in ipairs(card.preview.icons) do T.eq(rawget(icon, "_protected"), nil) end
-    end
-  end)
-
-  T.it("sets the background opacity and the border", function()
-    local world, panel = LayoutWorld()
-    panel.Opacity:GetScript("OnValueChanged")(panel.Opacity, 30)
-    T.eq(world.env.BuffyCharDB.bgAlpha, 30)
-    T.eq(world.ns.UI.frame._backdrop[4], 0.3)
-    panel.Border:SetChecked(false)
-    panel.Border:GetScript("OnClick")(panel.Border)
-    T.eq(world.env.BuffyCharDB.border, false)
-    T.eq(world.ns.UI.frame._border[4], 0)
-  end)
-
-  T.it("keeps names, time and icon size per layout", function()
-    local world, panel = LayoutWorld()
-    panel.IconSize:GetScript("OnValueChanged")(panel.IconSize, 40)
-    panel.Labels:SetChecked(false)
-    panel.Labels:GetScript("OnClick")(panel.Labels)
-    world.RunTimers()
-    local opts = world.env.BuffyCharDB.layoutOpts
-    T.eq(opts.full.iconSize, 40)
-    T.eq(opts.full.labels, false)
-    T.eq(opts.column, nil)
-    local flask
-    for _, cell in ipairs(world.ns.UI.Cells()) do
-      if cell:GetAttribute("item1") == "item:13510" and cell:IsShown() then flask = cell end
-    end
-    T.eq(flask._w, 40)
-  end)
-
-  T.it("switches the layout in combat only after the fight", function()
-    local world, panel = LayoutWorld()
-    world.game.combat = true
-    panel.cards[2]:GetScript("OnClick")(panel.cards[2])
-    world.RunTimers()
-    T.eq(world.errors, {})
-    T.eq(world.env.BuffyCharDB.layout, "column")
-    world.game.combat = false
-    world.Fire("PLAYER_REGEN_ENABLED")
-    world.RunTimers()
-    T.eq(world.errors, {})
-    T.truthy(world.ns.UI.frame._w < 200, "the column did not come after the fight")
-  end)
-
-  T.it("toggles with the arrow between the full view and the last small layout", function()
-    local world = LayoutWorld()
-    world.env.BuffyCharDB.layout = "bar"
-    world.env.BuffyCharDB.smallLayout = "bar"
-    world.ns.UI.ToggleLayout()
-    T.eq(world.env.BuffyCharDB.layout, "full")
-    world.ns.UI.ToggleLayout()
-    T.eq(world.env.BuffyCharDB.layout, "bar")
   end)
 
   T.it("turns the ready check showing off and on again", function()

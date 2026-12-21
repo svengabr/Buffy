@@ -57,7 +57,7 @@ function ns.CreateFrame(kind, name, parent, template, id)
   return frame
 end
 
--- The saved settings: per character (almost everything) and per account (language, minimap button)
+-- The saved settings: per character (almost everything) and per account (language, own changes of the rows)
 function ns.Char()
   local db = rawget(_G, "BuffyCharDB")
   if type(db) ~= "table" then

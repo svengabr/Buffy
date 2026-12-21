@@ -79,7 +79,6 @@ end
 
 local COMMANDS = {
   options = function() ns.UI.ToggleOptions() end,
-  reset = function() ns.UI.ResetPosition() end,
   debug = Debug,
   scan = Scan,
   shots = function() ns.Shots.Run() end,
@@ -103,8 +102,23 @@ SlashCmdList.BUFFY = function(msg)
   end
 end
 
--- Key binding (Bindings.xml)
+-- Key binding (Bindings.xml): a secure click on the game's character button, so the character frame opens as with
+-- C (Buffy's own code must not open it: its scripts would run tainted, Game/Events.lua), and the board with it
 BINDING_HEADER_BUFFY = "BuffY"
-function BuffyBindingToggle()
-  ns.Events.Toggle()
+local BINDING = "CLICK BuffyCharacterButton:LeftButton"
+local character = ns.CreateFrame("Button", "BuffyCharacterButton", UIParent, "SecureActionButtonTemplate")
+character:RegisterForClicks("AnyUp", "AnyDown")
+character:SetAttribute("type", "click")
+character:Hide()
+
+local function Bind()
+  rawset(_G, "BINDING_NAME_" .. BINDING, ns.L.BINDING_TOGGLE)
+  local micro = rawget(_G, "CharacterMicroButton")
+  if micro and not ns.Try(rawget(_G, "InCombatLockdown")) then character:SetAttribute("clickbutton", micro) end
+end
+Bind()
+local previous = ns.OnLoaded
+ns.OnLoaded = function()
+  if previous then previous() end
+  Bind()
 end

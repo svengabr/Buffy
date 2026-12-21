@@ -10,8 +10,7 @@ import numpy as np
 from PIL import Image, ImageChops
 
 # the order of Shots.STEPS in UI/Shots.lua
-NAMES = ["01-full", "02-column", "03-bar", "04-raid-20", "05-raid-40", "06-options-general", "07-options-layout",
-         "08-options-rows"]
+NAMES = ["01-board", "02-edit", "04-raid-20", "05-raid-40", "06-options-general", "08-options-rows"]
 MARGIN = 40
 GAP = 4  # seconds between two pictures of the same run, at most
 

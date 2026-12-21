@@ -85,7 +85,7 @@ T.describe("Board rows", function()
 
   T.it("keeps oils off the off hand", function()
     local row = RowOf(Build(State({ gear = { MH = "blade", OH = "blade" } }), "WARRIOR_FURY", {}), "WEAPON_OH")
-    T.eq(Ids(row), { 12404 })
+    T.eq(Ids(row), { 12404, 18262 })
   end)
 
   T.it("shows imbue scrolls only with a staff", function()
@@ -304,10 +304,10 @@ T.describe("Board rows", function()
   T.it("offers what the sims use and the guides leave out", function()
     local function Row(spec, key, gear) return Ids(RowOf(Build(State({ gear = gear }), spec, {}), key)) end
     local daggers = { MH = "blade", OH = "blade" }
-    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", daggers), { 12404 })
-    T.eq(Row("ROGUE_COMBAT", "WEAPON_OH", daggers), { 12404 })
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", daggers), { 12404, 18262 })
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_OH", daggers), { 12404, 18262 })
     T.eq(Row("ROGUE_COMBAT", "IMBUE_MH", daggers)[1], 8928)
-    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", { MH = "blunt" }), { 12643 })
+    T.eq(Row("ROGUE_COMBAT", "WEAPON_MH", { MH = "blunt" }), { 12643, 18262 })
     for _, key in ipairs({ "PHYSICAL", "SPELLPOWER", "SCHOOL_FIRE" }) do T.truthy(#Row("DRUID_CAT", key) > 0, key) end
     for _, spec in ipairs({ "DRUID_CAT", "WARRIOR_ARMS", "WARRIOR_FURY" }) do T.truthy(Has(Row(spec, "FLASK"), 274274), spec) end
     T.truthy(Has(Row("WARRIOR_PROT", "POTION"), 250943) and Has(Row("DRUID_BEAR", "POTION"), 250943))

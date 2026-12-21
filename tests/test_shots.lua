@@ -96,6 +96,35 @@ T.describe("Shots", function()
     T.eq(ns.RaidCheck.Size(), 40)
   end)
 
+  T.it("shows the board in its pictures with the character window open, and leaves it docked and folded as it was", function()
+    local world = Started()
+    local ns, seen = world.ns, 0
+    local host, parent = world.env.CharacterFrame, world.env.UIParent
+    host:Show()
+    ns.UI.SetFolded(true)
+    -- (as in the game: hiding the interface hides the character window in it)
+    local hide, show = parent.Hide, parent.Show
+    parent.Hide = function(self) hide(self) host:Hide() end
+    parent.Show = function(self) show(self) host:Show() end
+    world.env.Screenshot = function()
+      if ns.UI.IsShown() and ns.UI.frame:GetAlpha() == 1 then seen = seen + 1 end
+    end
+    Slash(world, "shots")
+    world.RunTimers()
+    T.eq(seen, 2)
+    T.eq({ ns.UI.IsShown(), ns.UI.HandleShown() }, { false, true })
+    T.eq(world.errors, {})
+  end)
+
+  T.it("lets go of the character window when combat stops it", function()
+    local world = Started()
+    world.env.CharacterFrame:Show()
+    Slash(world, "shots")
+    world.Fire("PLAYER_REGEN_DISABLED")
+    local point = world.ns.UI.frame._points[1]
+    T.truthy(world.ns.UI.IsShown() or point[2] ~= world.env.CharacterFrame, "hidden but still anchored")
+  end)
+
   T.it("stops at once when combat starts", function()
     local world = Started()
     Slash(world, "shots")

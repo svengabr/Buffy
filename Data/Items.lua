@@ -110,6 +110,7 @@ Item(8423, { { group = "BLASTED", spell = 10692 } }, { family = "INT" }) -- Cere
 Item(8424, { { group = "BLASTED", spell = 10693 } }, { family = "SPI" }) -- Gizzard Gum
 
 -- Oils and stones (one per weapon; oils only on the main hand or a two-hander)
+Item(18262, { { group = "WEAPON_MH" }, { group = "WEAPON_OH" } }, { family = "stone" }) -- Elemental Sharpening Stone
 Item(12404, { { group = "WEAPON_MH" }, { group = "WEAPON_OH" } }, { family = "stone", weapon = "blade" }) -- Dense Sharpening Stone
 Item(12643, { { group = "WEAPON_MH" }, { group = "WEAPON_OH" } }, { family = "stone", weapon = "blunt" }) -- Dense Weightstone
 Item(3824, { { group = "WEAPON_MH" } }, { family = "procoil", hands = { MH = true } }) -- Shadow Oil

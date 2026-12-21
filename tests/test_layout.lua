@@ -1,76 +1,122 @@
--- Core/Layout.lua: where the board puts each status mark, name, icon and time left, for the three layouts
+-- Core/Layout.lua: the panel beside the character frame. Rows in sections, spread over the frame's height with no
+-- scrolling; the row height and icon size follow the number of rows.
 local T = ...
 
 local ns = T.pureNs()
-local Compute = ns.Layout.Compute
+local Layout = ns.Layout
 
-local ROWS = { { count = 3 }, { count = 1 } }
+local function Rows(keys, count)
+  local rows = {}
+  for i, key in ipairs(keys) do rows[i] = { key = key, count = count or 2 } end
+  return rows
+end
+
+local BEAR = { "FLASK", "STRENGTH", "AGICRIT", "ATTACKPOWER", "HEALTHARMOR", "ENEMYDMG", "FOOD", "CHILI", "ALCOHOL",
+  "WEAPON_MH", "POTION", "RUNE" }
+
+local function Bottom(g)
+  local low = 0
+  for _, row in pairs(g.rows) do low = math.max(low, row.y + row.h) end
+  return low
+end
 
 T.describe("Layout", function()
-  T.it("lays out the full view: status, name, every icon, time left", function()
-    local g = Compute("full", ROWS, { iconSize = 30, labels = true, time = true })
-    T.eq(g.iconSize, 30)
-    T.eq(g.width, 10 * 2 + 16 + 4 + 132 + 3 * 34 + 44)
-    T.eq(g.height, 26 + 2 * 36 - 6 + 10)
-    local row2 = g.rows[2]
-    T.eq(row2.status, { x = 10, y = 62 + 7, size = 16 })
-    T.eq(row2.label, { x = 10 + 16 + 6, y = 62, w = 124, h = 30 })
-    T.eq(g.rows[1].cells, { { x = 162, y = 26 }, { x = 196, y = 26 }, { x = 230, y = 26 } })
-    T.eq(g.rows[1].time, { x = 162 + 3 * 34 + 2, y = 26, w = 44, h = 30, align = "LEFT", font = "small" })
+  T.it("sorts rows into sections: elixirs, food, weapon, extras, stock", function()
+    local g = Layout.Panel(Rows({ "FLASK", "BLASTED", "FOOD", "WEAPON_MH", "SCROLL", "POTION", "ALCOHOL" }), { height = 500 })
+    T.eq(g.order, { 1, 3, 7, 4, 2, 5, 6 })
+    local keys = {}
+    for i, section in ipairs(g.sections) do keys[i] = section.key end
+    T.eq(keys, { "ELIXIRS", "FOOD", "WEAPON", "EXTRA", "STOCK" })
   end)
 
-  T.it("drops the names and their room in the full view when names are off", function()
-    local g = Compute("full", ROWS, { iconSize = 30, labels = false, time = true })
-    T.eq(g.rows[1].label, nil)
-    T.eq(g.rows[1].cells[1].x, 30)
-    T.eq(g.width, 10 * 2 + 16 + 4 + 3 * 34 + 44)
+  T.it("leaves out sections without rows", function()
+    local g = Layout.Panel(Rows({ "FLASK", "POTION" }), { height = 500 })
+    T.eq(#g.sections, 2)
   end)
 
-  T.it("lays out the column: one icon per row, the time beside it in the larger font", function()
-    local g = Compute("column", ROWS, { iconSize = 32, time = true })
-    T.eq(#g.rows[1].cells, 1)
-    T.eq(g.rows[1].label, nil)
-    T.eq(g.width, 10 * 2 + 16 + 4 + 32 + 4 + 44)
-    T.eq(g.rows[2].time.font, "large")
-    T.eq(g.height, 26 + 2 * 38 - 6 + 10)
+  T.it("fills the frame's height with no row below the footer", function()
+    local g = Layout.Panel(Rows(BEAR), { height = 500 })
+    T.eq(g.height, 500)
+    T.truthy(Bottom(g) <= g.footer.y, "a row reaches into the footer")
+    T.eq(g.rowHeight, Layout.ROW_MAX)
   end)
 
-  T.it("narrows the column when the time is off", function()
-    local g = Compute("column", ROWS, { iconSize = 32, time = false })
-    T.eq(g.rows[1].time, nil)
-    T.eq(g.width, 10 * 2 + 16 + 4 + 32)
+  T.it("makes rows lower when there are many, never below the minimum", function()
+    local keys = {}
+    for i = 1, 16 do keys[i] = BEAR[(i - 1) % #BEAR + 1] end
+    local g12 = Layout.Panel(Rows(BEAR), { height = 420 })
+    local g16 = Layout.Panel(Rows(keys), { height = 420 })
+    T.truthy(g16.rowHeight < g12.rowHeight, "16 rows are not lower than 12")
+    T.eq(g16.height, 420)
+    T.truthy(Bottom(g16) <= g16.footer.y)
+    T.truthy(g16.icon <= g16.rowHeight - 2)
   end)
 
-  T.it("lays out the bar: icons side by side, status in the corner, time below", function()
-    local g = Compute("bar", { { count = 3 }, { count = 1 }, { count = 2 } }, { iconSize = 32, time = true })
-    T.eq(g.width, 6 * 2 + 3 * 32 + 2 * 6)
-    T.eq(g.height, 22 + 32 + 14 + 6)
-    T.eq(g.rows[2].cells, { { x = 6 + 38, y = 22 } })
-    T.eq(g.rows[2].status, { x = 6 + 38 - 4, y = 22 - 4, size = 14 })
-    T.eq(g.rows[2].time, { x = 6 + 38 - 6, y = 22 + 32 + 1, w = 44, h = 12, align = "CENTER", font = "small" })
+  T.it("grows past the frame instead of cutting rows off", function()
+    local keys = {}
+    for i = 1, 30 do keys[i] = "FLASK" end
+    local g = Layout.Panel(Rows(keys), { height = 300 })
+    T.eq(g.rowHeight, Layout.ROW_MIN)
+    T.truthy(g.height > 300)
+    T.truthy(Bottom(g) <= g.footer.y)
   end)
 
-  T.it("drops the time row of the bar when the time is off", function()
-    local g = Compute("bar", ROWS, { iconSize = 32, time = false })
-    T.eq(g.rows[1].time, nil)
-    T.eq(g.height, 22 + 32 + 6)
+  T.it("swaps the footer for the edit bar and adds a slot for a new item in edit mode", function()
+    local plain = Layout.Panel(Rows(BEAR, 2), { height = 500 })
+    local edit = Layout.Panel(Rows(BEAR, 2), { height = 500, edit = true })
+    T.truthy(edit.editBar ~= nil and plain.editBar == nil)
+    T.eq(#plain.rows[1].cells, 2)
+    T.truthy(edit.rows[1].add ~= nil and plain.rows[1].add == nil)
+    T.eq(edit.rows[1].time, nil)
+    T.truthy(edit.rows[1].add.x > edit.rows[1].cells[2].x)
+    local spacing = function(g) return g.rows[1].cells[2].x - g.rows[1].cells[1].x - g.icon end
+    T.truthy(spacing(edit) > spacing(plain), "no more room between the icons in edit mode")
+    T.truthy(Bottom(edit) <= edit.height)
   end)
 
-  T.it("keeps room for the cog and the arrow on a short bar", function()
-    T.truthy(Compute("bar", { { count = 1 } }, { iconSize = 24, time = true }).width >= 52)
+  T.it("keeps every icon of a row on one line, the panel wider for a long row", function()
+    local narrow = Layout.Panel(Rows({ "FLASK" }, 2), { height = 400 })
+    local wide = Layout.Panel(Rows({ "FLASK", "POTION" }, 9), { height = 400 })
+    T.eq(narrow.width, Layout.MIN_WIDTH)
+    T.truthy(wide.width > narrow.width)
+    local cells = wide.rows[2].cells
+    T.eq(cells[9].y, cells[1].y)
+    T.truthy(cells[9].x + wide.icon <= wide.rows[2].time.x, "icons run into the time")
   end)
 
-  T.it("keeps the icon size between 20 and 44 px, the layout's own size when none is set", function()
-    T.eq(Compute("full", ROWS, { iconSize = 99 }).iconSize, 44)
-    T.eq(Compute("bar", ROWS, { iconSize = 5 }).iconSize, 20)
-    T.eq(Compute("column", ROWS, {}).iconSize, 32)
-    T.eq(Compute("full", ROWS, {}).iconSize, 30)
+  T.it("makes the name column as wide as the longest name, within limits", function()
+    local short = Layout.Panel(Rows(BEAR), { height = 500 })
+    local long = Layout.Panel(Rows(BEAR), { height = 500, labelWidth = 120 })
+    local huge = Layout.Panel(Rows(BEAR), { height = 500, labelWidth = 900 })
+    T.eq(long.rows[1].label.w, 120)
+    T.eq(long.rows[1].cells[1].x - short.rows[1].cells[1].x, 120 - short.rows[1].label.w)
+    T.eq(huge.rows[1].label.w, Layout.LABEL_MAX)
+    T.truthy(long.width >= short.width)
   end)
 
-  T.it("takes an unknown layout for the full view and copes with no rows", function()
-    T.eq(Compute("nope", ROWS, {}).layout, "full")
-    local g = Compute("bar", {}, {})
-    T.eq(g.rows, {})
-    T.truthy(g.width > 0 and g.height > 0)
+  T.it("centres status, name, icons and time in each row", function()
+    local g = Layout.Panel(Rows(BEAR), { height = 500 })
+    local row = g.rows[1]
+    T.eq(row.cells[1].y, row.y + (row.h - g.icon) / 2)
+    T.eq(row.label.y, row.y)
+    T.eq(row.label.h, row.h)
+    T.eq(row.status.y, row.y + (row.h - row.status.size) / 2)
+  end)
+
+  T.it("finds the slot a dragged icon lands in and the place it gets", function()
+    local xs = { 10, 40, 70 }
+    T.eq(Layout.DropIndex(xs, 0), 1)
+    T.eq(Layout.DropIndex(xs, 30), 2)
+    T.eq(Layout.DropIndex(xs, 90), 4)
+    T.eq(Layout.MoveTarget(3, 1), 1) -- the last to the front
+    T.eq(Layout.MoveTarget(1, 4), 3) -- the first behind the last
+    T.eq(Layout.MoveTarget(2, 2), 2) -- dropped where it was
+    T.eq(Layout.MoveTarget(2, 3), 2) -- dropped right behind itself: stays
+  end)
+
+  T.it("copes with no rows", function()
+    local g = Layout.Panel({}, { height = 400 })
+    T.eq(#g.sections, 0)
+    T.eq(g.height, 400)
   end)
 end)

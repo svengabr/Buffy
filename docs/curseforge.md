@@ -17,7 +17,7 @@ hand (CurseForge → Files → Upload, game version WoW Forever, release type Re
 
 BuffY – Raid Consumables
 
-(In game the title is `BuffY`; folder, `.toc`, SavedVariables and repository stay `Buffy`, the slug `buffy`, like CooldownY/Cooldowny.)
+(In game the title is `BuffY`; folder, `.toc`, SavedVariables and repository stay `Buffy`, the CurseForge slug is `buffy-raid-consumables`.)
 
 ## Summary (one line, English)
 
@@ -43,32 +43,29 @@ with an elixir flask. Own artwork, no game assets.
 
 ## Description
 
-`README.md` without the title and without the "Development" section. CurseForge renders Markdown.
+`README.md` without the title, the logo, the line about the gallery and the "Development" section. CurseForge renders
+Markdown.
 
 ## Gallery
 
 `/buffy shots` (out of combat) takes most of them by itself: made-up consumables (most rows up, one in the
 bags, one missing, potions on cooldown) on a neutral dark background without the rest of the interface, the
-board 1.6 times larger. One picture each of full, column and bar, the raid check with 20 and with 40 made-up
-players (some with flask, food and elixirs, some without), then Options → General, Layout and Rows,
+board 1.6 times larger, on its own (the character window stays hidden with the rest of the interface). One picture
+of the board and one in edit mode, the raid check with 20 and with 40 made-up players (some with flask, food and
+elixirs, some without), then Options → General and Rows,
 two seconds apart, into the game's `Screenshots` folder. Everything comes back afterwards; combat stops it.
-The tooltip picture (4) is taken by hand.
 
 Set BuffY to English first (Options → General → Language, then `/reload`). Then `python tools/gallery.py <Screenshots folder>` crops the
 pictures of the last run into `media/gallery/`. The description loads them from GitHub, so push before updating it.
 
-The pictures:
+Title and description of each picture (256 characters at most):
 
-1. Full view (featured image) – "Every row of your spec with its name and alternatives. Green: up, with the time
-   left. Yellow: in your bags. Red: missing."
-2. Column – "One icon per row with its time left."
-3. Bar – "One icon per row side by side."
-4. A tooltip with the yellow mark (e.g. Grizzly while Mongoose is up) – "Only one 2% crit bonus from elixirs counts:
-   BuffY shows which part of an elixir would add nothing."
-5. Options → Layout – "Three layouts, background opacity, border, icon size."
-6. Options → Rows – "Extra rows: situational potions, explosives, Blasted Lands, scrolls."
-7. Raid check, 20 players – "On a ready check: who has which buffs, flask, food and elixirs, and what is missing."
-8. Raid check, 40 players – "A full raid side by side."
+1. **The board** (`01-board.jpg`): Beside your character window: every row of your spec, best item first, alternatives next to it. Green check: up, with the time left. Yellow question mark: in your bags, not used yet. Red cross: missing.
+2. **Edit mode** (`02-edit.jpg`): Drag icons left or right to set your own order, hide what you don't use, and add consumables BuffY doesn't list. Holds per spec for all your characters.
+4. **Raid check, 20 players** (`04-raid-20.jpg`): For raid leaders and assistants: on a ready check you see who is ready and who lacks class buffs, a flask, food or elixirs. Red frames are gaps, yellow ones run out soon. The players here are made up.
+5. **Raid check, 40 players** (`05-raid-40.jpg`): A full raid side by side. Click a buff to announce in chat who is missing it, or click a player to whisper them.
+6. **Options: General** (`06-options-general.jpg`): Pick your spec and language, and choose when BuffY opens the character window with the board: on entering a raid, on a ready check.
+8. **Options: Rows** (`08-options-rows.jpg`): Hide rows you don't need, or add extra ones for situational potions, explosives, Blasted Lands buffs and scrolls.
 
 ## Before each release
 

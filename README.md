@@ -2,19 +2,19 @@
 
 <img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/logo.png" alt="BuffY logo" width="128">
 
-BuffY is a raid consumable checklist for World of Warcraft: Forever. It reads your class and talents and shows which flasks, elixirs, food, weapon buffs and potions your spec wants, what is already up and what you still have to drink. Click an icon to use the item.
+BuffY is a raid consumable checklist for World of Warcraft: Forever. It reads your class and talents and shows which flasks, elixirs, food, weapon buffs and potions your spec wants, what is already up and what you still have to drink. It sits right beside your character window and opens with it. Click an icon to use the item.
 
-<img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/01-full.jpg" alt="The full view with every row of a Demonology Warlock" width="480">
+<img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/01-board.jpg" alt="The board with every row of a Demonology Warlock" width="360">
 
-More screenshots are in the gallery on [CurseForge](https://www.curseforge.com/wow/addons/buffy).
+More screenshots are in the gallery on [CurseForge](https://www.curseforge.com/wow/addons/buffy-raid-consumables).
 
 ## Reading the board
 
-Every row is one stacking group, with the best item first and its alternatives next to it.
+Every row is one stacking group, with the best item first and its alternatives next to it. The rows come in sections: flasks and elixirs, food and drink, weapon, situational, stock. The strip at the top has one stroke per row in its colour, and the count says how many rows are up.
 
 | Mark | Meaning |
 | --- | --- |
-| Green check | The buff is up. The time left stands next to it. |
+| Green check | The buff is up. The time left stands on the right, orange once it is under ten minutes. |
 | Yellow question mark | You have it in your bags but haven't used it yet. |
 | Red cross | Missing: not up and not in your bags. |
 | No mark | Potions, healthstones, runes and explosives: how many you carry and their shared cooldown. |
@@ -28,17 +28,25 @@ Oils, stones and poisons go straight onto the right weapon when you click them. 
 - It knows what doesn't stack. Only one 2% crit bonus from elixirs counts, for example, and BuffY marks the part of an elixir that would add nothing.
 - It looks at your group. Without a mage you get an Intellect elixir, without a priest a Spirit elixir. With both, those would be wasted, so it shows the plain 2% crit instead.
 
-## Layouts
+## Beside the character window
 
-The full view shows every row with its name and all alternatives. The column is slim enough to sit next to your raid frames, and the bar fits above your action bars:
+The board opens and closes with your character window (C), on every tab. It is as tall as the window and never scrolls: with more rows, the rows get lower. The arrow folds it into a slim handle; it stays folded until you click the handle.
 
-![The bar layout](https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/03-bar.jpg)
+When you enter a raid, on a ready check or with `/buffy`, the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
-Size, background, border and icon size are under Options → Layout. Under Options → Rows you hide what you don't need or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
+Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
 
-![Options, Layout tab](https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/07-options-layout.jpg)
+## Your own rows
 
-The board opens when you enter a raid and on a ready check, and hides in combat. If you opened it yourself, it comes back after the fight.
+Click the pen to edit:
+
+- Drag an icon left or right. The left one is your first choice.
+- The cross hides an icon from its row.
+- The + adds a consumable BuffY doesn't list: search it by name, drop it from your bags onto the +, or shift-click it while the search box has focus. Your own items have a blue corner.
+
+The changes hold for this spec on all your characters. "Reset spec" in edit mode undoes them, Options → General → "Reset my rows" undoes them for every spec.
+
+![Edit mode](https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/02-edit.jpg)
 
 ## Raid check
 
@@ -54,10 +62,9 @@ It can't show the weapon oils and stones of other players, because the game does
 
 | Command | What it does |
 | --- | --- |
-| `/buffy` | Show or hide the board. The minimap button and a key binding do the same. |
+| `/buffy` | Show or hide the board. The key binding opens the character window with it. |
 | `/buffy options` | Open the options |
-| `/buffy reset` | Put the board back in the middle |
-| `/buffy raid` | Open the raid check (or Shift-click the minimap button) |
+| `/buffy raid` | Open the raid check |
 | `/buffy raid test` | The raid check with 20 made-up players, `/buffy raid test 40` with 40 |
 | `/buffy test` | See the board as another spec: pick one from the list, or type `/buffy test holy priest`, `/buffy test next`, `/buffy test off` |
 | `/buffy scan` | List consumables in your bags that BuffY doesn't know |

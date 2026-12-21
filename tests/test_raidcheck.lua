@@ -3,7 +3,7 @@ local T = ...
 
 local MAKE = dofile(T.testsDir .. "/wow.lua")
 local FILES = { "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Core/Runtime.lua", "Data/Groups.lua",
-  "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Board.lua", "Data/RaidBuffs.lua", "Core/Raid.lua",
+  "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Custom.lua", "Core/Board.lua", "Data/RaidBuffs.lua", "Core/Raid.lua",
   "Core/RaidDemo.lua", "Game/Talents.lua", "Game/State.lua", "Game/Events.lua", "Game/Raid.lua" }
 
 local function Traits(p1, p2, p3)

@@ -1,12 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- **The board lives beside the character window.** It opens and closes with it (C), right of its side tabs, and is as
+  tall as the window. It never scrolls: with more rows the rows get lower. The arrow folds it into a slim handle.
+- New look: sections for flasks and elixirs, food and drink, weapon, situational and stock; a strip with one stroke per
+  row; the time left on the right, orange under ten minutes; "in bags" and "missing" in words.
+- **Edit mode** (the pen): drag icons left or right to set your own order, hide icons, and add consumables BuffY
+  doesn't list, by name, from your bags or by shift-click. It holds per spec for all your characters.
+- Entering a raid, a ready check and `/buffy` show the board on its own in the same place; the
+  game doesn't let addons open the character window. The BuffY key binding now opens the character window like C, so
+  set it again if you had one.
+- The free-floating board is gone, and with it the column and bar layouts, moving, size, background, border, icon size,
+  `/buffy reset` and the minimap button. Options and raid check: `/buffy options`, `/buffy raid`, or the cog on the board.
+- Elemental Sharpening Stone was missing. It now shows as an alternative wherever stones do, on the off hand too.
 - **Raid check.** Raid leaders and assistants see on a ready check who has which buffs and what is missing: one row per
   player with their answer, class buffs, flask, food, drink and elixirs. It needs nobody else to have BuffY.
 - What counts as a gap is up to you: flask, food and the number of elixirs (menu "Asked for" in the window).
 - Click a buff to say in the raid chat who lacks it and who can cast it, click a player to whisper what is missing.
-- Open it any time with `/buffy raid` or a shift-click on the minimap button. `/buffy raid test` shows it with made-up
+- Open it any time with `/buffy raid`. `/buffy raid test` shows it with made-up
   players.
 - `/buffy shots` also takes pictures of the raid check with a made-up raid of 20 and of 40: some with a flask, some without.
 - Changing the language no longer causes an error. The game does not let addons reload the interface, so BuffY asks you to

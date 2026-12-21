@@ -1,8 +1,9 @@
 -- Events: when to read the game anew, which spec, when to rebuild the board and when to show it.
--- The board is a secure frame: in combat only colours, counts and cooldowns change (ns.UI.Update); a rebuild
--- (ns.UI.Render) and any show or hide wait for PLAYER_REGEN_ENABLED. Every show/hide goes through here
--- (Events.Show/Hide/Toggle), so Buffy knows who opened the board: hidden on the pull, it comes back after the
--- fight when the player had opened it, and stays closed when it had opened itself.
+-- The board is a panel beside the character frame (UI/Board.lua): it shows when the character frame does and hides
+-- with it. It holds secure buttons: in combat only colours, counts and cooldowns change (ns.UI.Update), the panel is
+-- hidden from the pull on and comes back after the fight while the character frame is open. Showing the board
+-- (Events.Show/Toggle, the ready check, entering a raid) without the character frame shows the panel alone in its
+-- place (Buffy never opens the frame itself, see Apply); shown by itself, it goes on the pull (closeOnPull).
 -- A closed board costs nothing: no event reads the game then, the board is drawn right before it shows.
 local _, ns = ...
 
@@ -63,13 +64,23 @@ function Events.Test(specKey)
   Events.Refresh()
 end
 
-local function Open() return ns.UI ~= nil and ns.UI.IsShown() end
+-- Open: the panel, or its handle (whose count is kept current too)
+local function Open()
+  return ns.UI ~= nil and (ns.UI.IsShown() or (ns.UI.HandleShown ~= nil and ns.UI.HandleShown()))
+end
+local function Staged() return ns.Shots ~= nil and ns.Shots.staged == true end
+local function Host() return rawget(_G, "CharacterFrame") end
+local function HostShown()
+  local host = Host()
+  return host ~= nil and ns.Try(host.IsShown, host) == true
+end
 
 local function Draw()
   local state, opts = ns.State.Read(), Events.BoardOptions()
   if test then state.gear, state.engineer = ns.Spec.TypicalGear(test), true end
   -- (/buffy shots: made-up consumables, Core/Demo.lua)
   if ns.Demo and ns.Demo.on then state = ns.Demo.State(state, Events.CurrentSpec(), opts, ns.Demo.startedAt) end
+  opts.custom = ns.Custom.Of(ns.Account().custom, Events.CurrentSpec())
   local rows = ns.Board.Build(state, Events.CurrentSpec(), opts)
   if InCombat() then
     ns.UI.Update(rows)
@@ -77,6 +88,11 @@ local function Draw()
   else
     ns.UI.Render(rows, Events.CurrentSpec())
   end
+end
+
+-- Read the game and draw the board now (after a change in edit mode), outside of combat
+function Events.Redraw()
+  if Open() and not InCombat() then ns.SafeCall(Draw) end
 end
 
 -- Read the game and show the result a moment later (many events come in bursts); nothing while the board is
@@ -102,18 +118,47 @@ function Events.SpecChanged()
   Events.Refresh()
 end
 
+-- Draws the panel and shows it (outside of combat; folded, only its handle shows)
+local function ShowPanel(reason)
+  if not ns.UI then return end
+  if InCombat() then
+    reopen = true
+    return
+  end
+  reopen = false
+  ns.SafeCall(Draw)
+  ns.UI.Show(reason)
+end
+
+-- The character frame opened (by the player): the panel comes with it
+function Events.HostShown()
+  if Staged() then return end -- (/buffy shots hides the interface with the character frame in it)
+  ShowPanel(openedBy or "manual")
+end
+
+-- The character frame closed: the panel goes with it
+function Events.HostHidden()
+  if Staged() then return end
+  openedBy, reopen = nil, false
+  if ns.UI then ns.UI.Hide("host") end
+end
+
+-- Buffy never opens or closes the character frame itself: called from addon code, the frame's own scripts run
+-- tainted and fail on Forever's secret values (the player frame's health text). Showing the board without the
+-- frame (the ready check, entering a raid, /buffy) shows the panel alone, where it docks; the
+-- key binding clicks the game's character button securely (UI/Commands.lua) and opens the real frame.
 local function Apply(action, reason)
   if not ns.UI then return end
   if InCombat() then
     queued = { action = action, reason = reason }
     return
   end
-  reopen = false
   if action == "show" then
+    -- (asked for: a folded panel opens)
+    if ns.UI.Folded and ns.UI.Folded() then ns.Char().folded = nil end
     if not ns.UI.IsShown() then
       openedBy = reason
-      ns.SafeCall(Draw)
-      ns.UI.Show(reason)
+      ShowPanel(reason)
     elseif reason == "manual" then
       openedBy = "manual"
     end
@@ -125,9 +170,28 @@ end
 
 function Events.Show(reason) Apply("show", reason or "manual") end
 function Events.Hide(reason) Apply("hide", reason or "manual") end
+-- With the character frame open the board folds into its handle instead of going away
 function Events.Toggle()
-  if ns.UI and ns.UI.IsShown() then Events.Hide("manual") else Events.Show("manual") end
+  if not (ns.UI and ns.UI.IsShown()) then
+    Events.Show("manual")
+  elseif HostShown() and ns.UI.SetFolded then
+    ns.UI.SetFolded(true)
+  else
+    Events.Hide("manual")
+  end
 end
+
+-- Hooks the character frame once it exists (it may load after Buffy)
+local hooked = false
+local function HookHost()
+  local host = Host()
+  if hooked or not host or not host.HookScript then return end
+  hooked = true
+  host:HookScript("OnShow", function() ns.SafeCall(Events.HostShown) end)
+  host:HookScript("OnHide", function() ns.SafeCall(Events.HostHidden) end)
+  if ns.Try(host.IsShown, host) then Events.HostShown() end
+end
+Events.HookHost = HookHost
 
 local function ZoneChanged()
   local raid = InRaid()
@@ -146,7 +210,7 @@ local frame = ns.CreateFrame("Frame")
 for event in pairs(REFRESH) do pcall(frame.RegisterEvent, frame, event) end
 for event in pairs(RESPEC) do pcall(frame.RegisterEvent, frame, event) end
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "READY_CHECK", "PLAYER_REGEN_DISABLED",
-  "PLAYER_REGEN_ENABLED" }) do
+  "PLAYER_REGEN_ENABLED", "ADDON_LOADED", "PLAYER_LOGIN" }) do
   pcall(frame.RegisterEvent, frame, event)
 end
 
@@ -156,7 +220,10 @@ frame:SetScript("OnEvent", function(_, event, arg1)
     if unit == true or arg1 == unit then Events.Refresh() end
   elseif RESPEC[event] then
     Events.SpecChanged()
+  elseif event == "ADDON_LOADED" or event == "PLAYER_LOGIN" then
+    HookHost()
   elseif event == "PLAYER_ENTERING_WORLD" then
+    HookHost()
     ns.State.Prime()
     Events.SpecChanged()
     ZoneChanged()
@@ -166,14 +233,22 @@ frame:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "READY_CHECK" then
     if Auto("readyCheck") then Events.Show("auto") end
   elseif event == "PLAYER_REGEN_DISABLED" then
-    -- (fires before the lockdown begins: the board can still be hidden)
-    if Auto("closeOnPull") and ns.UI and ns.UI.IsShown() then
-      local byHand = openedBy ~= "auto"
-      Events.Hide("pull")
-      reopen = byHand
+    -- (fires before the lockdown begins: the panel can still be hidden; its secure buttons must not show in combat.
+    -- /buffy shots puts everything back itself.)
+    if Staged() then return end
+    if ns.UI and (ns.UI.IsShown() or (ns.UI.HandleShown and ns.UI.HandleShown())) then
+      -- (shown by itself and the character frame closed: it does not come back after the fight)
+      local auto = openedBy == "auto" and not HostShown()
+      if not InCombat() then ns.UI.Hide("pull") end
+      if auto and Auto("closeOnPull") then
+        openedBy, reopen = nil, false
+      else
+        reopen = true
+      end
     end
   elseif event == "PLAYER_REGEN_ENABLED" then
-    if reopen then Events.Show("manual") end
+    if reopen then ShowPanel(openedBy or "manual") end
+    reopen = false
     if queued then
       local q = queued
       queued = nil

@@ -71,7 +71,7 @@ end
 
 -- Pure modules in TOC order (no WoW API at load time); later files are added as they come
 lib.PURE = {
-  "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Core/Runtime.lua", "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Board.lua", "Core/Layout.lua", "Core/Demo.lua",
+  "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Core/Runtime.lua", "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Custom.lua", "Core/Board.lua", "Core/Layout.lua", "Core/Demo.lua",
   "Data/RaidBuffs.lua", "Core/Raid.lua", "Core/RaidDemo.lua",
 }
 

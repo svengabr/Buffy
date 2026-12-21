@@ -9,7 +9,8 @@
 --   group = { [class] = true } of the others in the party or raid,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } },
 --   itemCooldown = function(itemID) -> { start, duration }|nil }
--- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool }
+-- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool,
+--   custom = { [rowKey] = { order, added, removed } } (the player's own changes, Core/Custom.lua) }
 local _, ns = ...
 
 local Board = {}
@@ -100,7 +101,9 @@ local function Candidates(row, rows)
     for _, id in ipairs(GROUPS[group].order) do
       local item = ITEMS[id]
       local home = hand and row or HomeRow(item, rows)
-      if not seen[id] and home == row and Has(row.groups, item.effects[1].group)
+      -- (a weapon row takes what goes on its hand: a stone's first group is the main hand, the off hand row wants it too)
+      local main = hand and group or item.effects[1].group
+      if not seen[id] and home == row and Has(row.groups, main)
         and (not families or families[item.family]) then
         list[#list + 1] = id
         seen[id] = true
@@ -124,13 +127,24 @@ end
 -- with expires }. Items first in group order (the best active one wins), then food names, class buffs,
 -- weapon enchants (an enchant Data/Items.lua does not know fills IMBUE_* for rogues and warlocks,
 -- WEAPON_* for everyone else).
-function Board.Occupy(state, class)
-  local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
+-- extra (optional): items the player added that Buffy does not know, { items = { [id] = item }, order = { [group] = { id } } };
+-- they come after Buffy's own items of the group.
+local function Each(list, more)
+  local all = {}
+  for _, id in ipairs(list) do all[#all + 1] = id end
+  for _, id in ipairs(more or {}) do all[#all + 1] = id end
+  return all
+end
+
+function Board.Occupy(state, class, extra)
+  local GROUPS = ns.Data.GROUPS
+  local more = extra or {}
+  local ITEMS = setmetatable({}, { __index = function(_, id) return ns.Data.ITEMS[id] or (more.items or {})[id] end })
   local occ = {}
   local auras, names = state.auras or {}, state.auraNames or {}
   for group, def in pairs(GROUPS) do
     if def.kind == "buff" then
-      for _, id in ipairs(def.order) do
+      for _, id in ipairs(Each(def.order, (more.order or {})[group])) do
         if occ[group] then break end
         -- (the client's own use spell of the item counts too, should it differ from Data/Items.lua)
         local _, clientSpell = nil, nil
@@ -189,7 +203,7 @@ function Board.Occupy(state, class)
     local enchant = weapon[hand]
     if enchant then
       local found
-      for id, item in pairs(ITEMS) do
+      for id, item in pairs(ns.Data.ITEMS) do
         if item.enchant ~= nil and item.enchant == enchant.enchant then
           for _, effect in ipairs(item.effects) do
             if GROUPS[effect.group].hand == hand then found = { group = effect.group, item = id } end
@@ -279,7 +293,7 @@ end
 -- elixirs), the row's shared one on potions and the like that are not
 local function CellCooldown(cell, row, state)
   if cell.count == 0 or not state.itemCooldown then return row.cooldown end
-  for _, id in ipairs({ cell.id, unpack(ns.Data.ITEMS[cell.id].alt or {}) }) do
+  for _, id in ipairs({ cell.id, unpack((ns.Data.ITEMS[cell.id] or {}).alt or {}) }) do
     if (state.count(id) or 0) > 0 then return state.itemCooldown(id) end
   end
 end
@@ -297,13 +311,13 @@ end
 
 -- The 2% crit row: first the elixirs whose other stat nobody buffs. Spirit before Intellect: next to Sages or Whale
 -- goes Greater Intellect (25 of each), next to Owl only Greater Spirit (18).
-local function CritFirst(cells, state, class, occ)
+local function CritFirst(cells, state, class, occ, ITEMS)
   local sorted, rest = {}, cells
   for _, group in ipairs({ "SPIRIT", "INTELLECT" }) do
     if Lacking(group, state, class, occ) then
       local left = {}
       for _, cell in ipairs(rest) do
-        local list = ns.Data.ITEMS[cell.id].effects[1].group == group and sorted or left
+        local list = ITEMS[cell.id].effects[1].group == group and sorted or left
         list[#list + 1] = cell
       end
       rest = left
@@ -314,10 +328,10 @@ local function CritFirst(cells, state, class, occ)
 end
 
 -- The Intellect row when the Spirit is missing too: the crit then comes with the Spirit, so Owl goes last
-local function CritLast(cells)
+local function CritLast(cells, ITEMS)
   local plain, crit = {}, {}
   for _, cell in ipairs(cells) do
-    local second = ns.Data.ITEMS[cell.id].effects[2]
+    local second = ITEMS[cell.id].effects[2]
     local list = second and second.group == "CRIT" and crit or plain
     list[#list + 1] = cell
   end
@@ -329,9 +343,24 @@ function Board.Build(state, specKey, opts)
   local spec = ns.Data.SPECS[specKey]
   if not spec then return {} end
   opts = opts or {}
-  local optional, hidden = opts.optional or {}, opts.hidden or {}
-  local ITEMS, GROUPS = ns.Data.ITEMS, ns.Data.GROUPS
-  local occ = Board.Occupy(state, spec.class)
+  local optional, hidden, custom = opts.optional or {}, opts.hidden or {}, opts.custom or {}
+  local GROUPS = ns.Data.GROUPS
+  -- items the player added that Buffy does not know: one effect per row they were added to, that row's first group
+  -- (for a buff the client's use spell tells when it is up; a stone put on both hands fills either)
+  local own = { items = {}, order = {} }
+  for _, row in ipairs(spec.rows) do
+    for _, id in ipairs((custom[row.key] or {}).added or {}) do
+      if not ns.Data.ITEMS[id] then
+        local group = row.groups[1]
+        own.items[id] = own.items[id] or { id = id, effects = {}, own = true }
+        table.insert(own.items[id].effects, { group = group })
+        own.order[group] = own.order[group] or {}
+        table.insert(own.order[group], id)
+      end
+    end
+  end
+  local ITEMS = setmetatable({}, { __index = function(_, id) return ns.Data.ITEMS[id] or own.items[id] end })
+  local occ = Board.Occupy(state, spec.class, own)
   local result = {}
   for _, row in ipairs(spec.rows) do
     local hand = HandOf(row)
@@ -340,18 +369,32 @@ function Board.Build(state, specKey, opts)
     if Provided(row.groups[1], state, spec.class) then shown = false end
     if shown then
       local cells = {}
-      for _, id in ipairs(Candidates(row, spec.rows)) do
+      local mine = custom[row.key] or {}
+      -- wanted: added by the player, shown whatever the filters say; added: not among Buffy's own for the row
+      local removed, ids, added, wanted = mine.removed or {}, Candidates(row, spec.rows), {}, {}
+      for _, id in ipairs(mine.added or {}) do
+        local known = false
+        for _, each in ipairs(ids) do if each == id then known = true end end
+        if not known then ids[#ids + 1] = id end
+        added[id], wanted[id] = not known or nil, true
+      end
+      for _, id in ipairs(ids) do
         local item = ITEMS[id]
-        if Fits(item, row, spec.class, state) then
+        if not removed[id] and (wanted[id] or Fits(item, row, spec.class, state)) then
           local count = 0
           for _, each in ipairs({ id, unpack(item.alt or {}) }) do count = count + (state.count(each) or 0) end
           local cell = { id = id, count = count }
           if GROUPS[row.groups[1]].kind ~= "stock" then Judge(cell, item, row, occ) end
-          if not item.later or count > 0 or cell.active then cells[#cells + 1] = cell end
+          if added[id] then cell.own = true end
+          if not item.later or count > 0 or cell.active or wanted[id] then cells[#cells + 1] = cell end
         end
       end
-      if row.key == "CRIT" then cells = CritFirst(cells, state, spec.class, occ) end
-      if row.key == "INTELLECT" and Lacking("SPIRIT", state, spec.class, occ) then cells = CritLast(cells) end
+      if mine.order and #mine.order > 0 then
+        cells = ns.Custom.Sort(cells, mine.order)
+      else
+        if row.key == "CRIT" then cells = CritFirst(cells, state, spec.class, occ, ITEMS) end
+        if row.key == "INTELLECT" and Lacking("SPIRIT", state, spec.class, occ) then cells = CritLast(cells, ITEMS) end
+      end
       if #cells > 0 then
         if opts.onlyCarried then
           local carried = {}

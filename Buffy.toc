@@ -25,6 +25,7 @@ Data\Items.lua
 Data\Specs.lua
 Core\Runtime.lua
 Core\Spec.lua
+Core\Custom.lua
 Core\Board.lua
 Core\Layout.lua
 Core\Demo.lua
@@ -41,6 +42,5 @@ UI\Board.lua
 UI\Raid.lua
 UI\Options.lua
 UI\Shots.lua
-UI\Minimap.lua
 UI\Commands.lua
 Core\Init.lua

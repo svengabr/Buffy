@@ -3,7 +3,7 @@ local T = ...
 
 local MAKE = dofile(T.testsDir .. "/wow.lua")
 local FILES = { "Locales/enUS.lua", "Locales/deDE.lua", "Locales/Locales.lua", "Core/Runtime.lua",
-  "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Board.lua",
+  "Data/Groups.lua", "Data/Items.lua", "Data/Specs.lua", "Core/Spec.lua", "Core/Custom.lua", "Core/Board.lua",
   "Game/Talents.lua", "Game/State.lua", "Game/Events.lua" }
 
 -- A world whose UI only records what it was asked to do; the board starts closed, as after a login
@@ -20,11 +20,13 @@ local function World(game)
   world.env.BuffyCharDB = {}
   world.ns.GameTalents.Points = function() return world.points end
   world.points = { 31, 20, 0 }
+  world.ns.Events.HookHost()
   return world
 end
 
 local function OpenWorld(game)
   local world = World(game)
+  world.env.CharacterFrame._shown = true
   world.ui.shown = true
   return world
 end
@@ -221,12 +223,59 @@ T.describe("Events", function()
     T.eq(world.ui.shown, false)
   end)
 
-  T.it("stays open in combat when hiding is switched off", function()
+  T.it("brings a board that showed by itself back after the fight when closing on the pull is off", function()
     local world = World()
     world.env.BuffyCharDB.auto = { closeOnPull = false }
-    world.ns.Events.Toggle()
+    world.Fire("READY_CHECK")
     Pull(world)
+    T.eq(world.ui.shown, false)
+    FightOver(world)
     T.eq(world.ui.shown, true)
+  end)
+
+  T.it("opens and closes with the character window", function()
+    local world = World()
+    world.env.CharacterFrame:Show()
+    T.eq(world.ui.shown, true)
+    T.eq(world.ui.calls, { "render:WARRIOR_ARMS", "show:manual" })
+    world.env.CharacterFrame:Hide()
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("shows the board alone without opening the character window, and hides it again", function()
+    local world = World()
+    world.ns.Events.Toggle()
+    T.eq(world.env.CharacterFrame:IsShown(), false)
+    T.eq(world.ui.shown, true)
+    world.ns.Events.Toggle()
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("keeps a board that showed by itself on the pull while the player has the character window open", function()
+    local world = World()
+    world.env.CharacterFrame:Show()
+    world.Fire("READY_CHECK")
+    Pull(world)
+    FightOver(world)
+    T.eq(world.ui.shown, true)
+  end)
+
+  T.it("waits with the board until after the fight when the character window opens in combat", function()
+    local world = World()
+    world.game.combat = true
+    world.env.CharacterFrame:Show()
+    T.eq(world.ui.shown, false)
+    FightOver(world)
+    T.eq(world.ui.shown, true)
+  end)
+
+  T.it("does not bring the board back after the fight when the character window was closed in it", function()
+    local world = World()
+    world.env.CharacterFrame:Show()
+    Pull(world)
+    world.env.CharacterFrame:Hide()
+    FightOver(world)
+    T.eq(world.ui.shown, false)
   end)
 
   T.it("queues a show requested in combat", function()

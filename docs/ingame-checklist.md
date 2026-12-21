@@ -56,13 +56,32 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
       may lock the chat for addons: BuffY then prints the text only for you.
 - [ ] Pull: the window closes.
 
-## Layouts
-- [ ] Options → Layout: the three cards show previews; a click switches the board (full, column, bar).
-- [ ] Background at 0 %: only icons float; border off: no frame. Settings survive a /reload.
-- [ ] Icon size, row names (full) and time left (column, bar) change only the layout in use.
-- [ ] The arrow on the board switches between the full view and the last small layout.
+## Beside the character window
+- [ ] C: the board sits right of the side tabs, top level with the window, as tall as it. No Lua error (also with the
+      health text on the player frame turned on).
+- [ ] Every tab of the character window (reputation, skills, ...): the board stays. The right pane folded in: the board
+      follows the window's edge.
+- [ ] A spec with many rows (optional rows on): no scrolling, rows get lower, nothing cut off at the bottom.
+- [ ] The arrow folds the board into the handle (count up/total); C again: still folded; a click on the handle opens it,
+      with every row drawn.
+- [ ] Ready check and entering a raid with the window closed: the board shows alone where it docks; C: it docks. Pull: it
+      goes. Opened with C: it hides in combat and comes back after the fight.
+- [ ] Open a second window (spellbook, bags) in and out of combat: no "action blocked" error, the board follows.
+- [ ] The BuffY key binding (set it anew): opens and closes the character window like C.
+- [ ] /buffy shots with the character window open: the board is in the first two pictures, everything back afterwards.
+
+## Edit mode
+- [ ] The pen: numbers on the icons, crosses, a + per row; clicks no longer use items.
+- [ ] Drag an icon left or right: the gold bar shows where it lands; the order stays after a /reload and on another
+      character of the same spec.
+- [ ] The cross hides an icon; the last icon of a row stays (message in chat).
+- [ ] +: search "Elemental" finds the Elemental Sharpening Stone (bags first). An item dropped from the bags onto the +
+      goes in; shift-click on a bag item while the search box has focus too. Own items have a blue corner.
+- [ ] An unknown flask or elixir added: green with its time left once it is up.
+- [ ] A flask dropped onto the weapon row: message naming the right row.
+- [ ] "Reset spec" and Options → General → "Reset my rows" (asks first).
+- [ ] Close the character window or get pulled while dragging: no icon stuck on the cursor.
 
 ## Misc
-- [ ] Minimap button: left click board, right click options, drag around the minimap, hide via options.
 - [ ] `/buffy scan` lists consumables in your bags that BuffY does not know.
 - [ ] German client: texts in German; Options → Language switches and reloads.

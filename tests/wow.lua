@@ -78,6 +78,8 @@ return function(T, opts)
     function methods:SetBackdropColor(r, g, b, a) self._backdrop = { r, g, b, a } end
     function methods:SetBackdropBorderColor(r, g, b, a) self._border = { r, g, b, a } end
     function methods:GetText() return self._text end
+    function methods:SetAlpha(a) self._alpha = a end
+    function methods:GetAlpha() return self._alpha or 1 end
     function methods:SetSize(w, h)
       if game.combat and rawget(self, "_protected") then error("SetSize of a protected frame in combat") end
       self._w, self._h = w, h
@@ -247,6 +249,16 @@ return function(T, opts)
         return { ID = id, posX = n.posX, ranksPurchased = n.ranks } end,
     }
   end
+  -- the character frame (Camelot): closed at first; its side tabs right of it
+  if not game.noCharacterFrame then
+    env.CharacterFrame = Stub("CharacterFrame")
+    env.CharacterFrame._shown = false
+    env.CharacterFrame._h = 520
+    env.CharacterFrameModeTabs = Stub("CharacterFrameModeTabs")
+    env.CharacterFrameModeTabs._w = 64
+  end
+  env.ShowUIPanel = function(frame) if frame and not frame._shown then frame:Show() end end
+  env.HideUIPanel = function(frame) if frame and frame._shown then frame:Hide() end end
   env._G = env -- the addon reads globals through rawget(_G, ...), as in the game
   setmetatable(env, { __index = _G })
 
