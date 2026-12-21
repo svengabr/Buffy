@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- The board no longer shows by itself when you enter a raid. Switch it on again under Options → General if you want it.
+  A ready check still shows it.
+- A ready check during a fight no longer opens the board after the fight, long after the check was over.
+
 ## 0.5.0
 
 - Dragging an icon without edit mode no longer uses the item. Until now letting go of a drag counted as a click and

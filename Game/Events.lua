@@ -18,10 +18,17 @@ local reopen = false -- hidden for the fight, to be shown again after it
 
 local function InCombat() return ns.Try(rawget(_G, "InCombatLockdown")) == true end
 
-local function Auto(key)
+-- The automatic showing (Options -> General): on unless switched off, except those here, off unless switched on
+-- (showing the board on entering a raid surprised players, 0.5.1)
+Events.AUTO_OFF = { raid = true }
+function Events.Auto(key)
   local auto = ns.Char().auto
-  return not (type(auto) == "table" and auto[key] == false)
+  local value = nil
+  if type(auto) == "table" then value = auto[key] end -- (false stays false)
+  if Events.AUTO_OFF[key] then return value == true end
+  return value ~= false
 end
+local Auto = Events.Auto
 
 local function InRaid()
   local _, kind = ns.Try(rawget(_G, "IsInInstance"))
@@ -150,7 +157,9 @@ end
 local function Apply(action, reason)
   if not ns.UI then return end
   if InCombat() then
-    queued = { action = action, reason = reason }
+    -- (only what the player asked for waits for the end of the fight: a ready check in combat is long over by then,
+    -- and the board would open out of nowhere)
+    if not (action == "show" and reason == "auto") then queued = { action = action, reason = reason } end
     return
   end
   if action == "show" then

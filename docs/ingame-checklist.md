@@ -67,7 +67,7 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Options → General: size 70-160 % and spacing across and down 0-10 change the board at once; large sizes reach
       below the window. Text stays sharp at 130 % and more (no frame scale).
 - [ ] Compact view: short row names (Stärke, 2 % Krit) in yellow/red/grey where the board said "Tasche"/"fehlt".
-- [ ] Ready check and entering a raid with the window closed: the board shows alone where it docks; C: it docks. Pull: it
+- [ ] Ready check (and entering a raid, once switched on; off by default) with the window closed: the board shows alone where it docks; C: it docks. Pull: it
       goes. Opened with C: it hides in combat and comes back after the fight.
 - [ ] Open a second window (spellbook, bags) in and out of combat: no "action blocked" error, the board follows.
 - [ ] The BuffY key binding (set it anew): opens and closes the character window like C.

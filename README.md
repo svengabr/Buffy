@@ -34,7 +34,7 @@ The board opens and closes with your character window (C), on every tab. It fill
 
 The arrow folds it in two steps: first to one icon per row with its time left or a short name of the row, then to a slim handle. It stays that way until you open it again.
 
-When you enter a raid, on a ready check or with `/buffy`, the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
+On a ready check or with `/buffy` (and on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
 Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
 

@@ -133,12 +133,13 @@ local function LanguageText()
   return ns.L.OPT_LANGUAGE_AUTO:format(ns.Locale.NAMES[ns.Locale.Resolve(nil, ns.Try(rawget(_G, "GetLocale")))])
 end
 
+-- (Game/Events.lua knows which are on by default)
 local function Auto(key)
-  return function() local auto = ns.Char().auto return not (type(auto) == "table" and auto[key] == false) end,
+  return function() return ns.Events.Auto(key) end,
     function(on)
       local char = ns.Char()
       char.auto = char.auto or {}
-      char.auto[key] = OffOrNil(on)
+      if ns.Events.AUTO_OFF[key] then char.auto[key] = on and true or nil else char.auto[key] = OffOrNil(on) end
     end
 end
 

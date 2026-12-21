@@ -278,18 +278,38 @@ T.describe("Events", function()
     T.eq(world.ui.shown, false)
   end)
 
-  T.it("queues a show requested in combat", function()
+  T.it("drops a show of a ready check in combat, which would open the board out of nowhere after the fight", function()
     local world = World()
     world.game.combat = true
     world.Fire("READY_CHECK")
     T.eq(world.ui.shown, false)
     world.game.combat = false
     world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.ui.shown, false)
+  end)
+
+  T.it("keeps a show asked for by hand in combat for after the fight", function()
+    local world = World()
+    world.game.combat = true
+    world.ns.Events.Show("manual")
+    T.eq(world.ui.shown, false)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
     T.eq(world.ui.shown, true)
   end)
 
-  T.it("shows when entering a raid, once per entry", function()
+  T.it("does not show on entering a raid by default", function()
     local world = World()
+    world.game.instance = "raid"
+    world.Fire("PLAYER_ENTERING_WORLD")
+    T.eq(world.ui.shown, false)
+    world.Fire("READY_CHECK")
+    T.eq(world.ui.shown, true)
+  end)
+
+  T.it("shows when entering a raid once switched on, once per entry", function()
+    local world = World()
+    world.env.BuffyCharDB.auto = { raid = true }
     world.game.instance = "raid"
     world.Fire("PLAYER_ENTERING_WORLD")
     T.eq(world.ui.shown, true)
