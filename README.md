@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/logo.png" alt="BuffY logo" width="128">
 
-BuffY is a raid consumable checklist for World of Warcraft: Forever. It reads your class and talents and shows which flasks, elixirs, food, weapon buffs and potions your spec wants, what is already up and what you still have to drink. It sits right beside your character window and opens with it. Click an icon to use the item.
+BuffY is a raid consumable checklist for World of Warcraft: Forever. It reads your class and talents and shows which flasks, elixirs, food, weapon buffs and potions your spec wants, what is already up and what you still have to drink. It sits right beside your character window and opens with it, or lives in a window of its own. Click an icon to use the item.
 
 <img src="https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/01-board.jpg" alt="The board of a Bear Druid beside the character window" width="360">
 
@@ -47,6 +47,8 @@ Under Options → Layout you choose where the board lives; each layout has a pre
 - **Own window, slim:** the same with one icon per row, small enough to sit next to your raid frames. The arrow on the board switches between the two.
 
 The own window hides in combat and comes back after the fight. `/buffy reset` puts it back in the middle.
+
+![The layouts to choose from](https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/07-options-layout.jpg)
 
 ## Your own rows
 

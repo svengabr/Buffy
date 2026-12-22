@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The pictures on the layout cards no longer cut off long row names, and a missing item has a red frame there, not a red
+  icon.
+
 ## 0.6.0
 
 - **The board can be a window of its own again.** Options → Layout has a card with a picture for each layout: beside the

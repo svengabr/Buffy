@@ -45,14 +45,14 @@ local function Place(p, region, x, y, w, h)
   region:Show()
 end
 
-local function Texture(p, layer, x, y, w, h)
+local function Texture(p, layer, x, y, w, h, sublevel)
   p.nTex = p.nTex + 1
   local t = p.textures[p.nTex]
   if not t then
     t = p.canvas:CreateTexture(nil, "ARTWORK")
     p.textures[p.nTex] = t
   end
-  t:SetDrawLayer(layer)
+  t:SetDrawLayer(layer, sublevel or 0)
   t:SetDesaturated(false)
   t:SetAlpha(1)
   t:SetTexCoord(0, 1, 0, 1)
@@ -60,8 +60,8 @@ local function Texture(p, layer, x, y, w, h)
   return t
 end
 
-local function Rect(p, layer, x, y, w, h, c, a)
-  Texture(p, layer, x, y, w, h):SetColorTexture(c[1], c[2], c[3], a or 1)
+local function Rect(p, layer, x, y, w, h, c, a, sublevel)
+  Texture(p, layer, x, y, w, h, sublevel):SetColorTexture(c[1], c[2], c[3], a or 1)
 end
 
 local function Text(p, x, y, w, h, text, c, justify, size, font)
@@ -106,10 +106,12 @@ function Preview.Draw(p, key)
   local compact = key == "column"
   local rows, counts, names, shorts = Preview.Rows(), {}, {}, {}
   for i, row in ipairs(rows) do
-    counts[i] = { key = row.key, count = #row.ids }
+    -- (an icon's room more than there are, for the words of the time column: see Width)
+    counts[i] = { key = row.key, count = #row.ids + (compact and 0 or 1) }
     names[i], shorts[i] = L["ROW_" .. row.key], L["ROW_SHORT_" .. row.key]
   end
-  local function Width(texts) return math.ceil(W.FitWidth("GameFontHighlightSmall", texts, 0, 0) * size) + 4 end
+  -- (more room than on the board: drawn this small, the client's letters come out wider)
+  local function Width(texts) return math.ceil(W.FitWidth("GameFontHighlightSmall", texts, 0, 0) * size * 1.2) + 4 end
   local g = Layout.Panel(counts, { free = true, compact = compact, size = size, spacingX = spacingX, spacingY = spacingY,
     labelWidth = Width(names), shortWidth = compact and Width(shorts) or nil })
   local m = g.metrics
@@ -150,10 +152,14 @@ function Preview.Draw(p, key)
     local color = C[COLOR[status]]
     Texture(p, "OVERLAY", left + place.status.x, place.status.y, place.status.size, place.status.size):SetTexture(MARKS[status])
     if place.label then
-      Text(p, left + place.label.x, place.label.y, place.label.w, place.label.h, names[i], C.soft, "LEFT", size)
+      Text(p, left + place.label.x, place.label.y, place.label.w, place.label.h, key == "docked" and shorts[i] or names[i], C.soft,
+        "LEFT", size) -- (the smallest picture has no room for the long names)
     end
-    for j, spot in ipairs(place.cells) do
-      Rect(p, "ARTWORK", left + spot.x - 1, spot.y - 1, g.icon + 2, g.icon + 2, j == 1 and color or C.slot)
+    for j = 1, compact and 1 or #row.ids do
+      local spot = place.cells[j]
+      Rect(p, "ARTWORK", left + spot.x - 1, spot.y - 1, g.icon + 2, g.icon + 2, j == 1 and color or C.slot, 1, 1)
+      -- (dark behind the icon: a dimmed one would let the frame's colour through)
+      Rect(p, "ARTWORK", left + spot.x, spot.y, g.icon, g.icon, { 0.04, 0.035, 0.025 }, 1, 2)
       local icon = Texture(p, "OVERLAY", left + spot.x, spot.y, g.icon, g.icon)
       icon:SetTexture(ns.Try(C_Item and C_Item.GetItemIconByID, row.ids[j]) or "Interface\\Icons\\INV_Misc_QuestionMark")
       icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -163,7 +169,8 @@ function Preview.Draw(p, key)
       p.icons[#p.icons + 1] = icon
     end
     local text = status == "active" and TIMES[i] or compact and shorts[i] or status == "ready" and L.TAG_BAGS or L.TAG_MISSING
-    Text(p, left + place.time.x, place.time.y, place.time.w, place.time.h, text, status == "active" and C.text or color,
+    local room = compact and 0 or g.icon
+    Text(p, left + place.time.x - room, place.time.y, place.time.w + room, place.time.h, text, status == "active" and C.text or color,
       compact and "LEFT" or "RIGHT", size)
   end
   for i = p.nTex + 1, #p.textures do p.textures[i]:Hide() end
