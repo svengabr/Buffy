@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1
 
 - The pictures on the layout cards no longer cut off long row names, and a missing item has a red frame there, not a red
   icon.

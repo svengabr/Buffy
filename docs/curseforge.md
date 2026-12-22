@@ -60,11 +60,11 @@ pictures of the last run into `media/gallery/`. The description loads them from 
 
 Title and description of each picture (256 characters at most):
 
-1. **The board** (`01-board.jpg`): Beside your character window: every row of your spec, best item first, alternatives next to it. Green check: up, with the time left. Yellow question mark: in your bags, not used yet. Red cross: missing.
+1. **The board** (`01-board.jpg`): Beside your character window or in a window of its own: every row of your spec, best item first, alternatives next to it. Green check: up, with the time left. Yellow question mark: in your bags, not used yet. Red cross: missing.
 2. **Edit mode** (`02-edit.jpg`): Drag icons left or right to set your own order, hide what you don't use, and add consumables BuffY doesn't list. Holds per spec for all your characters.
 4. **Raid check, 20 players** (`04-raid-20.jpg`): For raid leaders and assistants: on a ready check you see who is ready and who lacks class buffs, a flask, food or elixirs. Red frames are gaps, yellow ones run out soon. The players here are made up.
 5. **Raid check, 40 players** (`05-raid-40.jpg`): A full raid side by side. Click a buff to announce in chat who is missing it, or click a player to whisper them.
-6. **Options: General** (`06-options-general.jpg`): Pick your spec and language, and choose when BuffY opens the character window with the board: on entering a raid, on a ready check.
+6. **Options: General** (`06-options-general.jpg`): Pick your spec and language, choose whether the board shows up on its own (entering a raid, a ready check), and reset your own rows.
 7. **Options: Layout** (`07-options-layout.jpg`): The board beside your character window, in a window of its own, or slim with one icon per row. Size and spacing for all of them.
 8. **Options: Rows** (`08-options-rows.jpg`): Hide rows you don't need, or add extra ones for situational potions, explosives, Blasted Lands buffs and scrolls.
 
