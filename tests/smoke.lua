@@ -239,13 +239,20 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
-  T.it("has no minimap button any more and forgets its settings", function()
+  T.it("shows the minimap button only with the board in its own window, where the player put it", function()
     local world = MAKE(T, {})
-    world.env.BuffyDB = { minimap = { hide = true, angle = 200 }, language = "deDE" }
+    world.env.BuffyDB = { minimap = { angle = 200 } }
     world.Fire("ADDON_LOADED", "Buffy")
-    T.eq(world.env.BuffyMinimapButton, nil)
-    T.eq(world.env.BuffyDB.minimap, nil)
-    T.eq(world.env.BuffyDB.language, "deDE")
+    local ns = world.ns
+    T.eq(ns.Minimap.button:IsShown(), false)
+    ns.UI.SetLayoutKey("free")
+    T.eq(ns.Minimap.button:IsShown(), true)
+    ns.Minimap.SetShown(false)
+    T.eq(ns.Minimap.button:IsShown(), false)
+    ns.Minimap.SetShown(true)
+    ns.UI.SetLayoutKey("docked")
+    T.eq(ns.Minimap.button:IsShown(), false)
+    T.eq(world.env.BuffyDB.minimap.angle, 200)
     T.eq(world.errors, {})
   end)
 
@@ -414,8 +421,8 @@ T.describe("Smoke", function()
     T.truthy(world.ns.UI.DEFAULT_SCALE > 1)
     T.eq(board._scale, 1)
     local icon = CellOf(world, 13510)._w
-    world.ns.UI.ShowOptions("general")
-    local panel = world.ns.UI.Options().Panels.general
+    world.ns.UI.ShowOptions("layout")
+    local panel = world.ns.UI.Options().Panels.layout
     panel.Size:GetScript("OnValueChanged")(panel.Size, 1.5)
     T.eq(world.env.BuffyCharDB.scale, 1.5)
     T.eq(board._scale, 1)
@@ -703,11 +710,172 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
-  T.it("forgets old settings of the free-floating board", function()
+  T.it("forgets old settings of the board before 0.4, but not the size, which is in use", function()
     local world = MAKE(T, { game = { bags = { [13510] = 1 } } })
     world.env.BuffyCharDB = { compact = true, layout = "bar", point = { "CENTER" }, scale = 1.2, locked = true, optional = { SCROLL = true } }
     world.Fire("ADDON_LOADED", "Buffy")
-    T.eq(world.env.BuffyCharDB, { optional = { SCROLL = true } })
+    T.eq(world.env.BuffyCharDB, { optional = { SCROLL = true }, scale = 1.2 })
+  end)
+
+  -- the board in a window of its own, opened with /buffy
+  local function Free(game)
+    local world = Started(game)
+    world.env.BuffyCharDB.window = "free"
+    world.env.SlashCmdList.BUFFY("")
+    world.RunTimers()
+    return world
+  end
+
+  T.it("opens and closes the own window with /buffy and the minimap button, whatever the character window does", function()
+    local world = Free({ bags = { [13510] = 1 } })
+    local ui, host = world.ns.UI, world.env.CharacterFrame
+    T.eq(ui.IsShown(), true)
+    host:Show()
+    host:Hide()
+    T.eq(ui.IsShown(), true)
+    host:Show()
+    world.env.SlashCmdList.BUFFY("")
+    T.eq({ ui.IsShown(), ui.HandleShown() }, { false, false })
+    host:Hide()
+    host:Show()
+    T.eq(ui.IsShown(), false)
+    world.ns.Minimap.button:GetScript("OnClick")(world.ns.Minimap.button, "LeftButton")
+    T.eq(ui.IsShown(), true)
+    T.truthy(CellOf(world, 13510), "the board is empty")
+    ui.close:GetScript("OnClick")(ui.close)
+    T.eq(ui.IsShown(), false)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("moves the own window by its header and keeps its top right corner, unless it is locked", function()
+    local world = Free()
+    local ui, board = world.ns.UI, world.ns.UI.frame
+    T.truthy(board._points[1][2] ~= world.env.CharacterFrame, "still at the character window")
+    local moved = 0
+    board.StartMoving = function() moved = moved + 1 end
+    board.GetRight, board.GetTop = function() return 260 end, function() return 440 end
+    board:GetScript("OnDragStart")(board)
+    board:GetScript("OnDragStop")(board)
+    T.eq(moved, 1)
+    T.eq(world.env.BuffyCharDB.freePoint, { -40, -60 })
+    local p = board._points[1]
+    T.eq({ p[1], p[2], p[3], p[4], p[5] }, { "TOPRIGHT", world.env.UIParent, "TOPRIGHT", -40, -60 })
+    world.env.BuffyCharDB.freeLocked = true
+    board:GetScript("OnDragStart")(board)
+    T.eq(moved, 1)
+    world.env.SlashCmdList.BUFFY("reset")
+    T.eq(world.env.BuffyCharDB.freePoint, nil)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("does not move the board beside the character window", function()
+    local world = Open()
+    local board = world.ns.UI.frame
+    board.StartMoving = function() error("moved") end
+    board:GetScript("OnDragStart")(board)
+    board:GetScript("OnDragStop")(board)
+    T.eq(world.env.BuffyCharDB.freePoint, nil)
+  end)
+
+  T.it("ends a drag of the own window on the pull and brings the window back after the fight", function()
+    local world = Free()
+    local board = world.ns.UI.frame
+    board:GetScript("OnDragStart")(board)
+    world.Fire("PLAYER_REGEN_DISABLED")
+    world.game.combat = true
+    T.eq(world.ns.UI.IsShown(), false)
+    board:GetScript("OnDragStop")(board)
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.ns.UI.IsShown(), true)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("folds the own window to one icon per row and back, with a cross and no handle", function()
+    local world = Free()
+    local ui = world.ns.UI
+    world.env.BuffyCharDB.fold = "handle" -- (the state beside the character window is another one)
+    T.eq({ ui.LayoutKey(), ui.close:IsShown(), ui.fold:IsShown() }, { "free", true, true })
+    ui.fold:GetScript("OnClick")(ui.fold)
+    T.eq({ ui.LayoutKey(), ui.IsShown(), ui.HandleShown() }, { "column", true, false })
+    T.eq({ ui.close:IsShown(), ui.fold:IsShown(), ui.expand:IsShown() }, { true, false, true })
+    ui.expand:GetScript("OnClick")(ui.expand)
+    T.eq(ui.LayoutKey(), "free")
+    T.eq(world.env.BuffyCharDB.fold, "handle")
+  end)
+
+  T.it("switches the layout with the cards of the options, each with a picture without secure buttons", function()
+    local world = Open({ bags = { [13510] = 1 } })
+    local ui, host = world.ns.UI, world.env.CharacterFrame
+    ui.ShowOptions("layout")
+    local panel = ui.Options().Panels.layout
+    local function Card(key) for _, c in ipairs(panel.cards) do if c.key == key then return c end end end
+    T.eq({ Card("docked").mark:IsShown(), Card("free").mark:IsShown(), panel.Lock:IsShown() }, { true, false, false })
+    for _, card in ipairs(panel.cards) do
+      T.truthy(#card.preview.icons > 0, card.key .. " has no picture")
+      T.truthy(not rawget(card.preview.canvas, "_protected"), card.key .. " has secure buttons")
+    end
+    T.truthy(#Card("column").preview.icons < #Card("free").preview.icons)
+    Card("free"):GetScript("OnClick")(Card("free"))
+    T.eq({ ui.LayoutKey(), ui.IsShown(), panel.Lock:IsShown() }, { "free", true, true })
+    T.truthy(ui.frame._points[1][2] ~= host)
+    Card("column"):GetScript("OnClick")(Card("column"))
+    T.eq({ ui.LayoutKey(), Card("column").mark:IsShown() }, { "column", true })
+    ui.expand:GetScript("OnClick")(ui.expand)
+    T.eq(Card("free").mark:IsShown(), true) -- (the cards follow the board's own arrow)
+    Card("docked"):GetScript("OnClick")(Card("docked"))
+    T.eq({ ui.LayoutKey(), ui.IsShown(), ui.close:IsShown() }, { "docked", true, false })
+    T.eq(ui.frame._points[1][2], host)
+    host:Hide()
+    T.eq(ui.IsShown(), false)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("does not switch the layout in combat", function()
+    local world = Open()
+    world.game.combat = true
+    world.ns.UI.SetLayoutKey("free")
+    T.eq(world.ns.UI.LayoutKey(), "docked")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("gives the key binding to the own window: no click on the character button, one toggle per press", function()
+    local world = Started()
+    local button, ui = world.env.BuffyCharacterButton, world.ns.UI
+    T.eq(button:GetAttribute("type"), "click")
+    ui.SetLayoutKey("free")
+    T.eq({ button:GetAttribute("type"), ui.IsShown() }, { nil, true })
+    button:GetScript("OnClick")(button, "LeftButton", true)
+    button:GetScript("OnClick")(button, "LeftButton", false)
+    T.eq(ui.IsShown(), false)
+    ui.SetLayoutKey("docked")
+    T.eq(button:GetAttribute("type"), "click")
+  end)
+
+  T.it("sets the key up after the fight when the interface was reloaded in it", function()
+    local world = MAKE(T, {})
+    world.env.BuffyCharDB = { window = "free" }
+    world.game.combat = true
+    world.Fire("ADDON_LOADED", "Buffy")
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    T.eq(world.env.BuffyCharacterButton:GetAttribute("type"), nil)
+    T.eq(world.errors, {})
+  end)
+
+  T.it("puts the minimap button on the rim of the map", function()
+    local world = MAKE(T, {})
+    world.env.Minimap._w = 198
+    world.Fire("ADDON_LOADED", "Buffy")
+    local p = world.ns.Minimap.button._points[1]
+    T.eq(math.floor(math.sqrt(p[4] ^ 2 + p[5] ^ 2) + 0.5), 104)
+  end)
+
+  T.it("keeps the size over a reload", function()
+    local world = MAKE(T, {})
+    world.env.BuffyCharDB = { scale = 1.4 }
+    world.Fire("ADDON_LOADED", "Buffy")
+    T.eq(world.ns.UI.Scale(), 1.4)
   end)
 
   T.it("shows no status mark on a stock row with something carried, a red cross without", function()
@@ -725,7 +893,7 @@ T.describe("Smoke", function()
     T.eq(rune.status._texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
   end)
 
-  T.it("turns the ready check showing off and on again", function()
+  T.it("turns the ready check showing on and off again, off by default", function()
     local world = Started()
     world.ns.UI.ShowOptions("general")
     local box
@@ -733,14 +901,16 @@ T.describe("Smoke", function()
       if check.Label and check.Label:GetText() == world.ns.L.OPT_AUTO_READY then box = check end
     end
     T.truthy(box, "no ready check box")
-    box:SetChecked(false)
-    box:GetScript("OnClick")(box)
-    T.eq(world.env.BuffyCharDB.auto.readyCheck, false)
+    world.Fire("READY_CHECK")
+    T.eq(world.ns.UI.IsShown(), false)
     box:SetChecked(true)
     box:GetScript("OnClick")(box)
-    T.eq(world.env.BuffyCharDB.auto.readyCheck, nil)
+    T.eq(world.env.BuffyCharDB.auto.readyCheck, true)
     world.Fire("READY_CHECK")
     T.eq(world.ns.UI.IsShown(), true)
+    box:SetChecked(false)
+    box:GetScript("OnClick")(box)
+    T.eq(world.env.BuffyCharDB.auto.readyCheck, nil)
   end)
 
   T.it("draws the made-up raid of 20 and 40 players, closes and opens it again", function()
@@ -779,9 +949,10 @@ T.describe("Smoke", function()
     T.eq(ui.IsShown(), false)
   end)
 
-  T.it("opens for the raid leader on a ready check, next to the own board", function()
+  T.it("opens for the raid leader on a ready check, the own board too when switched on", function()
     local world = Started({ raid = true, leader = true, group = { "WARRIOR", "PRIEST" }, units = {
       raid1 = { name = "Me", class = "WARRIOR", answer = "ready" }, raid2 = { name = "Bo", class = "PRIEST", answer = "waiting" } } })
+    world.env.BuffyCharDB.auto = { readyCheck = true }
     world.Fire("READY_CHECK", "Me", 30)
     world.RunTimers()
     T.eq(world.errors, {})

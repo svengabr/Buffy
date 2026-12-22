@@ -169,8 +169,9 @@ T.describe("Events", function()
     T.eq(world.errors, {})
   end)
 
-  T.it("shows on ready check and hides on pull when auto-shown", function()
+  T.it("shows on ready check once switched on, and hides on pull when auto-shown", function()
     local world = World()
+    world.env.BuffyCharDB.auto = { readyCheck = true }
     world.Fire("READY_CHECK")
     T.eq(world.ui.shown, true)
     world.Fire("PLAYER_REGEN_DISABLED")
@@ -217,7 +218,9 @@ T.describe("Events", function()
 
   T.it("stays closed after the fight when it had opened itself", function()
     local world = World()
+    world.env.BuffyCharDB.auto = { readyCheck = true }
     world.Fire("READY_CHECK")
+    T.eq(world.ui.shown, true)
     Pull(world)
     FightOver(world)
     T.eq(world.ui.shown, false)
@@ -225,7 +228,7 @@ T.describe("Events", function()
 
   T.it("brings a board that showed by itself back after the fight when closing on the pull is off", function()
     local world = World()
-    world.env.BuffyCharDB.auto = { closeOnPull = false }
+    world.env.BuffyCharDB.auto = { closeOnPull = false, readyCheck = true }
     world.Fire("READY_CHECK")
     Pull(world)
     T.eq(world.ui.shown, false)
@@ -254,6 +257,7 @@ T.describe("Events", function()
   T.it("keeps a board that showed by itself on the pull while the player has the character window open", function()
     local world = World()
     world.env.CharacterFrame:Show()
+    world.env.BuffyCharDB.auto = { readyCheck = true }
     world.Fire("READY_CHECK")
     Pull(world)
     FightOver(world)
@@ -298,13 +302,13 @@ T.describe("Events", function()
     T.eq(world.ui.shown, true)
   end)
 
-  T.it("does not show on entering a raid by default", function()
+  T.it("shows nothing by itself by default, neither on entering a raid nor on a ready check", function()
     local world = World()
     world.game.instance = "raid"
     world.Fire("PLAYER_ENTERING_WORLD")
     T.eq(world.ui.shown, false)
     world.Fire("READY_CHECK")
-    T.eq(world.ui.shown, true)
+    T.eq(world.ui.shown, false)
   end)
 
   T.it("shows when entering a raid once switched on, once per entry", function()

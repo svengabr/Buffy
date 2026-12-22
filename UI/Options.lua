@@ -1,6 +1,6 @@
 -- Buffy's options: a window of its own like Guildy's (ButtonFrameTemplate, tabs on top): General (spec,
--- automatic showing, language, the player's own changes of the rows), Rows (extra rows, rows of the
--- spec, only what is carried) and FAQ. Everything is per character except language and the own
+-- automatic showing, language, the player's own changes of the rows), Layout (where the board is, its size and
+-- spacing), Rows (extra rows, rows of the spec, only what is carried) and FAQ. Everything is per character except language and the own
 -- changes of the rows (per spec, for every character).
 local _, ns = ...
 local W = ns.Widgets
@@ -194,50 +194,9 @@ local function BuildGeneral(panel)
   panel.Raid = W.Button(panel, L.OPT_RAID, function() ns.RaidCheck.Toggle() end, 130)
   panel.Raid:SetPoint("LEFT", panel.Reset, "RIGHT", 8, 0)
 
-  -- the board's size and the room around its icons
-  local lookHead = W.Text(panel, "GameFontNormal", L.OPT_LOOK)
-  lookHead:SetPoint("TOPLEFT", panel.Reset, "BOTTOMLEFT", -4, -22)
-  panel.SizeLabel = W.Text(panel, "GameFontHighlightSmall", "")
-  panel.SizeLabel:SetPoint("TOPLEFT", lookHead, "BOTTOMLEFT", 4, -14)
-  panel.SizeLabel:SetWidth(130)
-  panel.Size = W.Slider(panel, 200, UI.MIN_SCALE, UI.MAX_SCALE, 0.05, function(value)
-    value = math.floor(value * 100 + 0.5) / 100 -- (the slider's steps add up to 1.2000000000000002)
-    ns.Char().scale = value
-    panel.SizeLabel:SetText(L.OPT_SIZE:format(math.floor(value * 100 + 0.5)))
-    UI.SetLook()
-  end)
-  panel.Size:SetPoint("LEFT", panel.SizeLabel, "RIGHT", 10, 0)
-  W.Tooltip(panel.Size, L.OPT_SIZE_TITLE, L.OPT_SIZE_TIP)
-  -- the spacing: horizontal between the icons, vertical between the rows
-  local last = panel.SizeLabel
-  for _, def in ipairs({ { "X", L.OPT_SPACING_X, L.OPT_SPACING_X_TIP }, { "Y", L.OPT_SPACING_Y, L.OPT_SPACING_Y_TIP } }) do
-    local key = def[1]
-    local label = W.Text(panel, "GameFontHighlightSmall", "")
-    label:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -18)
-    label:SetWidth(130)
-    local slider = W.Slider(panel, 200, 0, ns.Layout.SPACING_MAX, 1, function(value)
-      ns.Char()["spacing" .. key] = value
-      label:SetText(def[2]:format(value))
-      UI.SetLook()
-    end)
-    slider:SetPoint("LEFT", label, "RIGHT", 10, 0)
-    W.Tooltip(slider, (def[2]:gsub(":.*$", "")), def[3])
-    panel["Spacing" .. key], panel["Spacing" .. key .. "Label"], panel["Spacing" .. key .. "Format"] = slider, label, def[2]
-    last = label
-  end
-
   function panel:Refresh()
     self.Spec:SetText(SpecText())
     self.Language:SetText(LanguageText())
-    local scale = UI.Scale()
-    local spacing = {}
-    spacing.X, spacing.Y = UI.Spacing()
-    self.Size:Set(scale)
-    self.SizeLabel:SetText(ns.L.OPT_SIZE:format(math.floor(scale * 100 + 0.5)))
-    for _, key in ipairs({ "X", "Y" }) do
-      self["Spacing" .. key]:Set(spacing[key])
-      self["Spacing" .. key .. "Label"]:SetText(self["Spacing" .. key .. "Format"]:format(spacing[key]))
-    end
     Sync(self)
   end
 end
@@ -331,6 +290,120 @@ local function BuildRows(panel)
   end
 end
 
+-- Layout tab: a card with a picture per layout (UI/Preview.lua), a click uses it; below, size and spacing for all of
+-- them, then what only the free window has
+local CARD_H, PREVIEW_H = 206, 130 -- (up to three lines of text above the picture)
+local LAYOUTS = { "docked", "free", "column" }
+
+local function BuildLayout(panel)
+  local L = ns.L
+  panel.checks, panel.cards = {}, {}
+  local cardW = math.floor((WIDTH - 26 - 2 * 8) / 3)
+  for i, key in ipairs(LAYOUTS) do
+    local card = ns.CreateFrame("Button", nil, panel, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    card.key = key
+    card:SetSize(cardW, CARD_H)
+    card:SetPoint("TOPLEFT", (i - 1) * (cardW + 8), 0)
+    if card.SetBackdrop then
+      card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+      card:SetBackdropColor(0.08, 0.07, 0.05, 0.95)
+    end
+    card.mark = card:CreateTexture(nil, "OVERLAY")
+    card.mark:SetSize(16, 16)
+    card.mark:SetPoint("TOPRIGHT", -8, -8)
+    card.mark:SetTexture(W.ICON_YES)
+    card.title = W.Text(card, "GameFontNormal", L["LAYOUT_" .. key])
+    card.title:SetPoint("TOPLEFT", 10, -9)
+    card.text = W.Text(card, "GameFontHighlightSmall", L["LAYOUT_TEXT_" .. key])
+    card.text:SetPoint("TOPLEFT", 10, -28)
+    card.text:SetWidth(cardW - 20)
+    card.box = ns.CreateFrame("Frame", nil, card)
+    card.box:SetPoint("BOTTOM", 0, 6)
+    card.box:SetSize(cardW - 12, PREVIEW_H)
+    card.preview = ns.Preview.Create(card.box)
+    card:SetScript("OnClick", function(self)
+      UI.SetLayoutKey(self.key)
+      panel:Refresh()
+    end)
+    panel.cards[i] = card
+  end
+  local function DrawCards()
+    for _, card in ipairs(panel.cards) do ns.Preview.Draw(card.preview, card.key) end
+  end
+
+  -- the board's size and the room around its icons
+  local lookHead = W.Text(panel, "GameFontNormal", L.OPT_LOOK)
+  lookHead:SetPoint("TOPLEFT", 8, -(CARD_H + 14))
+  panel.SizeLabel = W.Text(panel, "GameFontHighlightSmall", "")
+  panel.SizeLabel:SetPoint("TOPLEFT", lookHead, "BOTTOMLEFT", 0, -12)
+  panel.SizeLabel:SetWidth(130)
+  panel.Size = W.Slider(panel, 200, UI.MIN_SCALE, UI.MAX_SCALE, 0.05, function(value)
+    value = math.floor(value * 100 + 0.5) / 100 -- (the slider's steps add up to 1.2000000000000002)
+    ns.Char().scale = value
+    panel.SizeLabel:SetText(L.OPT_SIZE:format(math.floor(value * 100 + 0.5)))
+    UI.SetLook()
+    DrawCards()
+  end)
+  panel.Size:SetPoint("LEFT", panel.SizeLabel, "RIGHT", 10, 0)
+  W.Tooltip(panel.Size, L.OPT_SIZE_TITLE, L.OPT_SIZE_TIP)
+  -- the spacing: horizontal between the icons, vertical between the rows
+  local last = panel.SizeLabel
+  for _, def in ipairs({ { "X", L.OPT_SPACING_X, L.OPT_SPACING_X_TIP }, { "Y", L.OPT_SPACING_Y, L.OPT_SPACING_Y_TIP } }) do
+    local key = def[1]
+    local label = W.Text(panel, "GameFontHighlightSmall", "")
+    label:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -16)
+    label:SetWidth(130)
+    local slider = W.Slider(panel, 200, 0, ns.Layout.SPACING_MAX, 1, function(value)
+      ns.Char()["spacing" .. key] = value
+      label:SetText(def[2]:format(value))
+      UI.SetLook()
+      DrawCards()
+    end)
+    slider:SetPoint("LEFT", label, "RIGHT", 10, 0)
+    W.Tooltip(slider, (def[2]:gsub(":.*$", "")), def[3])
+    panel["Spacing" .. key], panel["Spacing" .. key .. "Label"], panel["Spacing" .. key .. "Format"] = slider, label, def[2]
+    last = label
+  end
+
+  -- the free window only
+  panel.FreeHead = W.Text(panel, "GameFontNormal", L.OPT_FREE)
+  panel.FreeHead:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -18)
+  panel.Lock = Check(panel, L.OPT_LOCK, function() return ns.Char().freeLocked == true end,
+    function(on) ns.Char().freeLocked = on or nil end)
+  panel.Lock:SetPoint("TOPLEFT", panel.FreeHead, "BOTTOMLEFT", -4, -4)
+  panel.Minimap = Check(panel, L.OPT_MINIMAP, function() return not ns.Minimap.Hidden() end,
+    function(on) ns.Minimap.SetShown(on) end)
+  panel.Minimap:SetPoint("TOPLEFT", panel.Lock, "BOTTOMLEFT", 0, -2)
+  panel.checks = { panel.Lock, panel.Minimap }
+  panel.ResetPlace = W.Button(panel, L.OPT_RESET_PLACE, function() UI.ResetPosition() end, 160)
+  panel.ResetPlace:SetPoint("LEFT", panel.Lock, "LEFT", 250, 0)
+
+  function panel:Refresh()
+    local current = UI.LayoutKey()
+    for _, card in ipairs(self.cards) do
+      local on = card.key == current
+      if card.SetBackdropBorderColor then card:SetBackdropBorderColor(on and 1 or 0.35, on and 0.82 or 0.35, on and 0 or 0.35, 1) end
+      card.mark:SetShown(on)
+    end
+    DrawCards()
+    local scale = UI.Scale()
+    local spacing = {}
+    spacing.X, spacing.Y = UI.Spacing()
+    self.Size:Set(scale)
+    self.SizeLabel:SetText(ns.L.OPT_SIZE:format(math.floor(scale * 100 + 0.5)))
+    for _, key in ipairs({ "X", "Y" }) do
+      self["Spacing" .. key]:Set(spacing[key])
+      self["Spacing" .. key .. "Label"]:SetText(self["Spacing" .. key .. "Format"]:format(spacing[key]))
+    end
+    local free = current ~= "docked"
+    for _, region in ipairs({ self.FreeHead, self.Lock, self.Lock.Label, self.Minimap, self.Minimap.Label, self.ResetPlace }) do
+      region:SetShown(free)
+    end
+    Sync(self)
+  end
+end
+
 local function BuildFaq(panel)
   local text = W.Text(panel, "GameFontHighlight", ns.L.FAQ_TEXT)
   text:SetPoint("TOPLEFT", 8, -10)
@@ -374,7 +447,7 @@ local function Build()
   body:SetPoint("BOTTOMRIGHT", -12, 12)
   options.Panels = {}
   local tabs = {}
-  for i, def in ipairs({ { "general", L.OPT_GENERAL, BuildGeneral },
+  for i, def in ipairs({ { "general", L.OPT_GENERAL, BuildGeneral }, { "layout", L.OPT_LAYOUT, BuildLayout },
     { "rows", L.OPT_ROWS, BuildRows },
     { "faq", L.OPT_FAQ, BuildFaq } }) do
     local panel = ns.CreateFrame("Frame", nil, body)
@@ -446,6 +519,11 @@ function UI.ResetAllCustom()
   else
     Reset()
   end
+end
+
+-- The tab on show once more (the layout was changed on the board itself)
+function UI.RefreshOptions()
+  if options and options:IsShown() then options:Select(options.selected) end
 end
 
 function UI.ShowOptions(key)

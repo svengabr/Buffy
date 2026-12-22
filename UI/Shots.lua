@@ -98,7 +98,8 @@ local function Options(tab)
   end
 end
 
-Shots.STEPS = { Board(false), Board(true), Raid(20), Raid(40), Options("general"), Options("rows") }
+Shots.STEPS = { Board(false), Board(true), Raid(20), Raid(40), Options("general"), Options("layout"),
+  Options("rows") }
 
 function Shots.Run()
   if running then
@@ -127,6 +128,11 @@ function Shots.Run()
     ns.Demo.Stop()
     if not before.shown then UI.Hide() end
     if before.handle and not combat then UI.Show() end
+    -- (a pull ended it, just before the lockdown: the board must not stay on screen for the fight)
+    if combat and (before.shown or before.handle) then
+      UI.Hide("pull")
+      ns.Events.ReopenAfterCombat()
+    end
     ns.Events.Refresh()
     if before.raid and not combat then ns.RaidCheck.Open(before.raidSize) end
     running = false

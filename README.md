@@ -30,13 +30,23 @@ Oils, stones and poisons go straight onto the right weapon when you click them. 
 
 ## Beside the character window
 
-The board opens and closes with your character window (C), on every tab. It fills the window's height and never scrolls: with many rows they get a little lower, and if they still don't fit, the board reaches below the window. Size and spacing (across and down) are under Options → General.
+The board opens and closes with your character window (C), on every tab. It fills the window's height and never scrolls: with many rows they get a little lower, and if they still don't fit, the board reaches below the window. Size and spacing (across and down) are under Options → Layout.
 
 The arrow folds it in two steps: first to one icon per row with its time left or a short name of the row, then to a slim handle. It stays that way until you open it again.
 
-On a ready check or with `/buffy` (and on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
+With `/buffy` (and on a ready check or on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
 Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
+
+## Or in a window of its own
+
+Under Options → Layout you choose where the board lives; each layout has a preview:
+
+- **Character window:** beside it, as described above.
+- **Own window:** opens with `/buffy`, the minimap button or the key binding, whether or not the character window is open. Drag it by its header, or lock it in place.
+- **Own window, slim:** the same with one icon per row, small enough to sit next to your raid frames. The arrow on the board switches between the two.
+
+The own window hides in combat and comes back after the fight. `/buffy reset` puts it back in the middle.
 
 ## Your own rows
 
@@ -64,7 +74,8 @@ It can't show the weapon oils and stones of other players, because the game does
 
 | Command | What it does |
 | --- | --- |
-| `/buffy` | Show or hide the board. The key binding opens the character window with it. |
+| `/buffy` | Show or hide the board. The key binding opens the character window with it, or the own window. |
+| `/buffy reset` | Put the own window back in the middle |
 | `/buffy options` | Open the options |
 | `/buffy raid` | Open the raid check |
 | `/buffy raid test` | The raid check with 20 made-up players, `/buffy raid test 40` with 40 |

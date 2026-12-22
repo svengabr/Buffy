@@ -59,7 +59,8 @@ local function Half(n) return math.floor(n / 2) end
 
 -- rows: { { key, count = icons } }; opts: { height = the character frame's, edit = bool, labelWidth = the longest
 -- row name in px at this size (UI/Board.lua measures it in the client's font), size, spacingX, spacingY, compact,
--- shortWidth = compact: the longest short row name in px (it stands in the time column) }
+-- shortWidth = compact: the longest short row name in px (it stands in the time column),
+-- free = a window of its own: no frame to fill, the rows at their natural height and the panel as tall as they are }
 -- compact (the first step of folding): status, one icon and the time per row, no names and no section heads, as
 -- tall as its rows (not the frame)
 -- -> { width, height, rowHeight, icon, metrics, order = { row index in display order }, sections = { { key, y, h } },
@@ -70,7 +71,7 @@ function Layout.Panel(rows, opts)
   opts = opts or {}
   local m = Layout.Metrics(opts.size)
   local edit = opts.edit == true and not opts.compact
-  local frame = math.max(200, math.floor(tonumber(opts.height) or 420))
+  local frame = opts.free and 0 or math.max(200, math.floor(tonumber(opts.height) or 420))
   local n = #rows
   local spacingX, spacingY = Layout.SpacingX(opts.spacingX), Layout.SpacingY(opts.spacingY)
 
@@ -116,7 +117,7 @@ function Layout.Panel(rows, opts)
   local bottom = edit and m.pad or m.footer + 4
   local sectionH = (n > 14 and m.sectionTight or m.section) + Half(spacingY)
   local room = frame - top - bottom - #sections * sectionH
-  local rowH = n > 0 and math.floor(room / n) or natural
+  local rowH = n > 0 and not opts.free and math.floor(room / n) or natural
   rowH = math.max(least, math.min(most, rowH))
   local icon = math.max(m.icon - math.floor(m.stretch / 2), math.min(m.icon + 2, rowH - spacingY))
 

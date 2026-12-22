@@ -52,7 +52,7 @@ Markdown.
 bags, one missing, potions on cooldown) on a neutral dark background without the rest of the interface, the
 board 1.6 times larger, on its own (the character window stays hidden with the rest of the interface). One picture
 of the board and one in edit mode, the raid check with 20 and with 40 made-up players (some with flask, food and
-elixirs, some without), then Options → General and Rows,
+elixirs, some without), then Options → General, Layout and Rows,
 two seconds apart, into the game's `Screenshots` folder. Everything comes back afterwards; combat stops it.
 
 Set BuffY to English first (Options → General → Language, then `/reload`). Then `python tools/gallery.py <Screenshots folder>` crops the
@@ -65,6 +65,7 @@ Title and description of each picture (256 characters at most):
 4. **Raid check, 20 players** (`04-raid-20.jpg`): For raid leaders and assistants: on a ready check you see who is ready and who lacks class buffs, a flask, food or elixirs. Red frames are gaps, yellow ones run out soon. The players here are made up.
 5. **Raid check, 40 players** (`05-raid-40.jpg`): A full raid side by side. Click a buff to announce in chat who is missing it, or click a player to whisper them.
 6. **Options: General** (`06-options-general.jpg`): Pick your spec and language, and choose when BuffY opens the character window with the board: on entering a raid, on a ready check.
+7. **Options: Layout** (`07-options-layout.jpg`): The board beside your character window, in a window of its own, or slim with one icon per row. Size and spacing for all of them.
 8. **Options: Rows** (`08-options-rows.jpg`): Hide rows you don't need, or add extra ones for situational potions, explosives, Blasted Lands buffs and scrolls.
 
 ## Before each release

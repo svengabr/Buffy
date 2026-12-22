@@ -79,6 +79,7 @@ end
 
 local COMMANDS = {
   options = function() ns.UI.ToggleOptions() end,
+  reset = function() ns.UI.ResetPosition() end,
   debug = Debug,
   scan = Scan,
   shots = function() ns.Shots.Run() end,
@@ -103,19 +104,31 @@ SlashCmdList.BUFFY = function(msg)
 end
 
 -- Key binding (Bindings.xml): a secure click on the game's character button, so the character frame opens as with
--- C (Buffy's own code must not open it: its scripts would run tainted, Game/Events.lua), and the board with it
+-- C (Buffy's own code must not open it: its scripts would run tainted, Game/Events.lua), and the board with it.
+-- With the board in a window of its own the secure click does nothing, and the button shows or hides that window.
 BINDING_HEADER_BUFFY = "BuffY"
 local BINDING = "CLICK BuffyCharacterButton:LeftButton"
 local character = ns.CreateFrame("Button", "BuffyCharacterButton", UIParent, "SecureActionButtonTemplate")
 character:RegisterForClicks("AnyUp", "AnyDown")
-character:SetAttribute("type", "click")
 character:Hide()
+character:HookScript("OnClick", function(_, _, down)
+  if not down and ns.UI.Detached() then ns.Events.Toggle() end
+end)
 
+local waiting = ns.CreateFrame("Frame")
 local function Bind()
   rawset(_G, "BINDING_NAME_" .. BINDING, ns.L.BINDING_TOGGLE)
   local micro = rawget(_G, "CharacterMicroButton")
-  if micro and not ns.Try(rawget(_G, "InCombatLockdown")) then character:SetAttribute("clickbutton", micro) end
+  if ns.Try(rawget(_G, "InCombatLockdown")) then
+    waiting:RegisterEvent("PLAYER_REGEN_ENABLED") -- (a /reload in combat)
+    return
+  end
+  waiting:UnregisterEvent("PLAYER_REGEN_ENABLED")
+  character:SetAttribute("type", not ns.UI.Detached() and "click" or nil)
+  if micro then character:SetAttribute("clickbutton", micro) end
 end
+ns.Events.BindKey = Bind
+waiting:SetScript("OnEvent", Bind)
 Bind()
 local previous = ns.OnLoaded
 ns.OnLoaded = function()

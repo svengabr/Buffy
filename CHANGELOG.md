@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- **The board can be a window of its own again.** Options → Layout has a card with a picture for each layout: beside the
+  character window (as before), an own window, or an own window with one icon per row. The own window opens with
+  `/buffy`, the minimap button or the key binding, and you drag it wherever you like. It has the new look, edit mode
+  included. You can lock it, and `/buffy reset` puts it back in the middle.
+- The minimap button is back for the own window. You can hide it under Options → Layout.
+- Size and spacing moved to Options → Layout.
+- The size of the board was forgotten with every login and `/reload`. It stays now.
+- A ready check no longer opens the board by itself either. Switch it on under Options → General if you want it. The
+  raid check for leaders and assistants still opens on a ready check.
+
 ## 0.5.1
 
 - The board no longer shows by itself when you enter a raid. Switch it on again under Options → General if you want it.

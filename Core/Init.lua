@@ -7,13 +7,12 @@ boot:SetScript("OnEvent", function(self, _, name)
   if name ~= ns.ADDON then return end
   self:UnregisterEvent("ADDON_LOADED")
   ns.Char()
-  -- (settings of the free-floating board: it lives beside the character window now)
+  -- (settings of the board before 0.4 that mean nothing any more; the size, "scale", is in use)
   local char = ns.Char()
-  for _, key in ipairs({ "compact", "layout", "smallLayout", "layoutOpts", "point", "scale", "bgAlpha", "border",
-    "locked", "pins" }) do
+  for _, key in ipairs({ "compact", "layout", "smallLayout", "layoutOpts", "point", "bgAlpha", "border", "locked",
+    "pins" }) do
     char[key] = nil
   end
-  ns.Account().minimap = nil -- (the minimap button is gone)
   local account = ns.Account()
   local getLocale = rawget(_G, "GetLocale")
   ns.Locale.Use(ns.Locale.Resolve(account.language, getLocale and getLocale() or nil))

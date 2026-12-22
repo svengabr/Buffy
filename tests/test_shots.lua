@@ -125,6 +125,23 @@ T.describe("Shots", function()
     T.truthy(world.ns.UI.IsShown() or point[2] ~= world.env.CharacterFrame, "hidden but still anchored")
   end)
 
+  T.it("hides an open own window when a pull stops it, and brings it back after the fight", function()
+    local world = Started()
+    world.env.BuffyCharDB.window = "free"
+    world.ns.Events.Show("manual")
+    world.RunTimers()
+    Slash(world, "shots")
+    world.Fire("PLAYER_REGEN_DISABLED")
+    T.eq(world.ns.UI.IsShown(), false)
+    world.game.combat = true
+    world.RunTimers()
+    world.game.combat = false
+    world.Fire("PLAYER_REGEN_ENABLED")
+    world.RunTimers()
+    T.eq({ world.ns.UI.IsShown(), world.ns.UI.close:IsShown() }, { true, true })
+    T.eq(world.errors, {})
+  end)
+
   T.it("stops at once when combat starts", function()
     local world = Started()
     Slash(world, "shots")

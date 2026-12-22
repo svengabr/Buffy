@@ -19,8 +19,8 @@ local reopen = false -- hidden for the fight, to be shown again after it
 local function InCombat() return ns.Try(rawget(_G, "InCombatLockdown")) == true end
 
 -- The automatic showing (Options -> General): on unless switched off, except those here, off unless switched on
--- (showing the board on entering a raid surprised players, 0.5.1)
-Events.AUTO_OFF = { raid = true }
+-- (showing the board on entering a raid or on a ready check surprised players, 0.5.1 and 0.5.2)
+Events.AUTO_OFF = { raid = true, readyCheck = true }
 function Events.Auto(key)
   local auto = ns.Char().auto
   local value = nil
@@ -77,7 +77,10 @@ local function Open()
 end
 local function Staged() return ns.Shots ~= nil and ns.Shots.staged == true end
 local function Host() return rawget(_G, "CharacterFrame") end
+-- (a board in a window of its own has nothing to do with the character frame)
+local function Detached() return ns.UI ~= nil and ns.UI.Detached ~= nil and ns.UI.Detached() end
 local function HostShown()
+  if Detached() then return false end
   local host = Host()
   return host ~= nil and ns.Try(host.IsShown, host) == true
 end
@@ -137,15 +140,18 @@ local function ShowPanel(reason)
   ns.UI.Show(reason)
 end
 
+-- /buffy shots ended by a pull hid the board itself: it comes back after the fight
+function Events.ReopenAfterCombat() reopen = true end
+
 -- The character frame opened (by the player): the panel comes with it
 function Events.HostShown()
-  if Staged() then return end -- (/buffy shots hides the interface with the character frame in it)
+  if Staged() or Detached() then return end -- (/buffy shots hides the interface with the character frame in it)
   ShowPanel(openedBy or "manual")
 end
 
 -- The character frame closed: the panel goes with it
 function Events.HostHidden()
-  if Staged() then return end
+  if Staged() or Detached() then return end
   openedBy, reopen = nil, false
   if ns.UI then ns.UI.Hide("host") end
 end
@@ -188,6 +194,17 @@ function Events.Toggle()
   else
     Events.Hide("manual")
   end
+end
+
+-- Another layout was chosen (UI.SetLayoutKey, outside of combat): show it at once, the board beside the character
+-- frame only when that is open or the board was
+function Events.WindowChanged()
+  if Detached() or HostShown() or Open() then
+    openedBy = "manual"
+    ShowPanel("manual")
+  end
+  if ns.Minimap then ns.Minimap.Update() end
+  if Events.BindKey then Events.BindKey() end
 end
 
 -- Hooks the character frame once it exists (it may load after Buffy)

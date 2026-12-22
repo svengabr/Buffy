@@ -64,14 +64,24 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] A spec with many rows (optional rows on): no scrolling, rows get lower, nothing cut off at the bottom.
 - [ ] The arrow folds in two steps: one icon per row with its time (the active one, else the one to use), then the
       handle (count up/total); C again: still folded; a click on the handle opens the whole board, every row drawn.
-- [ ] Options → General: size 70-160 % and spacing across and down 0-10 change the board at once; large sizes reach
+- [ ] Options → Layout: size 70-160 % and spacing across and down 0-10 change the board at once; large sizes reach
       below the window. Text stays sharp at 130 % and more (no frame scale).
 - [ ] Compact view: short row names (Stärke, 2 % Krit) in yellow/red/grey where the board said "Tasche"/"fehlt".
-- [ ] Ready check (and entering a raid, once switched on; off by default) with the window closed: the board shows alone where it docks; C: it docks. Pull: it
+- [ ] Ready check and entering a raid: nothing opens by default. Once switched on, with the window closed: the board shows alone where it docks; C: it docks. Pull: it
       goes. Opened with C: it hides in combat and comes back after the fight.
 - [ ] Open a second window (spellbook, bags) in and out of combat: no "action blocked" error, the board follows.
 - [ ] The BuffY key binding (set it anew): opens and closes the character window like C.
 - [ ] /buffy shots with the character window open: the board is in the first two pictures, everything back afterwards.
+
+## Own window
+- [ ] Options → Layout: three cards with pictures, the one in use marked. A click switches at once.
+- [ ] Own window: /buffy, the minimap button and the key binding open and close it; C does not touch it. The cross closes it.
+- [ ] Drag it by the header, a row name or the ground: it stays there after closing, a /reload and folding (the top
+      right corner keeps its place). An icon does not move it. Locked: it does not move. /buffy reset: back to the middle.
+- [ ] The arrow leaves one icon per row, the other arrow brings the rows back; the card in the options follows.
+- [ ] Pull: it goes, also while it is dragged; after the fight it is back. No "action blocked" error.
+- [ ] The minimap button shows only with the own window; hide it in the options; drag it around the minimap.
+- [ ] Size and spacing survive a /reload.
 
 ## Edit mode
 - [ ] Without the pen: drag an icon and let go (also onto another icon): nothing is used, a hint names the pen.

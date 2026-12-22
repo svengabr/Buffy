@@ -82,6 +82,8 @@ local function Color(region, c, a)
   if region.SetTextColor then region:SetTextColor(c[1], c[2], c[3], a or 1) else region:SetVertexColor(c[1], c[2], c[3], a or 1) end
 end
 
+UI.COLORS = C -- (UI/Preview.lua)
+
 -- The player's changes of every spec (Core/Custom.lua)
 function UI.CustomDB()
   local account = ns.Account()
@@ -98,6 +100,7 @@ UI.frame = board
 board:SetSize(250, 420)
 board:SetFrameStrata("MEDIUM")
 board:EnableMouse(true)
+board:SetMovable(true)
 board:Hide()
 
 -- folded: a slim handle at the character frame's edge (not secure: it may show in combat)
@@ -130,11 +133,52 @@ do
   handle:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
 end
 
--- Where the panel goes: right of the character frame's side tabs, its top level with the frame's
+-- The board as a window of its own (Options -> Layout) in place of beside the character frame: opened with /buffy or
+-- the minimap button, moved by dragging it (char.window = "free")
+function UI.Detached()
+  return ns.Char().window == "free" and not Staged()
+end
+
+-- Dragging the window. Its top right corner is what is kept: the fold arrow stays where it is when the size changes.
+local moving = false
+local function StopMove()
+  if not moving then return end
+  moving = false
+  if InCombat() then return end
+  board:StopMovingOrSizing()
+  local right, top, screenRight, screenTop = board:GetRight(), board:GetTop(), UIParent:GetRight(), UIParent:GetTop()
+  if right and top and screenRight and screenTop then
+    ns.Char().freePoint = { right - screenRight, top - screenTop }
+  end
+  UI.Place()
+end
+local function StartMove()
+  if moving or not UI.Detached() or ns.Char().freeLocked or InCombat() then return end
+  moving = true
+  board:StartMoving()
+end
+local function Movable(frame)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", StartMove)
+  frame:SetScript("OnDragStop", StopMove)
+end
+Movable(board)
+
+-- Where the panel goes: its own place as a free window, else right of the character frame's side tabs, its top level
+-- with the frame's
 local function Place()
   for _, f in ipairs({ board, handle }) do f:ClearAllPoints() end
   local host = Host()
-  if Staged() or not host then
+  board:SetClampedToScreen(UI.Detached())
+  if UI.Detached() then
+    local point = ns.Char().freePoint
+    if type(point) == "table" and tonumber(point[1]) and tonumber(point[2]) then
+      board:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", point[1], point[2])
+    else
+      board:SetPoint("TOPRIGHT", UIParent, "CENTER", 200, 260)
+    end
+    board:SetFrameStrata("MEDIUM")
+  elseif Staged() or not host then
     board:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     handle:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
   elseif not ns.Try(host.GetRight, host) then
@@ -207,9 +251,11 @@ function UI.SetLook()
   Draw()
 end
 
--- Folding in two steps: nil open, "compact" one icon per row (as the old column), "handle" only a slim handle
+-- Folding in two steps: nil open, "compact" one icon per row (as the old column), "handle" only a slim handle. The free
+-- window has its own state and no handle: it is closed instead.
 function UI.FoldLevel()
   local char = ns.Char()
+  if UI.Detached() then return char.freeFold == "compact" and "compact" or nil end
   if char.folded == true then char.folded, char.fold = nil, "handle" end -- (0.4.0 knew only the handle)
   if char.fold ~= "compact" and char.fold ~= "handle" then char.fold = nil end
   return char.fold
@@ -222,6 +268,8 @@ function UI.Compact() return UI.FoldLevel() == "compact" end
 ---------------------------------------------------------------------------------------------------------
 
 local head = ns.CreateFrame("Frame", nil, board)
+head:EnableMouse(true)
+Movable(head)
 head:SetPoint("TOPLEFT", 4, -4)
 head:SetPoint("TOPRIGHT", -4, -4)
 head:SetHeight(28) -- (set again with the size, UI.Render)
@@ -257,8 +305,17 @@ local function HeadButton(texture, onClick, title, text)
 end
 
 local fold = HeadButton("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", function() UI.FoldStep() end,
-  function() return ns.L.FOLD end, function() return UI.Compact() and ns.L.FOLD_TIP_COMPACT or ns.L.FOLD_TIP end)
+  function() return ns.L.FOLD end, function()
+    return UI.Detached() and ns.L.FOLD_TIP_FREE or UI.Compact() and ns.L.FOLD_TIP_COMPACT or ns.L.FOLD_TIP
+  end)
+UI.fold = fold
 fold:SetPoint("RIGHT", -2, 0)
+-- (the free window: closes it)
+local close = HeadButton("Interface\\Buttons\\UI-Panel-MinimizeButton-Up", function() ns.Events.Hide("manual") end,
+  function() return ns.L.CLOSE end, function() return ns.L.CLOSE_TIP end)
+UI.close = close
+close:SetPoint("RIGHT", -2, 0)
+close:Hide()
 -- (compact: back to the whole board)
 local expand = HeadButton("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up", function() UI.SetFold(nil) end,
   function() return ns.L.UNFOLD end)
@@ -628,6 +685,7 @@ local function GetRow(i)
   r.hit = ns.CreateFrame("Button", nil, r)
   r.hit:SetScript("OnEnter", RowTooltip)
   r.hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  Movable(r.hit)
   r.add = CreateAdd(r)
   r.cells = {}
   rowFrames[i] = r
@@ -762,7 +820,8 @@ function UI.Render(rows, specKey)
   local shorts = {}
   for i, row in ipairs(rows) do shorts[i] = L["ROW_SHORT_" .. row.key] end
   local shortWidth = compact and math.ceil(W.FitWidth("GameFontHighlightSmall", shorts, 0, 0) * size) + 4 or nil
-  local g = Layout.Panel(counts, { height = HostHeight(), edit = editing, labelWidth = labelWidth, shortWidth = shortWidth,
+  local free = UI.Detached()
+  local g = Layout.Panel(counts, { height = HostHeight(), free = free, edit = editing, labelWidth = labelWidth, shortWidth = shortWidth,
     size = size, spacingX = spacingX, spacingY = spacingY, compact = compact })
   local m = g.metrics
   -- the fonts and the header's buttons at the size
@@ -774,12 +833,19 @@ function UI.Render(rows, specKey)
   Font(footer, "GameFontDisableSmall", size)
   Font(editBar.text, "GameFontHighlightSmall", size)
   local button = math.floor(18 * size + 0.5)
-  for _, b in ipairs({ fold, cog, expand }) do b:SetSize(button, button) end
+  for _, b in ipairs({ fold, cog, expand, close }) do b:SetSize(button, button) end
   pen:SetSize(math.floor(24 * size + 0.5), math.floor(20 * size + 0.5))
   pen.icon:SetSize(math.floor(14 * size + 0.5), math.floor(14 * size + 0.5))
   -- the header of the compact board: the count and the two arrows
   for _, region in ipairs({ specText, originText, cog, pen }) do region:SetShown(not compact) end
   expand:SetShown(compact)
+  -- (the free window: a cross in the corner, and nothing to fold any further once compact)
+  close:SetShown(free)
+  fold:SetShown(not (free and compact))
+  fold:ClearAllPoints()
+  if free then fold:SetPoint("RIGHT", close, "LEFT", -2, 0) else fold:SetPoint("RIGHT", -2, 0) end
+  expand:ClearAllPoints()
+  expand:SetPoint("RIGHT", free and close or fold, "LEFT", -2, 0)
   countLabel:ClearAllPoints()
   countLabel:SetPoint("RIGHT", compact and expand or pen, "LEFT", compact and -4 or -8, -2)
   layout = { geometry = g }
@@ -1305,6 +1371,7 @@ end
 function UI.Hide()
   handle:Hide()
   Drag.Cancel()
+  StopMove() -- (closed or pulled while it was dragged)
   if InCombat() then return end
   if editing then
     editing = false
@@ -1326,19 +1393,47 @@ end
 
 -- Folds the board to a level (nil, "compact", "handle"; remembered per character)
 function UI.SetFold(level)
-  ns.Char().fold = level
-  ns.Char().folded = nil
+  local char = ns.Char()
+  if UI.Detached() then
+    char.freeFold = level == "compact" and level or nil
+  else
+    char.fold, char.folded = level, nil
+  end
   if InCombat() then return end
   if level then UI.SetEditing(false) end
   if board:IsShown() or handle:IsShown() then
     UI.Show()
     Draw()
   end
+  if UI.RefreshOptions then UI.RefreshOptions() end -- (the layout card in use)
 end
 
 -- The arrow: open -> compact -> handle
 function UI.FoldStep()
   UI.SetFold(UI.FoldLevel() == nil and "compact" or "handle")
+end
+
+-- The layout in use, as the options' cards have it: "docked" beside the character frame, "free" a window of its own,
+-- "column" that window with one icon per row
+function UI.LayoutKey()
+  if not UI.Detached() then return "docked" end
+  return UI.Compact() and "column" or "free"
+end
+
+function UI.SetLayoutKey(key)
+  if InCombat() then return ns.Print(ns.L.LAYOUT_COMBAT) end
+  UI.SetEditing(false)
+  StopMove()
+  local char = ns.Char()
+  char.window = key ~= "docked" and "free" or nil
+  if char.window then char.freeFold = key == "column" and "compact" or nil end
+  ns.Events.WindowChanged()
+end
+
+-- The free window back to the middle
+function UI.ResetPosition()
+  ns.Char().freePoint = nil
+  if UI.Detached() and board:IsShown() and not InCombat() then Place() end
 end
 
 function UI.SetFolded(on)
