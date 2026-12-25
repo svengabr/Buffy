@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- **The board opens in combat too**, with the character window, the minimap button, `/buffy` or the key binding. It is to
+  look at only then: the game lets no addon open buttons that use items in a fight. After the fight the usual board takes
+  over. Where the game hides your buffs in combat, it shows those from the pull with their time left.
+
 ## 0.6.1
 
 - The pictures on the layout cards no longer cut off long row names, and a missing item has a red frame there, not a red

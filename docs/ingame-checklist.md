@@ -40,6 +40,9 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Ready check out of combat: the board opens. Pull: it closes and stays closed after the fight.
 - [ ] Open by hand, then pull: it hides and comes back after the fight.
 - [ ] "Hide the board in combat" off: it stays open; icons still work in combat, nothing errors.
+- [ ] In combat: C opens the board with the character window, C closes both; no "action blocked" error. The same with the
+      minimap button and the own window. Folded: the handle shows, a click opens the board. After the fight the icons work.
+- [ ] In combat inside a raid instance: the buffs from the pull are still shown as up.
 - [ ] Drink an elixir: every carried elixir shows the 3-second cooldown.
 - [ ] Enter a raid instance: the board opens once.
 - [ ] Options → General: switch each automatic toggle off and check it no longer happens.

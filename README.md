@@ -34,9 +34,13 @@ The board opens and closes with your character window (C), on every tab. It fill
 
 The arrow folds it in two steps: first to one icon per row with its time left or a short name of the row, then to a slim handle. It stays that way until you open it again.
 
-With `/buffy` (and on a ready check or on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides in combat and comes back after the fight. The BuffY key binding opens the real character window, like C.
+With `/buffy` (and on a ready check or on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides on the pull and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
 Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
+
+## In combat
+
+On the pull the board makes room. Open it again during the fight with your character window, the minimap button or `/buffy`, and you see what is up, how many you carry and the cooldowns. It is to look at only then: the game doesn't let addons open buttons that use items in combat. Where the game hides your buffs in a fight, BuffY shows those from the pull with their time left.
 
 ## Or in a window of its own
 
@@ -46,7 +50,7 @@ Under Options → Layout you choose where the board lives; each layout has a pre
 - **Own window:** opens with `/buffy`, the minimap button or the key binding, whether or not the character window is open. Drag it by its header, or lock it in place.
 - **Own window, slim:** the same with one icon per row, small enough to sit next to your raid frames. The arrow on the board switches between the two.
 
-The own window hides in combat and comes back after the fight. `/buffy reset` puts it back in the middle.
+The own window hides on the pull and comes back after the fight. `/buffy reset` puts it back in the middle.
 
 ![The layouts to choose from](https://raw.githubusercontent.com/svengabr/Buffy/main/media/gallery/07-options-layout.jpg)
 

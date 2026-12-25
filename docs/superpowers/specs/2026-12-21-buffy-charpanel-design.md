@@ -44,3 +44,5 @@ blaue Ecke.
 - `UI/Board.lua`: das Panel. Es hängt an `UIParent` (sichere Buttons) und ist an `CharacterFrame` verankert;
   im Kampf ist es verborgen (sichere Buttons ändern sich nur außerhalb), nach dem Kampf kommt es zurück, wenn
   das Charakterfenster offen ist. Ein Panel, das sich selbst geöffnet hat, bleibt nach dem Pull zu (Option).
+  Öffnet der Spieler es im Kampf (Charakterfenster, Minimap-Button, `/buffy`), erscheint ein Board nur zum Ansehen
+  ohne sichere Buttons (`UI.combat`, 2026-12-25); danach übernimmt wieder das normale.

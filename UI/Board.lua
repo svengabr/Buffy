@@ -6,7 +6,8 @@
 -- The changes hold per spec for every character (Core/Custom.lua, BuffyDB.custom).
 -- Secure buttons cannot change in combat: Render (layout, attributes, size) only runs outside of it; Update
 -- (colours, counts, cooldowns, times) runs any time. The panel is hidden in combat; Game/Events.lua decides when
--- it shows.
+-- it shows. Opened in combat, a second board shows in its place (UI.combat): the same rows, drawn by the same code,
+-- with plain icons to look at, which the game lets addons show then.
 local _, ns = ...
 local W = ns.Widgets
 
@@ -30,7 +31,7 @@ local C = {
   brass = { 0.79, 0.64, 0.29 }, line = { 0.23, 0.2, 0.14 }, slot = { 0.3, 0.26, 0.19 },
 }
 
-local rowFrames, sectionFrames, strips, allCells, layout = {}, {}, {}, {}, {}
+local allCells, layout = {}, {}
 local lastRows, lastSpec
 local editing = false
 -- The redraw after an edit: Game/Events.lua reads the game and builds the rows anew
@@ -97,6 +98,8 @@ end
 
 local board = W.Box(UIParent, 0.055, 0.75)
 UI.frame = board
+-- What is drawn on a board: the panel's, and that of the board to look at in combat (view, below)
+local main = { frame = board, rows = {}, sections = {}, strips = {} }
 board:SetSize(250, 420)
 board:SetFrameStrata("MEDIUM")
 board:EnableMouse(true)
@@ -164,45 +167,44 @@ local function Movable(frame)
 end
 Movable(board)
 
--- Where the panel goes: its own place as a free window, else right of the character frame's side tabs, its top level
--- with the frame's
-local function Place()
-  for _, f in ipairs({ board, handle }) do f:ClearAllPoints() end
+-- Where a board (or its handle, dy lower) goes: its own place as a free window, else right of the character frame's
+-- side tabs, its top level with the frame's
+local function PlaceFrame(f, dy)
+  f:ClearAllPoints()
   local host = Host()
-  board:SetClampedToScreen(UI.Detached())
   if UI.Detached() then
+    if f == handle then return end -- (the free window has none)
     local point = ns.Char().freePoint
     if type(point) == "table" and tonumber(point[1]) and tonumber(point[2]) then
-      board:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", point[1], point[2])
+      f:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", point[1], point[2])
     else
-      board:SetPoint("TOPRIGHT", UIParent, "CENTER", 200, 260)
+      f:SetPoint("TOPRIGHT", UIParent, "CENTER", 200, 260)
     end
-    board:SetFrameStrata("MEDIUM")
+    f:SetFrameStrata("MEDIUM")
   elseif Staged() or not host then
-    board:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    handle:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
   elseif not ns.Try(host.GetRight, host) then
     -- (the character frame was never open, so it has no place yet: where the game puts it, left on the screen)
-    local x = 16 + (ns.Try(host.GetWidth, host) or 640) + 50
-    board:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x, -104)
-    handle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x, -106)
+    f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16 + (ns.Try(host.GetWidth, host) or 640) + 50, -104 + dy)
   else
     -- (the side tabs stick out of the frame's right edge; their width depends on the client's art)
     local tab, gap = rawget(_G, "CharacterFrameModeTab1"), 4
     local hostRight = ns.Try(host.GetRight, host)
     local tabRight = tab and ns.Try(tab.IsVisible, tab) and ns.Try(tab.GetRight, tab)
     if hostRight and tabRight and tabRight > hostRight then
-      local ratio = (ns.Try(tab.GetEffectiveScale, tab) or 1) / (ns.Try(board.GetEffectiveScale, board) or 1)
+      local ratio = (ns.Try(tab.GetEffectiveScale, tab) or 1) / (ns.Try(f.GetEffectiveScale, f) or 1)
       gap = gap + (tabRight - hostRight) * ratio
     end
-    board:SetPoint("TOPLEFT", host, "TOPRIGHT", gap, 0)
-    handle:SetPoint("TOPLEFT", host, "TOPRIGHT", gap, -2)
+    f:SetPoint("TOPLEFT", host, "TOPRIGHT", gap, dy)
     local strata = ns.Try(host.GetFrameStrata, host)
-    if strata then
-      board:SetFrameStrata(strata)
-      handle:SetFrameStrata(strata)
-    end
+    if strata then f:SetFrameStrata(strata) end
   end
+end
+
+local function Place()
+  board:SetClampedToScreen(UI.Detached())
+  PlaceFrame(board, 0)
+  PlaceFrame(handle, -2)
   -- (no frame scale for the size from the options: it would put text between pixels and blur it, Core/Layout.lua;
   -- only the screenshot stage zooms)
   local scale = Staged() and ns.Shots.ZOOM or 1
@@ -386,23 +388,23 @@ end, 80, { small = true })
 editBar.reset:SetPoint("RIGHT", editBar.done, "LEFT", -4, 0)
 editBar.reset:SetHeight(18)
 
-local function Strip(i)
-  local s = strips[i]
+local function Strip(p, i)
+  local s = p.strips[i]
   if not s then
-    s = board:CreateTexture(nil, "ARTWORK")
-    strips[i] = s
+    s = p.frame:CreateTexture(nil, "ARTWORK")
+    p.strips[i] = s
   end
   return s
 end
 
-local function Section(i)
-  local s = sectionFrames[i]
+local function Section(p, i)
+  local s = p.sections[i]
   if s then return s end
-  s = { label = W.Text(board, "GameFontNormalSmall", ""), line = board:CreateTexture(nil, "BORDER") }
+  s = { label = W.Text(p.frame, "GameFontNormalSmall", ""), line = p.frame:CreateTexture(nil, "BORDER") }
   Color(s.label, C.brass)
   s.line:SetHeight(1)
   s.line:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
-  sectionFrames[i] = s
+  p.sections[i] = s
   return s
 end
 
@@ -429,7 +431,11 @@ local function CellTooltip(self)
   if cell.count > 0 then
     GameTooltip:AddLine(L.IN_BAGS:format(cell.count), 1, 1, 1)
     local hand = HandOf(self.rowKey)
-    GameTooltip:AddLine(hand and L.CLICK_APPLY:format(L["HAND_" .. hand]) or L.CLICK_USE, 0.4, 0.8, 1)
+    if self.viewOnly then
+      GameTooltip:AddLine(L.COMBAT_VIEW_ONLY, 0.7, 0.7, 0.7, true)
+    else
+      GameTooltip:AddLine(hand and L.CLICK_APPLY:format(L["HAND_" .. hand]) or L.CLICK_USE, 0.4, 0.8, 1)
+    end
   else
     GameTooltip:AddLine(L.NONE_IN_BAGS, 0.6, 0.6, 0.6)
   end
@@ -497,12 +503,8 @@ end
 
 local Drag -- the edit mode's dragging (below)
 
-local function CreateCell(parent)
-  local b = ns.CreateFrame("Button", nil, parent, "SecureActionButtonTemplate")
-  b:RegisterForClicks("AnyUp", "AnyDown")
-  -- shift + left click is Buffy's own (auction house search): a type without a handler, so the secure code
-  -- does nothing and the item is not used
-  b:SetAttribute("shift-type1", "buffysearch")
+-- What every icon has: the picture, cooldown, count, frame and marks
+local function DressCell(b)
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetAllPoints()
   b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -525,6 +527,29 @@ local function CreateCell(parent)
   b.own:SetSize(5, 5)
   b.own:SetPoint("TOPLEFT", 0, 0)
   b.own:SetColorTexture(C.own[1], C.own[2], C.own[3], 1)
+end
+
+-- An icon to look at (the board in combat): no secure button; shift-click still searches or links
+local function CreateViewCell(parent)
+  local b = ns.CreateFrame("Button", nil, parent)
+  b.viewOnly = true
+  DressCell(b)
+  b:RegisterForClicks("LeftButtonUp")
+  b:SetScript("OnEnter", CellTooltip)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  b:SetScript("OnClick", function(self)
+    if self.cell and ns.Try(rawget(_G, "IsShiftKeyDown")) then UI.SearchOrLink(self.cell.id) end
+  end)
+  return b
+end
+
+local function CreateCell(parent)
+  local b = ns.CreateFrame("Button", nil, parent, "SecureActionButtonTemplate")
+  b:RegisterForClicks("AnyUp", "AnyDown")
+  -- shift + left click is Buffy's own (auction house search): a type without a handler, so the secure code
+  -- does nothing and the item is not used
+  b:SetAttribute("shift-type1", "buffysearch")
+  DressCell(b)
   -- edit mode: the place in the row, and a cross that hides the icon
   b.rank = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
   b.rank:SetPoint("TOPLEFT", 1, -1)
@@ -616,8 +641,10 @@ local function Paint(b, row, j)
   b.clash:SetShown(not editing and cell.clash ~= nil and #cell.clash > 0)
   b.partial:SetShown(not editing and cell.partial ~= nil and #cell.partial > 0)
   b.own:SetShown(cell.own == true)
-  b.rank:SetText(editing and tostring(j) or "")
-  b.remove:SetShown(editing and #row.cells > 1 and ns.Try(b.IsMouseOver, b) == true)
+  if not b.viewOnly then
+    b.rank:SetText(editing and tostring(j) or "")
+    b.remove:SetShown(editing and #row.cells > 1 and ns.Try(b.IsMouseOver, b) == true)
+  end
   local cd = cell.cooldown
   if not editing and cd and cd.duration and cd.duration > 0 then b.cd:SetCooldown(cd.start, cd.duration) else b.cd:Clear() end
 end
@@ -665,12 +692,12 @@ local function CreateAdd(r)
   return add
 end
 
-local function GetRow(i)
-  local r = rowFrames[i]
+local function GetRow(p, i)
+  local r = p.rows[i]
   if r then return r end
   -- a row spans the panel; everything in it is placed from the panel's top left (Core/Layout.lua)
-  r = ns.CreateFrame("Frame", nil, board)
-  r:SetAllPoints(board)
+  r = ns.CreateFrame("Frame", nil, p.frame)
+  r:SetAllPoints(p.frame)
   r.over = ns.CreateFrame("Frame", nil, r)
   r.over:SetAllPoints(r)
   r.over:SetFrameLevel(r:GetFrameLevel() + 10)
@@ -685,16 +712,18 @@ local function GetRow(i)
   r.hit = ns.CreateFrame("Button", nil, r)
   r.hit:SetScript("OnEnter", RowTooltip)
   r.hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  Movable(r.hit)
-  r.add = CreateAdd(r)
+  if not p.viewOnly then
+    Movable(r.hit)
+    r.add = CreateAdd(r)
+  end
   r.cells = {}
-  rowFrames[i] = r
+  p.rows[i] = r
   return r
 end
 
-local function At(region, place, w, h)
+local function At(p, region, place, w, h)
   region:ClearAllPoints()
-  region:SetPoint("TOPLEFT", board, "TOPLEFT", place.x, -place.y)
+  region:SetPoint("TOPLEFT", p.frame, "TOPLEFT", place.x, -place.y)
   if w then region:SetSize(w, h or w) end
 end
 
@@ -768,25 +797,132 @@ local function PaintHead(rows)
   return kept
 end
 
-local function PaintStrip(rows)
+local function PaintStrip(p, rows, g)
   local kept = PaintHead(rows)
-  local g = layout.geometry
   if not g or not g.strip then
-    for _, s in ipairs(strips) do s:Hide() end
+    for _, s in ipairs(p.strips) do s:Hide() end
     return
   end
   local x0, x1 = g.metrics.pad, g.width - g.metrics.pad
   local each = #kept > 0 and (x1 - x0 - (#kept - 1) * 2) / #kept or 0
   for i, row in ipairs(kept) do
-    local s = Strip(i)
+    local s = Strip(p, i)
     s:ClearAllPoints()
-    s:SetPoint("TOPLEFT", board, "TOPLEFT", x0 + (i - 1) * (each + 2), -(g.strip.y + 2))
+    s:SetPoint("TOPLEFT", p.frame, "TOPLEFT", x0 + (i - 1) * (each + 2), -(g.strip.y + 2))
     s:SetSize(math.max(1, each), 3)
     local c = StatusColor(row)
     s:SetColorTexture(c[1], c[2], c[3], 1)
     s:Show()
   end
-  for i = #kept + 1, #strips do strips[i]:Hide() end
+  for i = #kept + 1, #p.strips do p.strips[i]:Hide() end
+end
+
+-- The places of everything for these rows (Core/Layout.lua) at the size and spacing from the options
+local function Measure(rows)
+  local L, size, compact, free = ns.L, UI.Scale(), UI.Compact(), UI.Detached()
+  local spacingX, spacingY = UI.Spacing()
+  local counts, names = {}, {}
+  for i, row in ipairs(rows) do
+    counts[i] = { key = row.key, count = #row.cells }
+    names[i] = L["ROW_" .. row.key]
+  end
+  -- the name column as wide as the longest name in the client's font (German names run longer)
+  local labelWidth = math.ceil(W.FitWidth("GameFontHighlightSmall", names, 0, 0) * size) + 4
+  -- (compact: the right column as wide as the longest short name)
+  local shorts = {}
+  for i, row in ipairs(rows) do shorts[i] = L["ROW_SHORT_" .. row.key] end
+  local shortWidth = compact and math.ceil(W.FitWidth("GameFontHighlightSmall", shorts, 0, 0) * size) + 4 or nil
+  local g = Layout.Panel(counts, { height = HostHeight(), free = free, edit = editing, labelWidth = labelWidth, shortWidth = shortWidth,
+    size = size, spacingX = spacingX, spacingY = spacingY, compact = compact })
+  return g, size, compact, free
+end
+
+local function DrawSections(p, g, size)
+  local L, m = ns.L, g.metrics
+  for i, section in ipairs(g.sections) do
+    local s = Section(p, i)
+    s.label:SetText(L["SECTION_" .. section.key])
+    s.label:ClearAllPoints()
+    Font(s.label, "GameFontNormalSmall", size)
+    s.label:SetPoint("BOTTOMLEFT", p.frame, "TOPLEFT", m.pad, -(section.y + section.h - 2))
+    s.line:ClearAllPoints()
+    s.line:SetPoint("LEFT", s.label, "RIGHT", 6, 0)
+    s.line:SetPoint("RIGHT", p.frame, "RIGHT", -m.pad, 0)
+    s.label:Show()
+    s.line:Show()
+  end
+  for i = #g.sections + 1, #p.sections do
+    p.sections[i].label:Hide()
+    p.sections[i].line:Hide()
+  end
+end
+
+-- Draws the rows and returns which icons they show
+local function DrawRows(p, rows, g, size, compact)
+  local L, entries = ns.L, {}
+  for i, row in ipairs(rows) do
+    local r, place = GetRow(p, i), g.rows[i]
+    Font(r.label, "GameFontHighlightSmall", size)
+    Font(r.tag, "GameFontHighlightSmall", size)
+    Font(r.timer, { NUMBER_FONT, 13 }, size)
+    At(p, r.status, place.status, place.status.size)
+    if place.label then
+      r.label:SetText(L["ROW_" .. row.key])
+      At(p, r.label, place.label, place.label.w, place.label.h)
+      At(p, r.hit, { x = place.status.x, y = place.y }, place.label.x + place.label.w - place.status.x, place.h)
+    else
+      At(p, r.hit, { x = place.status.x, y = place.y }, place.status.size + 4, place.h)
+    end
+    r.label:SetShown(place.label ~= nil)
+    if place.time then
+      At(p, r.timer, place.time, place.time.w, place.time.h)
+      At(p, r.tag, place.time, place.time.w, place.time.h)
+      -- (compact: beside the icon, so from the left)
+      r.timer:SetJustifyH(compact and "LEFT" or "RIGHT")
+      r.tag:SetJustifyH(compact and "LEFT" or "RIGHT")
+    end
+    local hand = HandOf(row.key)
+    local entry = { key = row.key, ids = {} }
+    -- (compact: only the icon that is up, else the one to use, else the first)
+    local shown = {}
+    if compact then
+      shown[1] = Wanted(row) or 1
+      for j, cell in ipairs(row.cells) do if cell.active then shown[1] = j end end
+    else
+      for j = 1, #row.cells do shown[j] = j end
+    end
+    for slot, j in ipairs(shown) do
+      local cell = row.cells[j]
+      local b = r.cells[slot] or (p.viewOnly and CreateViewCell or CreateCell)(r)
+      r.cells[slot] = b
+      At(p, b, place.cells[slot], g.icon)
+      -- (edit mode: a click does nothing, the icon is dragged instead)
+      b.cell, b.rowKey, b.index, b.row = cell, row.key, j, row
+      Font(b.count, "NumberFontNormalSmall", size)
+      if not p.viewOnly then
+        Font(b.rank, "NumberFontNormalSmall", size)
+        UI.Arm(b)
+        -- (also outside of edit mode: a drag that starts cancels the click that would use the item)
+        b:RegisterForDrag("LeftButton")
+      end
+      Paint(b, row, j)
+      b:Show()
+      entry.ids[slot] = cell.id
+    end
+    for j = #shown + 1, #r.cells do r.cells[j]:Hide() end
+    if place.add and r.add then
+      At(p, r.add, place.add, g.icon)
+      r.add.rowKey = row.key
+      r.add:Show()
+    elseif r.add then
+      r.add:Hide()
+    end
+    PaintRow(r, row)
+    r:Show()
+    entries[i] = entry
+  end
+  for i = #rows + 1, #p.rows do p.rows[i]:Hide() end
+  return entries
 end
 
 -- Builds the panel anew (outside of combat only)
@@ -794,8 +930,6 @@ function UI.Render(rows, specKey)
   lastRows, lastSpec = rows, specKey
   if InCombat() then return end
   local L, char = ns.L, ns.Char()
-  local size = UI.Scale()
-  local spacingX, spacingY = UI.Spacing()
   local spec = specKey and ns.Data.SPECS[specKey]
   specText:SetText(spec and L["SPEC_" .. specKey] or L.NO_SPEC)
   local origin = ns.Events.TestSpec() and L.ORIGIN_TEST or char.forcedSpec and L.ORIGIN_FORCED or L.ORIGIN_AUTO
@@ -808,21 +942,7 @@ function UI.Render(rows, specKey)
   editBar.reset:SetText(L.EDIT_RESET)
   editBar.reset:SetEnabled(specKey ~= nil and ns.Custom.Changed(UI.CustomDB(), specKey))
 
-  local counts, names = {}, {}
-  for i, row in ipairs(rows) do
-    counts[i] = { key = row.key, count = #row.cells }
-    names[i] = L["ROW_" .. row.key]
-  end
-  -- the name column as wide as the longest name in the client's font (German names run longer)
-  local labelWidth = math.ceil(W.FitWidth("GameFontHighlightSmall", names, 0, 0) * size) + 4
-  local compact = UI.Compact()
-  -- (compact: the right column as wide as the longest short name)
-  local shorts = {}
-  for i, row in ipairs(rows) do shorts[i] = L["ROW_SHORT_" .. row.key] end
-  local shortWidth = compact and math.ceil(W.FitWidth("GameFontHighlightSmall", shorts, 0, 0) * size) + 4 or nil
-  local free = UI.Detached()
-  local g = Layout.Panel(counts, { height = HostHeight(), free = free, edit = editing, labelWidth = labelWidth, shortWidth = shortWidth,
-    size = size, spacingX = spacingX, spacingY = spacingY, compact = compact })
+  local g, size, compact, free = Measure(rows)
   local m = g.metrics
   -- the fonts and the header's buttons at the size
   head:SetHeight(m.header - 6)
@@ -848,86 +968,10 @@ function UI.Render(rows, specKey)
   expand:SetPoint("RIGHT", free and close or fold, "LEFT", -2, 0)
   countLabel:ClearAllPoints()
   countLabel:SetPoint("RIGHT", compact and expand or pen, "LEFT", compact and -4 or -8, -2)
-  layout = { geometry = g }
   board:SetSize(g.width, g.height)
-
-  for i, section in ipairs(g.sections) do
-    local s = Section(i)
-    s.label:SetText(L["SECTION_" .. section.key])
-    s.label:ClearAllPoints()
-    Font(s.label, "GameFontNormalSmall", size)
-    s.label:SetPoint("BOTTOMLEFT", board, "TOPLEFT", m.pad, -(section.y + section.h - 2))
-    s.line:ClearAllPoints()
-    s.line:SetPoint("LEFT", s.label, "RIGHT", 6, 0)
-    s.line:SetPoint("RIGHT", board, "RIGHT", -m.pad, 0)
-    s.label:Show()
-    s.line:Show()
-  end
-  for i = #g.sections + 1, #sectionFrames do
-    sectionFrames[i].label:Hide()
-    sectionFrames[i].line:Hide()
-  end
-
-  for i, row in ipairs(rows) do
-    local r, place = GetRow(i), g.rows[i]
-    Font(r.label, "GameFontHighlightSmall", size)
-    Font(r.tag, "GameFontHighlightSmall", size)
-    Font(r.timer, { NUMBER_FONT, 13 }, size)
-    At(r.status, place.status, place.status.size)
-    if place.label then
-      r.label:SetText(L["ROW_" .. row.key])
-      At(r.label, place.label, place.label.w, place.label.h)
-      At(r.hit, { x = place.status.x, y = place.y }, place.label.x + place.label.w - place.status.x, place.h)
-    else
-      At(r.hit, { x = place.status.x, y = place.y }, place.status.size + 4, place.h)
-    end
-    r.label:SetShown(place.label ~= nil)
-    if place.time then
-      At(r.timer, place.time, place.time.w, place.time.h)
-      At(r.tag, place.time, place.time.w, place.time.h)
-      -- (compact: beside the icon, so from the left)
-      r.timer:SetJustifyH(compact and "LEFT" or "RIGHT")
-      r.tag:SetJustifyH(compact and "LEFT" or "RIGHT")
-    end
-    local hand = HandOf(row.key)
-    local entry = { key = row.key, ids = {} }
-    -- (compact: only the icon that is up, else the one to use, else the first)
-    local shown = {}
-    if compact then
-      shown[1] = Wanted(row) or 1
-      for j, cell in ipairs(row.cells) do if cell.active then shown[1] = j end end
-    else
-      for j = 1, #row.cells do shown[j] = j end
-    end
-    for slot, j in ipairs(shown) do
-      local cell = row.cells[j]
-      local b = r.cells[slot] or CreateCell(r)
-      r.cells[slot] = b
-      At(b, place.cells[slot], g.icon)
-      -- (edit mode: a click does nothing, the icon is dragged instead)
-      b.cell, b.rowKey, b.index, b.row = cell, row.key, j, row
-      Font(b.count, "NumberFontNormalSmall", size)
-      Font(b.rank, "NumberFontNormalSmall", size)
-      UI.Arm(b)
-      -- (also outside of edit mode: a drag that starts cancels the click that would use the item)
-      b:RegisterForDrag("LeftButton")
-      Paint(b, row, j)
-      b:Show()
-      entry.ids[slot] = cell.id
-    end
-    for j = #shown + 1, #r.cells do r.cells[j]:Hide() end
-    if place.add then
-      At(r.add, place.add, g.icon)
-      r.add.rowKey = row.key
-      r.add:Show()
-    else
-      r.add:Hide()
-    end
-    PaintRow(r, row)
-    r:Show()
-    layout[i] = entry
-  end
-  for i = #rows + 1, #rowFrames do rowFrames[i]:Hide() end
+  DrawSections(main, g, size)
+  layout = DrawRows(main, rows, g, size, compact)
+  layout.geometry = g
 
   if g.footer then
     footer:ClearAllPoints()
@@ -948,7 +992,7 @@ function UI.Render(rows, specKey)
   -- the handle at the size
   handle:SetSize(math.floor(22 * size + 0.5), math.floor(86 * size + 0.5))
   Font(handle.count, "GameFontHighlightSmall", size)
-  PaintStrip(rows)
+  PaintStrip(main, rows, g)
 end
 
 -- Colours, counts, cooldowns and times of the panel as it stands (any time, also in combat): rows and icons that
@@ -958,7 +1002,7 @@ function UI.Update(rows)
   local byKey = {}
   for _, row in ipairs(rows) do byKey[row.key] = row end
   for i, entry in ipairs(layout) do
-    local row, r = byKey[entry.key], rowFrames[i]
+    local row, r = byKey[entry.key], main.rows[i]
     if row and r then
       local byId = {}
       for _, cell in ipairs(row.cells) do byId[cell.id] = cell end
@@ -972,7 +1016,7 @@ function UI.Update(rows)
       PaintRow(r, row)
     end
   end
-  PaintStrip(rows)
+  PaintStrip(main, rows, layout.geometry)
 end
 
 -- Times left tick down once a second
@@ -982,11 +1026,95 @@ board:SetScript("OnUpdate", function(_, delta)
   if elapsed < 1 then return end
   elapsed = 0
   for i = 1, #layout do
-    local r = rowFrames[i]
+    local r = main.rows[i]
     if r and r.row then PaintTime(r) end
   end
-  if lastRows then PaintStrip(lastRows) end
+  if lastRows then PaintStrip(main, lastRows, layout.geometry) end
 end)
+
+---------------------------------------------------------------------------------------------------------
+-- The board to look at in combat
+---------------------------------------------------------------------------------------------------------
+
+-- No secure button may ever get into it: the frame would be protected then, and could not open in combat
+local combat = W.Box(UIParent, 0.055, 0.75)
+UI.combat = combat
+combat:SetFrameStrata("MEDIUM")
+combat:EnableMouse(true)
+combat:Hide()
+local view = { frame = combat, rows = {}, sections = {}, strips = {}, viewOnly = true }
+combat.spec = W.Text(combat, "GameFontNormalSmall", "")
+combat.spec:SetWordWrap(false)
+combat.count = W.Text(combat, "GameFontHighlight", "")
+combat.count:SetJustifyH("RIGHT")
+combat.footer = W.Text(combat, "GameFontDisableSmall", "")
+combat.footer:SetJustifyH("LEFT")
+-- (the free window: closes it)
+combat.close = ns.CreateFrame("Button", nil, combat)
+combat.close:SetPoint("TOPRIGHT", -6, -9)
+combat.close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+combat.close:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+combat.close:SetScript("OnClick", function()
+  GameTooltip:Hide()
+  ns.Events.Hide("manual")
+end)
+W.Tooltip(combat.close, function() return ns.L.CLOSE end, function() return ns.L.CLOSE_TIP end)
+
+-- Draws it anew (any time); remembered: some buffs are those from before the fight (Game/State.lua)
+function UI.RenderCombat(rows, specKey, remembered)
+  local L = ns.L
+  local g, size, compact, free = Measure(rows)
+  local m = g.metrics
+  combat:SetSize(g.width, g.height)
+  DrawSections(view, g, size)
+  DrawRows(view, rows, g, size, compact)
+  PaintStrip(view, rows, g)
+  view.data, view.geometry = rows, g
+
+  local button = math.floor(18 * size + 0.5)
+  combat.close:SetSize(button, button)
+  combat.close:SetShown(free)
+  Font(combat.count, "GameFontHighlight", size)
+  combat.count:SetText(countText:GetText())
+  combat.count:ClearAllPoints()
+  combat.count:SetPoint("RIGHT", combat, "TOPRIGHT", -(m.pad + (free and button or 0)), -(m.header / 2))
+  Font(combat.spec, "GameFontNormalSmall", size)
+  combat.spec:SetText(specKey and L["SPEC_" .. specKey] or L.NO_SPEC)
+  combat.spec:ClearAllPoints()
+  combat.spec:SetPoint("LEFT", combat, "TOPLEFT", m.pad, -(m.header / 2))
+  combat.spec:SetPoint("RIGHT", combat.count, "LEFT", -6, 0)
+  combat.spec:SetShown(not compact)
+  combat.footer:SetShown(g.footer ~= nil)
+  if g.footer then
+    Font(combat.footer, "GameFontDisableSmall", size)
+    combat.footer:SetText(remembered and L.FOOTER_COMBAT_HIDDEN or L.FOOTER_COMBAT)
+    combat.footer:ClearAllPoints()
+    combat.footer:SetPoint("TOPLEFT", combat, "TOPLEFT", m.pad, -(g.footer.y + 3))
+  end
+end
+
+local combatElapsed = 0
+combat:SetScript("OnUpdate", function(_, delta)
+  combatElapsed = combatElapsed + (delta or 0)
+  if combatElapsed < 1 or not view.data then return end
+  combatElapsed = 0
+  for i = 1, #view.data do PaintTime(view.rows[i]) end
+  PaintStrip(view, view.data, view.geometry)
+end)
+
+-- In place of UI.Show in combat (folded, the handle: it is not secure)
+function UI.ShowCombat()
+  local folded = UI.Folded()
+  local f = folded and handle or combat
+  combat:SetClampedToScreen(UI.Detached())
+  PlaceFrame(f, folded and -2 or 0)
+  combat:SetShown(not folded)
+  handle:SetShown(folded)
+end
+
+function UI.HideCombat() combat:Hide() end
+function UI.CombatShown() return combat:IsShown() == true end
+function UI.CombatRows() return view.rows end
 
 ---------------------------------------------------------------------------------------------------------
 -- Asking before the first use in an instance (opt-in, Options -> General)
@@ -1355,6 +1483,7 @@ function UI.Picker() return picker end
 ---------------------------------------------------------------------------------------------------------
 
 function UI.Show()
+  combat:Hide()
   Place()
   if UI.Folded() and not Staged() then
     board:Hide()
@@ -1367,9 +1496,10 @@ end
 
 -- Hides the panel and lets go of the character frame: a secure frame anchored to it would make the character frame
 -- protected too, and the game moves it in combat (another window opening beside it). In combat the panel is
--- already hidden (Game/Events.lua hides it on the pull) and cannot change; only the handle goes then.
+-- already hidden (Game/Events.lua hides it on the pull) and cannot change; only the handle and the board to look at go then.
 function UI.Hide()
   handle:Hide()
+  combat:Hide()
   Drag.Cancel()
   StopMove() -- (closed or pulled while it was dragged)
   if InCombat() then return end
@@ -1399,7 +1529,10 @@ function UI.SetFold(level)
   else
     char.fold, char.folded = level, nil
   end
-  if InCombat() then return end
+  if InCombat() then
+    if not level and handle:IsShown() then ns.Events.Show("manual") end -- (a click on the handle)
+    return
+  end
   if level then UI.SetEditing(false) end
   if board:IsShown() or handle:IsShown() then
     UI.Show()
@@ -1448,5 +1581,5 @@ function UI.Cells()
 end
 
 function UI.Rows()
-  return rowFrames
+  return main.rows
 end

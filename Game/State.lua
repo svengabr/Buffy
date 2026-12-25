@@ -80,31 +80,35 @@ end
 -- Temporary weapon enchants. Forever's C_Item.GetWeaponEnchantInfo(slot) lists every enchant of a weapon with
 -- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll): keyed by group then
 -- ({ WEAPON_MH = { enchant, expires }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
--- and Core/Board.lua guesses the group.
+-- and Core/Board.lua guesses the group. The second value counts the enchants the game hides.
 local IMBUE = 3
 local function Weapon(now)
-  local weapon = {}
+  local weapon, hidden = {}, 0
   local list = Api("C_Item", "GetWeaponEnchantInfo")
   if list then
     for slot, hand in pairs({ [0] = "MH", [1] = "OH" }) do
       for _, info in ipairs(ns.Try(list, slot) or {}) do
-        if type(info) == "table" and info.hasEnchant and not ns.AnySecret(info.enchantType, info.timeLeft, info.enchantID) then
+        if type(info) ~= "table" then info = {} end
+        if ns.AnySecret(info.hasEnchant, info.enchantType, info.timeLeft, info.enchantID) then
+          hidden = hidden + 1
+        elseif info.hasEnchant then
           local group = (info.enchantType == IMBUE and "IMBUE_" or "WEAPON_") .. hand
           weapon[group] = { enchant = info.enchantID,
             expires = type(info.timeLeft) == "number" and now + info.timeLeft / 1000 or nil }
         end
       end
     end
-    return weapon
+    return weapon, hidden
   end
   local hasMH, mhMs, _, mhID, hasOH, ohMs, _, ohID = ns.Try(rawget(_G, "GetWeaponEnchantInfo"))
-  if hasMH and not ns.AnySecret(mhMs, mhID) then
+  if ns.AnySecret(hasMH, mhMs, mhID, hasOH, ohMs, ohID) then return weapon, 1 end
+  if hasMH then
     weapon.MH = { enchant = mhID, expires = type(mhMs) == "number" and now + mhMs / 1000 or nil }
   end
-  if hasOH and not ns.AnySecret(ohMs, ohID) then
+  if hasOH then
     weapon.OH = { enchant = ohID, expires = type(ohMs) == "number" and now + ohMs / 1000 or nil }
   end
-  return weapon
+  return weapon, hidden
 end
 
 -- Engineering (skill line 202): the profession list has holes (Forever hands out nil for each missing one)
@@ -187,15 +191,43 @@ local function Group()
   return classes
 end
 
+-- The player's buffs and weapon enchants. In a fight the game can hide them: then those of the last full look (at
+-- the latest on the pull, State.Remember) fill the gaps until they run out, and the fourth value is true.
+local memory
+local function Upkeep(now)
+  local byId, byName, hiddenAuras = State.Auras("player")
+  local weapon, hiddenEnchants = Weapon(now)
+  if hiddenAuras + hiddenEnchants == 0 then
+    memory = { byId, byName, weapon }
+    return byId, byName, weapon, false
+  end
+  local function Fill(list, old)
+    for key, entry in pairs(old) do
+      if list[key] == nil and (not entry.expires or entry.expires > now) then list[key] = entry end
+    end
+  end
+  if memory then
+    if hiddenAuras > 0 then
+      Fill(byId, memory[1])
+      Fill(byName, memory[2])
+    end
+    if hiddenEnchants > 0 then Fill(weapon, memory[3]) end
+  end
+  return byId, byName, weapon, memory ~= nil
+end
+
+function State.Remember() Upkeep(Now()) end
+
 function State.Read()
   local now = Now()
-  local byId, byName = State.Auras("player")
+  local byId, byName, weapon, remembered = Upkeep(now)
   return {
     now = now,
+    remembered = remembered,
     auras = byId,
     auraNames = byName,
     count = Count,
-    weapon = Weapon(now),
+    weapon = weapon,
     gear = State.Gear(),
     engineer = Engineer(),
     group = Group(),

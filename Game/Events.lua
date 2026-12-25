@@ -1,7 +1,8 @@
 -- Events: when to read the game anew, which spec, when to rebuild the board and when to show it.
 -- The board is a panel beside the character frame (UI/Board.lua): it shows when the character frame does and hides
 -- with it. It holds secure buttons: in combat only colours, counts and cooldowns change (ns.UI.Update), the panel is
--- hidden from the pull on and comes back after the fight while the character frame is open. Showing the board
+-- hidden from the pull on and comes back after the fight while the character frame is open. Opened in combat (the
+-- character frame, the minimap button, /buffy), a board without secure buttons shows until its end. Showing the board
 -- (Events.Show/Toggle, the ready check, entering a raid) without the character frame shows the panel alone in its
 -- place (Buffy never opens the frame itself, see Apply); shown by itself, it goes on the pull (closeOnPull).
 -- A closed board costs nothing: no event reads the game then, the board is drawn right before it shows.
@@ -11,7 +12,7 @@ local Events = {}
 ns.Events = Events
 
 local DEBOUNCE = 0.2
-local pending, renderAfterCombat, queued = false, false, nil
+local pending, renderAfterCombat = false, false
 local spec, openedBy, lastInstance = nil, nil, nil
 local test = nil -- the spec on trial (/buffy test), never saved: a reload ends it
 local reopen = false -- hidden for the fight, to be shown again after it
@@ -71,9 +72,13 @@ function Events.Test(specKey)
   Events.Refresh()
 end
 
+-- The board to look at in combat
+local function CombatShown()
+  return ns.UI ~= nil and ns.UI.CombatShown ~= nil and ns.UI.CombatShown()
+end
 -- Open: the panel, or its handle (whose count is kept current too)
 local function Open()
-  return ns.UI ~= nil and (ns.UI.IsShown() or (ns.UI.HandleShown ~= nil and ns.UI.HandleShown()))
+  return ns.UI ~= nil and (ns.UI.IsShown() or CombatShown() or (ns.UI.HandleShown ~= nil and ns.UI.HandleShown()))
 end
 local function Staged() return ns.Shots ~= nil and ns.Shots.staged == true end
 local function Host() return rawget(_G, "CharacterFrame") end
@@ -93,7 +98,11 @@ local function Draw()
   opts.custom = ns.Custom.Of(ns.Account().custom, Events.CurrentSpec())
   local rows = ns.Board.Build(state, Events.CurrentSpec(), opts)
   if InCombat() then
-    ns.UI.Update(rows)
+    if CombatShown() then
+      ns.UI.RenderCombat(rows, Events.CurrentSpec(), state.remembered)
+    else
+      ns.UI.Update(rows)
+    end
     renderAfterCombat = true
   else
     ns.UI.Render(rows, Events.CurrentSpec())
@@ -128,11 +137,15 @@ function Events.SpecChanged()
   Events.Refresh()
 end
 
--- Draws the panel and shows it (outside of combat; folded, only its handle shows)
+-- Draws the panel and shows it (folded, only its handle shows); in combat the board to look at, and the panel after it
 local function ShowPanel(reason)
   if not ns.UI then return end
   if InCombat() then
     reopen = true
+    if ns.UI.ShowCombat then
+      ns.UI.ShowCombat()
+      ns.SafeCall(Draw)
+    end
     return
   end
   reopen = false
@@ -156,6 +169,10 @@ function Events.HostHidden()
   if ns.UI then ns.UI.Hide("host") end
 end
 
+local function Unfold() -- (asked for: a folded panel opens)
+  if ns.UI.Folded and ns.UI.Folded() then ns.Char().fold, ns.Char().folded = nil, nil end
+end
+
 -- Buffy never opens or closes the character frame itself: called from addon code, the frame's own scripts run
 -- tainted and fail on Forever's secret values (the player frame's health text). Showing the board without the
 -- frame (the ready check, entering a raid, /buffy) shows the panel alone, where it docks; the
@@ -163,14 +180,19 @@ end
 local function Apply(action, reason)
   if not ns.UI then return end
   if InCombat() then
-    -- (only what the player asked for waits for the end of the fight: a ready check in combat is long over by then,
-    -- and the board would open out of nowhere)
-    if not (action == "show" and reason == "auto") then queued = { action = action, reason = reason } end
+    -- (only what the player asked for: a board that opens by itself is no help in a fight, and none after it either)
+    if action == "hide" then
+      openedBy, reopen = nil, false
+      ns.UI.Hide(reason)
+    elseif reason ~= "auto" then
+      Unfold()
+      openedBy = reason
+      ShowPanel(reason)
+    end
     return
   end
   if action == "show" then
-    -- (asked for: a folded panel opens)
-    if ns.UI.Folded and ns.UI.Folded() then ns.Char().fold, ns.Char().folded = nil, nil end
+    Unfold()
     if not ns.UI.IsShown() then
       openedBy = reason
       ShowPanel(reason)
@@ -187,7 +209,9 @@ function Events.Show(reason) Apply("show", reason or "manual") end
 function Events.Hide(reason) Apply("hide", reason or "manual") end
 -- With the character frame open the board folds into its handle instead of going away
 function Events.Toggle()
-  if not (ns.UI and ns.UI.IsShown()) then
+  if InCombat() then
+    if CombatShown() then Events.Hide("manual") else Events.Show("manual") end
+  elseif not (ns.UI and ns.UI.IsShown()) then
     Events.Show("manual")
   elseif HostShown() and ns.UI.SetFolded then
     ns.UI.SetFolded(true)
@@ -261,6 +285,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "PLAYER_REGEN_DISABLED" then
     -- (fires before the lockdown begins: the panel can still be hidden; its secure buttons must not show in combat.
     -- /buffy shots puts everything back itself.)
+    ns.State.Remember()
     if Staged() then return end
     if ns.UI and (ns.UI.IsShown() or (ns.UI.HandleShown and ns.UI.HandleShown())) then
       -- (shown by itself and the character frame closed: it does not come back after the fight)
@@ -273,13 +298,9 @@ frame:SetScript("OnEvent", function(_, event, arg1)
       end
     end
   elseif event == "PLAYER_REGEN_ENABLED" then
+    if ns.UI and ns.UI.HideCombat then ns.UI.HideCombat() end
     if reopen then ShowPanel(openedBy or "manual") end
     reopen = false
-    if queued then
-      local q = queued
-      queued = nil
-      Apply(q.action, q.reason)
-    end
     if renderAfterCombat then
       renderAfterCombat = false
       Events.Refresh()
