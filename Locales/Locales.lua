@@ -9,9 +9,9 @@ local TABLES = ns.LocaleTables
 local Locale = {}
 ns.Locale = Locale
 
-Locale.ORDER = { "enUS", "deDE" }
+Locale.ORDER = { "enUS", "deDE", "ruRU" }
 -- each in its own language, never translated
-Locale.NAMES = { enUS = "English", deDE = "Deutsch" }
+Locale.NAMES = { enUS = "English", deDE = "Deutsch", ruRU = "Русский" }
 local SAME = { enGB = "enUS" } -- client locales that share another one's texts
 
 local function Known(code)

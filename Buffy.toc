@@ -2,6 +2,7 @@
 ## Title: BuffY
 ## Notes: Raid consumable checklist for WoW Forever: detects your class and spec and shows the right flasks, elixirs, food, weapon buffs and potions, what is active, what you carry and what won't stack. One click to use.
 ## Notes-deDE: Raid-Consumable-Checkliste für WoW Forever: erkennt Klasse und Spec und zeigt die passenden Flasks, Elixiere, Food, Waffenbuffs und Tränke, was aktiv ist, was du dabei hast und was nicht stapelt. Ein Klick zum Benutzen.
+## Notes-ruRU: Рейдовые расходники для WoW Forever. Подбирает настои, эликсиры, еду, усиления оружия и зелья для вашего класса и специализации. Показывает запасы в сумках, активные и несовместимые эффекты. Используйте предметы одним щелчком.
 ## Author: Conoar
 ## X-Curse-Project-ID: 1875058
 ## X-Website: https://github.com/svengabr/Buffy
@@ -19,6 +20,7 @@
 
 Locales\enUS.lua
 Locales\deDE.lua
+Locales\ruRU.lua
 Locales\Locales.lua
 Data\Groups.lua
 Data\Items.lua
