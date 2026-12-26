@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- **BuffY speaks Russian.** It is chosen by itself on a Russian client, or pick Русский under Options → General →
+  Language. Thanks to KiraPixel for the translation.
+- The options window switches its language at once. Until now it mixed both languages until a `/reload`. A `/reload` is
+  still needed for a few other texts, such as the key binding. Also by KiraPixel.
+- The narrow board shows only the number of active consumables in its header, without the word next to it. In some
+  languages the count ran out of the left edge. Also by KiraPixel.
+
 ## 0.6.2
 
 - **The board opens in combat too**, with the character window, the minimap button, `/buffy` or the key binding. It is to
