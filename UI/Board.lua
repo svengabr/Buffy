@@ -357,8 +357,6 @@ local countLabel = W.Text(head, "GameFontDisableSmall", "")
 countLabel:SetPoint("RIGHT", pen, "LEFT", -8, -2)
 countLabel:SetWordWrap(false)
 local countText = head:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
-countText:SetPoint("BOTTOMRIGHT", countLabel, "BOTTOMLEFT", -4, -1)
-countText:SetJustifyH("RIGHT")
 countText:SetWordWrap(false)
 specText:SetPoint("RIGHT", countText, "LEFT", -6, 0)
 originText:SetPoint("RIGHT", countText, "LEFT", -6, 0)
@@ -966,8 +964,16 @@ function UI.Render(rows, specKey)
   if free then fold:SetPoint("RIGHT", close, "LEFT", -2, 0) else fold:SetPoint("RIGHT", -2, 0) end
   expand:ClearAllPoints()
   expand:SetPoint("RIGHT", free and close or fold, "LEFT", -2, 0)
-  countLabel:ClearAllPoints()
-  countLabel:SetPoint("RIGHT", compact and expand or pen, "LEFT", compact and -4 or -8, -2)
+  -- The compact header has room for a two-digit count and the arrows, but not every translated label.
+  countLabel:SetShown(not compact)
+  countText:ClearAllPoints()
+  countText:SetJustifyH(compact and "CENTER" or "RIGHT")
+  if compact then
+    countText:SetPoint("LEFT", head, "LEFT", 0, 0)
+    countText:SetPoint("RIGHT", expand, "LEFT", 0, 0)
+  else
+    countText:SetPoint("BOTTOMRIGHT", countLabel, "BOTTOMLEFT", -4, -1)
+  end
   board:SetSize(g.width, g.height)
   DrawSections(main, g, size)
   layout = DrawRows(main, rows, g, size, compact)
