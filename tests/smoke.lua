@@ -57,6 +57,41 @@ T.describe("Smoke", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("updates existing options and tooltips when switching languages and back", function()
+    for _, native in ipairs({ true, false }) do
+      local world = Started()
+      local ns, env, items = world.ns, world.env
+      if native then
+        env.PanelTemplates_SelectTab = function() end
+        env.PanelTemplates_DeselectTab = function() end
+      end
+      ns.Widgets.OpenMenu = function(_, list) items = list end
+      ns.UI.ShowOptions("general")
+      local window = ns.UI.Options()
+      local panels = window.Panels
+      local language = panels.general.Language
+      for _, code in ipairs({ "deDE", "enUS" }) do
+        language:GetScript("OnClick")(language)
+        for _, item in ipairs(items) do if item.text == ns.Locale.NAMES[code] then item.onClick() end end
+        local L = ns.LocaleTables[code]
+        T.eq(ns.Locale.current, code)
+        T.eq(window.selected, "general")
+        T.eq((native and window.TopTabs or window.Toggles.buttons)[1]:GetText(), L.OPT_GENERAL)
+        T.eq(panels.general.checks[1].Label:GetText(), L.OPT_AUTO_RAID)
+        T.eq(panels.general.Raid:GetText(), L.OPT_RAID)
+        language:GetScript("OnEnter")(language)
+        T.eq(env.GameTooltip:GetText(), L.OPT_LANGUAGE)
+        window:Select("rows")
+        T.eq(panels.rows.optional.BLASTED.Label:GetText(), L.ROW_BLASTED)
+        window:Select("layout")
+        T.eq(panels.layout.cards[1].title:GetText(), L.LAYOUT_docked)
+        T.eq(panels.layout.SpacingXLabel:GetText(), L.OPT_SPACING_X:format(ns.UI.Spacing()))
+        window:Select("general")
+      end
+      T.eq(world.errors, {})
+    end
+  end)
+
   T.it("opens the board for every spec, plain and in edit mode", function()
     local world = Started({ gear = { [16] = 1, [17] = 2, [18] = 3 }, items = {
       [1] = { classID = 2, subclassID = 15 }, [2] = { classID = 2, subclassID = 7 }, [3] = { classID = 2, subclassID = 2 } },
