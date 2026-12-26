@@ -111,8 +111,8 @@ local function LanguageItems()
     local wanted = ns.Locale.Resolve(code, ns.Try(rawget(_G, "GetLocale")))
     if wanted ~= ns.Locale.current then
       ns.Locale.Use(wanted)
-      -- the options' texts are written once, so the interface has to load anew; Forever blocks that from an addon's
-      -- code, even from a click: the player types it
+      options:Localize()
+      -- Other windows and bindings may still need a user-initiated reload.
       ns.Print(ns.L.OPT_LANGUAGE_RELOAD)
       Refresh()
     end
@@ -157,42 +157,53 @@ local function BuildGeneral(panel)
   name:SetPoint("TOPLEFT", icon.Border, "TOPRIGHT", 12, -2)
   local getMeta = (rawget(_G, "C_AddOns") or {}).GetAddOnMetadata or rawget(_G, "GetAddOnMetadata")
   local version = getMeta and ns.Try(getMeta, ns.ADDON, "Version") or "dev"
-  local by = W.Text(about, "GameFontHighlightSmall", L.OPT_ABOUT:format(tostring(version), "Conoar"))
+  local by = W.Text(about, "GameFontHighlightSmall")
   by:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -4)
 
-  local specLabel = W.Text(panel, "GameFontHighlightSmall", L.OPT_SPEC)
+  local specLabel = W.Text(panel, "GameFontHighlightSmall")
   specLabel:SetPoint("TOPLEFT", about, "BOTTOMLEFT", 8, -22)
   panel.Spec = W.MenuButton(panel, "", UI.SpecItems, 230, 300)
   panel.Spec:SetPoint("LEFT", specLabel, "RIGHT", 70, 0)
-  W.Tooltip(panel.Spec, L.OPT_SPEC, L.OPT_SPEC_TIP)
-  panel.Test = W.MenuButton(panel, L.OPT_TEST, UI.TestItems, 90, 130)
+  panel.Test = W.MenuButton(panel, "", UI.TestItems, 90, 130)
   panel.Test:SetPoint("LEFT", panel.Spec, "RIGHT", 8, 0)
-  W.Tooltip(panel.Test, L.OPT_TEST, L.OPT_TEST_TIP)
 
-  local languageLabel = W.Text(panel, "GameFontHighlightSmall", L.OPT_LANGUAGE)
+  local languageLabel = W.Text(panel, "GameFontHighlightSmall")
   languageLabel:SetPoint("TOPLEFT", specLabel, "BOTTOMLEFT", 0, -24)
   panel.Language = W.MenuButton(panel, "", LanguageItems, 230, 300)
   panel.Language:SetPoint("LEFT", panel.Spec, "LEFT", 0, 0)
   panel.Language:SetPoint("TOP", languageLabel, "TOP", 0, 6)
-  W.Tooltip(panel.Language, L.OPT_LANGUAGE, L.OPT_LANGUAGE_TIP)
 
   local last = languageLabel
   for i, def in ipairs({
-    { L.OPT_AUTO_RAID, Auto("raid") }, { L.OPT_AUTO_READY, Auto("readyCheck") }, { L.OPT_AUTO_CHECK, Auto("raidCheck") }, { L.OPT_AUTO_PULL, Auto("closeOnPull") },
-    { L.OPT_ASK_FIRST, function() return ns.Char().askFirstUse ~= false end,
+    { "OPT_AUTO_RAID", Auto("raid") }, { "OPT_AUTO_READY", Auto("readyCheck") }, { "OPT_AUTO_CHECK", Auto("raidCheck") }, { "OPT_AUTO_PULL", Auto("closeOnPull") },
+    { "OPT_ASK_FIRST", function() return ns.Char().askFirstUse ~= false end,
       function(on) ns.Char().askFirstUse = OffOrNil(on); Refresh() end },
   }) do
-    local check = Check(panel, def[1], def[2], def[3])
+    local check = Check(panel, "", def[2], def[3])
+    check.labelKey = def[1]
     check:SetPoint("TOPLEFT", last, "BOTTOMLEFT", i == 1 and -4 or 0, i == 1 and -18 or -2)
     panel.checks[#panel.checks + 1] = check
     last = check
   end
 
-  panel.Reset = W.Button(panel, L.OPT_RESET_CUSTOM, function() UI.ResetAllCustom() end, 160, { fit = { L.OPT_RESET_CUSTOM } })
-  W.Tooltip(panel.Reset, L.OPT_RESET_CUSTOM, L.OPT_RESET_CUSTOM_TIP)
+  panel.Reset = W.Button(panel, "", function() UI.ResetAllCustom() end, 160)
   panel.Reset:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 4, -18)
-  panel.Raid = W.Button(panel, L.OPT_RAID, function() ns.RaidCheck.Toggle() end, 130)
+  panel.Raid = W.Button(panel, "", function() ns.RaidCheck.Toggle() end, 130)
   panel.Raid:SetPoint("LEFT", panel.Reset, "RIGHT", 8, 0)
+
+  function panel:Localize()
+    by:SetText(L.OPT_ABOUT:format(tostring(version), "Conoar"))
+    specLabel:SetText(L.OPT_SPEC)
+    languageLabel:SetText(L.OPT_LANGUAGE)
+    self.Test:SetText(L.OPT_TEST)
+    self.Reset:SetText(L.OPT_RESET_CUSTOM)
+    self.Raid:SetText(L.OPT_RAID)
+    for _, check in ipairs(self.checks) do check.Label:SetText(L[check.labelKey]) end
+    W.Tooltip(self.Spec, L.OPT_SPEC, L.OPT_SPEC_TIP)
+    W.Tooltip(self.Test, L.OPT_TEST, L.OPT_TEST_TIP)
+    W.Tooltip(self.Language, L.OPT_LANGUAGE, L.OPT_LANGUAGE_TIP)
+    W.Tooltip(self.Reset, L.OPT_RESET_CUSTOM, L.OPT_RESET_CUSTOM_TIP)
+  end
 
   function panel:Refresh()
     self.Spec:SetText(SpecText())
@@ -224,16 +235,16 @@ end
 local function BuildRows(panel)
   local L = ns.L
   panel.checks = {}
-  local carriedLabel = W.Text(panel, "GameFontHighlightSmall", L.OPT_CARRIED)
+  local carriedLabel = W.Text(panel, "GameFontHighlightSmall")
   carriedLabel:SetPoint("TOPLEFT", 8, -10)
   panel.Carried = W.MenuButton(panel, "", CarriedItems, 140, 200)
   panel.Carried:SetPoint("LEFT", carriedLabel, "RIGHT", 16, 0)
 
-  local optionalHead = W.Text(panel, "GameFontNormal", L.OPT_OPTIONAL)
+  local optionalHead = W.Text(panel, "GameFontNormal")
   optionalHead:SetPoint("TOPLEFT", carriedLabel, "BOTTOMLEFT", 0, -22)
   panel.optional = {}
   for i, key in ipairs(OPTIONAL) do
-    local check = Check(panel, L["ROW_" .. key],
+    local check = Check(panel, "",
       function() return (ns.Char().optional or {})[key] end,
       function(on)
         local char = ns.Char()
@@ -249,6 +260,12 @@ local function BuildRows(panel)
   panel.SpecHead = W.Text(panel, "GameFontNormal", "")
   panel.SpecHead:SetPoint("TOPLEFT", optionalHead, "BOTTOMLEFT", 0, -88)
   panel.rowChecks = {}
+
+  function panel:Localize()
+    carriedLabel:SetText(L.OPT_CARRIED)
+    optionalHead:SetText(L.OPT_OPTIONAL)
+    for key, check in pairs(self.optional) do check.Label:SetText(L["ROW_" .. key]) end
+  end
 
   function panel:Refresh()
     self.Carried:SetText(CarriedText())
@@ -313,9 +330,9 @@ local function BuildLayout(panel)
     card.mark:SetSize(16, 16)
     card.mark:SetPoint("TOPRIGHT", -8, -8)
     card.mark:SetTexture(W.ICON_YES)
-    card.title = W.Text(card, "GameFontNormal", L["LAYOUT_" .. key])
+    card.title = W.Text(card, "GameFontNormal")
     card.title:SetPoint("TOPLEFT", 10, -9)
-    card.text = W.Text(card, "GameFontHighlightSmall", L["LAYOUT_TEXT_" .. key])
+    card.text = W.Text(card, "GameFontHighlightSmall")
     card.text:SetPoint("TOPLEFT", 10, -28)
     card.text:SetWidth(cardW - 20)
     card.box = ns.CreateFrame("Frame", nil, card)
@@ -333,7 +350,7 @@ local function BuildLayout(panel)
   end
 
   -- the board's size and the room around its icons
-  local lookHead = W.Text(panel, "GameFontNormal", L.OPT_LOOK)
+  local lookHead = W.Text(panel, "GameFontNormal")
   lookHead:SetPoint("TOPLEFT", 8, -(CARD_H + 14))
   panel.SizeLabel = W.Text(panel, "GameFontHighlightSmall", "")
   panel.SizeLabel:SetPoint("TOPLEFT", lookHead, "BOTTOMLEFT", 0, -12)
@@ -346,38 +363,52 @@ local function BuildLayout(panel)
     DrawCards()
   end)
   panel.Size:SetPoint("LEFT", panel.SizeLabel, "RIGHT", 10, 0)
-  W.Tooltip(panel.Size, L.OPT_SIZE_TITLE, L.OPT_SIZE_TIP)
   -- the spacing: horizontal between the icons, vertical between the rows
   local last = panel.SizeLabel
-  for _, def in ipairs({ { "X", L.OPT_SPACING_X, L.OPT_SPACING_X_TIP }, { "Y", L.OPT_SPACING_Y, L.OPT_SPACING_Y_TIP } }) do
-    local key = def[1]
+  for _, key in ipairs({ "X", "Y" }) do
     local label = W.Text(panel, "GameFontHighlightSmall", "")
     label:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -16)
     label:SetWidth(130)
     local slider = W.Slider(panel, 200, 0, ns.Layout.SPACING_MAX, 1, function(value)
       ns.Char()["spacing" .. key] = value
-      label:SetText(def[2]:format(value))
+      label:SetText(L["OPT_SPACING_" .. key]:format(value))
       UI.SetLook()
       DrawCards()
     end)
     slider:SetPoint("LEFT", label, "RIGHT", 10, 0)
-    W.Tooltip(slider, (def[2]:gsub(":.*$", "")), def[3])
-    panel["Spacing" .. key], panel["Spacing" .. key .. "Label"], panel["Spacing" .. key .. "Format"] = slider, label, def[2]
+    panel["Spacing" .. key], panel["Spacing" .. key .. "Label"] = slider, label
     last = label
   end
 
   -- the free window only
-  panel.FreeHead = W.Text(panel, "GameFontNormal", L.OPT_FREE)
+  panel.FreeHead = W.Text(panel, "GameFontNormal")
   panel.FreeHead:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -18)
-  panel.Lock = Check(panel, L.OPT_LOCK, function() return ns.Char().freeLocked == true end,
+  panel.Lock = Check(panel, "", function() return ns.Char().freeLocked == true end,
     function(on) ns.Char().freeLocked = on or nil end)
   panel.Lock:SetPoint("TOPLEFT", panel.FreeHead, "BOTTOMLEFT", -4, -4)
-  panel.Minimap = Check(panel, L.OPT_MINIMAP, function() return not ns.Minimap.Hidden() end,
+  panel.Minimap = Check(panel, "", function() return not ns.Minimap.Hidden() end,
     function(on) ns.Minimap.SetShown(on) end)
   panel.Minimap:SetPoint("TOPLEFT", panel.Lock, "BOTTOMLEFT", 0, -2)
   panel.checks = { panel.Lock, panel.Minimap }
-  panel.ResetPlace = W.Button(panel, L.OPT_RESET_PLACE, function() UI.ResetPosition() end, 160)
+  panel.ResetPlace = W.Button(panel, "", function() UI.ResetPosition() end, 160)
   panel.ResetPlace:SetPoint("LEFT", panel.Lock, "LEFT", 250, 0)
+
+  function panel:Localize()
+    for _, card in ipairs(self.cards) do
+      card.title:SetText(L["LAYOUT_" .. card.key])
+      card.text:SetText(L["LAYOUT_TEXT_" .. card.key])
+    end
+    lookHead:SetText(L.OPT_LOOK)
+    self.FreeHead:SetText(L.OPT_FREE)
+    self.Lock.Label:SetText(L.OPT_LOCK)
+    self.Minimap.Label:SetText(L.OPT_MINIMAP)
+    self.ResetPlace:SetText(L.OPT_RESET_PLACE)
+    W.Tooltip(self.Size, L.OPT_SIZE_TITLE, L.OPT_SIZE_TIP)
+    for _, key in ipairs({ "X", "Y" }) do
+      local name = "OPT_SPACING_" .. key
+      W.Tooltip(self["Spacing" .. key], (L[name]:gsub(":.*$", "")), L[name .. "_TIP"])
+    end
+  end
 
   function panel:Refresh()
     local current = UI.LayoutKey()
@@ -394,7 +425,7 @@ local function BuildLayout(panel)
     self.SizeLabel:SetText(ns.L.OPT_SIZE:format(math.floor(scale * 100 + 0.5)))
     for _, key in ipairs({ "X", "Y" }) do
       self["Spacing" .. key]:Set(spacing[key])
-      self["Spacing" .. key .. "Label"]:SetText(self["Spacing" .. key .. "Format"]:format(spacing[key]))
+      self["Spacing" .. key .. "Label"]:SetText(L["OPT_SPACING_" .. key]:format(spacing[key]))
     end
     local free = current ~= "docked"
     for _, region in ipairs({ self.FreeHead, self.Lock, self.Lock.Label, self.Minimap, self.Minimap.Label, self.ResetPlace }) do
@@ -405,11 +436,12 @@ local function BuildLayout(panel)
 end
 
 local function BuildFaq(panel)
-  local text = W.Text(panel, "GameFontHighlight", ns.L.FAQ_TEXT)
+  local text = W.Text(panel, "GameFontHighlight")
   text:SetPoint("TOPLEFT", 8, -10)
   text:SetPoint("RIGHT", -8, 0)
   text:SetJustifyH("LEFT")
   text:SetSpacing(2)
+  function panel:Localize() text:SetText(ns.L.FAQ_TEXT) end
   function panel:Refresh() end
 end
 
@@ -434,7 +466,6 @@ local function Build()
   local hideBar = rawget(_G, "ButtonFrameTemplate_HideButtonBar")
   if hideBar then pcall(hideBar, options) end
   if options.Inset then options.Inset:Hide() end
-  if options.SetTitle then options:SetTitle(L.OPTIONS_TITLE) elseif options.TitleText then options.TitleText:SetText(L.OPTIONS_TITLE) end
   local close = options.CloseButton or rawget(_G, "BuffyOptionsCloseButton")
   if type(close) == "table" and close.SetScript then
     ns.Skin.Apply("CloseButton", close)
@@ -447,15 +478,15 @@ local function Build()
   body:SetPoint("BOTTOMRIGHT", -12, 12)
   options.Panels = {}
   local tabs = {}
-  for i, def in ipairs({ { "general", L.OPT_GENERAL, BuildGeneral }, { "layout", L.OPT_LAYOUT, BuildLayout },
-    { "rows", L.OPT_ROWS, BuildRows },
-    { "faq", L.OPT_FAQ, BuildFaq } }) do
+  for i, def in ipairs({ { "general", "OPT_GENERAL", BuildGeneral }, { "layout", "OPT_LAYOUT", BuildLayout },
+    { "rows", "OPT_ROWS", BuildRows },
+    { "faq", "OPT_FAQ", BuildFaq } }) do
     local panel = ns.CreateFrame("Frame", nil, body)
     panel:SetAllPoints()
     panel:Hide()
     def[3](panel)
     options.Panels[def[1]] = panel
-    tabs[i] = { value = def[1], text = def[2] }
+    tabs[i] = { value = def[1], key = def[2], text = L[def[2]] }
   end
   -- the client's own top tabs; toggle buttons where the client lacks the template
   local select, deselect = rawget(_G, "PanelTemplates_SelectTab"), rawget(_G, "PanelTemplates_DeselectTab")
@@ -469,10 +500,8 @@ local function Build()
       break
     end
     tab:SetID(i)
-    tab:SetText(def.text)
     tab.value = def.value
     tab:SetScript("OnClick", function(self) options:Select(self.value) end)
-    if resize then pcall(resize, tab, 15, nil, 70) end
     if i == 1 then
       tab:SetPoint("BOTTOMLEFT", options, "TOPLEFT", 12, -54)
     else
@@ -484,6 +513,22 @@ local function Build()
     options.Toggles = W.Segmented(options, tabs, function(value) options:Select(value) end)
     options.Toggles:SetPoint("TOPLEFT", 14, -32)
   end
+
+  -- Keep the same frames, scripts and selections when the language changes.
+  function options:Localize()
+    if self.SetTitle then self:SetTitle(L.OPTIONS_TITLE) elseif self.TitleText then self.TitleText:SetText(L.OPTIONS_TITLE) end
+    local top = rawget(self, "TopTabs")
+    for i, def in ipairs(tabs) do
+      if top then
+        top[i]:SetText(L[def.key])
+        if resize then pcall(resize, top[i], 15, nil, 70) end
+      else
+        self.Toggles:SetLabel(def.value, L[def.key])
+      end
+      self.Panels[def.value]:Localize()
+    end
+  end
+  options:Localize()
 
   function options:Select(key)
     self.selected = key
@@ -511,9 +556,10 @@ function UI.ResetAllCustom()
   local show = rawget(_G, "StaticPopup_Show")
   if type(popups) == "table" and show then
     popups.BUFFY_RESET_CUSTOM = popups.BUFFY_RESET_CUSTOM or {
-      text = ns.L.OPT_RESET_CUSTOM_ASK, button1 = rawget(_G, "YES") or "Yes", button2 = rawget(_G, "NO") or "No",
+      button1 = rawget(_G, "YES") or "Yes", button2 = rawget(_G, "NO") or "No",
       timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
     }
+    popups.BUFFY_RESET_CUSTOM.text = ns.L.OPT_RESET_CUSTOM_ASK
     popups.BUFFY_RESET_CUSTOM.OnAccept = Reset
     show("BUFFY_RESET_CUSTOM")
   else
