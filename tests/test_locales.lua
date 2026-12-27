@@ -22,6 +22,44 @@ T.describe("Locales", function()
     end
   end)
 
+  -- a wrong or missing %s is an error in format(), in that language only
+  T.it("keeps the placeholders of enUS, in their order, in each translation", function()
+    local ns = Fresh()
+    local function Placeholders(text)
+      local found = {}
+      for each in text:gmatch("%%[%%sd]") do found[#found + 1] = each end
+      return table.concat(found, " ")
+    end
+    for _, code in ipairs(ns.Locale.ORDER) do
+      for key, text in pairs(ns.LocaleTables.enUS) do
+        if key ~= "FAQ_TEXT" then
+          T.eq(code .. " " .. key .. " " .. Placeholders(ns.LocaleTables[code][key]), code .. " " .. key .. " " .. Placeholders(text))
+        end
+      end
+    end
+  end)
+
+  T.it("has a name for every language and serves the client locales that share one", function()
+    local ns = Fresh()
+    T.eq(ns.Locale.Languages(), ns.Locale.ORDER)
+    for _, code in ipairs(ns.Locale.ORDER) do T.truthy(ns.Locale.NAMES[code], code) end
+    T.eq(ns.Locale.Resolve(nil, "esMX"), "esES")
+    T.eq(ns.Locale.Resolve(nil, "koKR"), "koKR")
+  end)
+
+  T.it("takes another font file only for a script the client's font lacks", function()
+    local ns = Fresh()
+    ns.Locale.Use("frFR")
+    T.eq(ns.Locale.FontFile("own.ttf"), "own.ttf")
+    ns.Locale.Use("koKR")
+    T.eq(ns.Locale.FontFile("own.ttf"), "Fonts\\2002.TTF")
+    local before = rawget(_G, "GetLocale")
+    rawset(_G, "GetLocale", function() return "koKR" end)
+    local file = ns.Locale.FontFile("own.ttf")
+    rawset(_G, "GetLocale", before)
+    T.eq(file, "own.ttf")
+  end)
+
   T.it("offers Russian and uses it on a ruRU client unless overridden", function()
     local ns = Fresh()
     T.eq(ns.Locale.NAMES.ruRU, "Русский")
@@ -44,6 +82,6 @@ T.describe("Locales", function()
     T.eq(ns.Locale.Resolve("deDE", "enUS"), "deDE")
     T.eq(ns.Locale.Resolve(nil, "deDE"), "deDE")
     T.eq(ns.Locale.Resolve(nil, "enGB"), "enUS")
-    T.eq(ns.Locale.Resolve(nil, "frFR"), "enUS")
+    T.eq(ns.Locale.Resolve(nil, "xxXX"), "enUS")
   end)
 end)

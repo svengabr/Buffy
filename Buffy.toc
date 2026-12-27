@@ -3,6 +3,14 @@
 ## Notes: Raid consumable checklist for WoW Forever: detects your class and spec and shows the right flasks, elixirs, food, weapon buffs and potions, what is active, what you carry and what won't stack. One click to use.
 ## Notes-deDE: Raid-Consumable-Checkliste für WoW Forever: erkennt Klasse und Spec und zeigt die passenden Flasks, Elixiere, Food, Waffenbuffs und Tränke, was aktiv ist, was du dabei hast und was nicht stapelt. Ein Klick zum Benutzen.
 ## Notes-ruRU: Рейдовые расходники для WoW Forever. Подбирает настои, эликсиры, еду, усиления оружия и зелья для вашего класса и специализации. Показывает запасы в сумках, активные и несовместимые эффекты. Используйте предметы одним щелчком.
+## Notes-frFR: Liste des consommables de raid pour WoW Forever : détecte votre classe et votre spécialisation et montre les bons flacons, élixirs, nourritures, enchantements d’arme temporaires et potions, ce qui est actif, ce que vous avez et ce qui ne se cumule pas. Un clic pour utiliser.
+## Notes-esES: Lista de consumibles de banda para WoW Forever: detecta tu clase y especialización y muestra los frascos, elixires, comida, mejoras de arma y pociones adecuados, qué está activo, qué llevas y qué no se acumula. Un clic para usar.
+## Notes-esMX: Lista de consumibles de banda para WoW Forever: detecta tu clase y especialización y muestra los frascos, elixires, comida, mejoras de arma y pociones adecuados, qué está activo, qué llevas y qué no se acumula. Un clic para usar.
+## Notes-itIT: Lista dei consumabili da incursione per WoW Forever: rileva classe e specializzazione e mostra i tonici, gli elisir, il cibo, i potenziamenti dell'arma e le pozioni giuste, cosa è attivo, cosa hai con te e cosa non si somma. Un clic per usare.
+## Notes-ptBR: Lista de consumíveis de raide para WoW Forever: detecta sua classe e especialização e mostra os frascos, elixires, comidas, melhorias de arma e poções certos, o que está ativo, o que você tem e o que não acumula. Um clique para usar.
+## Notes-koKR: WoW Forever 공격대 소모품 목록: 직업과 전문화를 감지해 알맞은 영약, 비약, 음식, 무기 강화, 물약과 함께 적용 중인 효과, 보유 중인 아이템, 중첩되지 않는 효과를 보여줍니다. 클릭 한 번으로 사용합니다.
+## Notes-zhCN: WoW Forever 团队消耗品清单：识别你的职业和专精，显示合适的合剂、药剂、食物、武器强化和药水，以及哪些已生效、哪些在背包里、哪些不能叠加。一键使用。
+## Notes-zhTW: WoW Forever 團隊消耗品清單：辨識你的職業與專精，顯示合適的精煉藥劑、藥劑、食物、武器強化和藥水，以及哪些已生效、哪些在背包裡、哪些無法疊加。一鍵使用。
 ## Author: Conoar
 ## X-Curse-Project-ID: 1875058
 ## X-Website: https://github.com/svengabr/Buffy
@@ -20,7 +28,14 @@
 
 Locales\enUS.lua
 Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
 Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Locales\Locales.lua
 Data\Groups.lua
 Data\Items.lua

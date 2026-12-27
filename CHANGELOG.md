@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- **BuffY speaks seven more languages:** French, Spanish, Italian, Brazilian Portuguese, Korean, and simplified and
+  traditional Chinese. It follows your game client; Latin American clients get the Spanish texts. You can also pick one
+  under Options → General → Language. These translations are machine-made, so please report on GitHub what reads wrong.
+- With Russian, Korean or Chinese picked on a client in another script, the board uses the game's font for that script.
+- The tooltip of the Natural flasks said "2%%" instead of "2%" in English and German.
+
 ## 0.7.0
 
 - **BuffY speaks Russian.** It is chosen by itself on a Russian client, or pick Русский under Options → General →

@@ -70,7 +70,7 @@ T.describe("Smoke", function()
       local window = ns.UI.Options()
       local panels = window.Panels
       local language = panels.general.Language
-      for _, code in ipairs({ "deDE", "enUS" }) do
+      for _, code in ipairs({ "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW", "enUS" }) do
         language:GetScript("OnClick")(language)
         for _, item in ipairs(items) do if item.text == ns.Locale.NAMES[code] then item.onClick() end end
         local L = ns.LocaleTables[code]

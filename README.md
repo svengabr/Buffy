@@ -93,7 +93,8 @@ It can't show the weapon oils and stones of other players, because the game does
 
 ## Languages
 
-English, German and Russian. Item names come from your game client.
+English, German, French, Spanish, Italian, Portuguese (Brazil), Russian, Korean and Chinese (simplified and
+traditional). Item names come from your game client.
 
 ## Where the lists come from
 

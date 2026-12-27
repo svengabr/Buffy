@@ -9,10 +9,13 @@ local TABLES = ns.LocaleTables
 local Locale = {}
 ns.Locale = Locale
 
-Locale.ORDER = { "enUS", "deDE", "ruRU" }
+Locale.ORDER = { "enUS", "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
 -- each in its own language, never translated
-Locale.NAMES = { enUS = "English", deDE = "Deutsch", ruRU = "Русский" }
-local SAME = { enGB = "enUS" } -- client locales that share another one's texts
+Locale.NAMES = {
+  enUS = "English", deDE = "Deutsch", frFR = "Français", esES = "Español", itIT = "Italiano", ptBR = "Português",
+  ruRU = "Русский", koKR = "한국어", zhCN = "简体中文", zhTW = "繁體中文",
+}
+local SAME = { enGB = "enUS", esMX = "esES", ptPT = "ptBR" } -- client locales that share another one's texts
 
 local function Known(code)
   if type(code) ~= "string" then return nil end
@@ -36,6 +39,19 @@ end
 
 function Locale.Use(code)
   Locale.current = Known(code) or "enUS"
+end
+
+-- The game's own font files for the scripts its Latin font lacks (Blizzard_Fonts_Shared, Fonts.xml)
+local FONTS = {
+  ruRU = "Fonts\\FRIZQT___CYR.TTF", koKR = "Fonts\\2002.TTF",
+  zhCN = "Fonts\\ARKai_T.ttf", zhTW = "Fonts\\blei00d.TTF",
+}
+-- The font file for texts in the language in force: the client's own file, except where the player chose a language
+-- in another script than the client's
+function Locale.FontFile(file)
+  local font, client = FONTS[Locale.current], rawget(_G, "GetLocale")
+  if font and Known(client and client() or nil) ~= Locale.current then return font end
+  return file
 end
 
 ns.L = setmetatable({}, {

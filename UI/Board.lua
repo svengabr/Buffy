@@ -237,11 +237,14 @@ function UI.Spacing()
 end
 
 -- A font string at the size from the options: the font of a game font object, its size times the factor
+-- (setting one file drops the game's per-alphabet fonts, so a language in another script needs its own file)
 local function Font(region, object, size)
   local font = type(object) == "string" and rawget(_G, object) or nil
   local file, base, flags
   if font and font.GetFont then file, base, flags = font:GetFont() end
   if type(object) == "table" then file, base, flags = object[1], object[2], object[3] end
+  -- (words only; the number fonts show digits)
+  if file and font and object:find("^GameFont") then file = ns.Locale.FontFile(file) end
   if file and base and region.SetFont then pcall(region.SetFont, region, file, math.floor(base * size + 0.5), flags or "") end
 end
 UI.Font = Font
