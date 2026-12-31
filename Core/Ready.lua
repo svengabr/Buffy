@@ -2,7 +2,7 @@
 -- in its order.
 --   { key, row, cell = the icon to show and use, holder = what fills the row|nil, expires|nil,
 --     state = "up", "soon" (runs out within Ready.SOON), "bags" (carried, not used), "missing" or
---     "stocked" (potions and the like: some are carried) }
+--     "stocked" (potions and the like: some are carried; ammo is "bags" while better than the loaded is) }
 local _, ns = ...
 
 local Ready = {}
@@ -16,12 +16,13 @@ function Ready.Entries(rows, now)
     if row.cells[1] then
       local entry = { key = row.key, row = row, cell = row.cells[ns.Board.Wanted(row) or 1] }
       if row.status == "stocked" then
-        entry.state = "stocked"
-        for _, cell in ipairs(row.cells) do
-          if cell.count > 0 then
+        entry.state = row.load and "bags" or "stocked"
+        for _, cell in ipairs(row.load and {} or row.cells) do
+          if cell.active then
             entry.cell = cell
             break
           end
+          if cell.count > 0 and entry.cell.count == 0 then entry.cell = cell end
         end
       elseif row.status == "active" then
         entry.holder, entry.expires = row.occupant, row.expires

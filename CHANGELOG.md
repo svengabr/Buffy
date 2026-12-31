@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0
+
+- **Ammo for hunters.** The Ammo row is now on by default: arrows with a bow or crossbow, bullets with a gun, from epic
+  to common, with how many you carry. Green is loaded, yellow is better ammo waiting in your bags, and a click loads it.
+  Lesser ammo shows once you carry it. The strip on a ready check warns too, when your good ammo is not loaded or you
+  have none. Hide the row under Options → Rows.
+
 ## 0.9.0
 
 - **Your consumables on a ready check.** A strip above the ready check window shows one line of icons, one per row of your

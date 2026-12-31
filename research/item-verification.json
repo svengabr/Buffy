@@ -1934,5 +1934,105 @@
  "277501": {
   "name": "Scroll of Imbue Greater Frost",
   "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1302312/imbue-greater-frost\" class=\"q2\">Imbue a staff with magic for 1 hour, increasing damage done with Frost spells and effects by up to 20.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">"
+ },
+ "12654": {
+  "name": "Doomshot",
+  "use": null
+ },
+ "18042": {
+  "name": "Thorium Headed Arrow",
+  "use": null
+ },
+ "19316": {
+  "name": "Ice Threaded Arrow",
+  "use": null
+ },
+ "10579": {
+  "name": "Explosive Arrow",
+  "use": null
+ },
+ "11285": {
+  "name": "Jagged Arrow",
+  "use": null
+ },
+ "9399": {
+  "name": "Precision Arrow",
+  "use": null
+ },
+ "3464": {
+  "name": "Feathered Arrow",
+  "use": null
+ },
+ "3030": {
+  "name": "Razor Arrow",
+  "use": null
+ },
+ "2515": {
+  "name": "Sharp Arrow",
+  "use": null
+ },
+ "2512": {
+  "name": "Rough Arrow",
+  "use": null
+ },
+ "13377": {
+  "name": "Miniature Cannon Balls",
+  "use": null
+ },
+ "11630": {
+  "name": "Rockshard Pellets",
+  "use": null
+ },
+ "15997": {
+  "name": "Thorium Shells",
+  "use": null
+ },
+ "19317": {
+  "name": "Ice Threaded Bullet",
+  "use": null
+ },
+ "10513": {
+  "name": "Mithril Gyro-Shot",
+  "use": null
+ },
+ "11284": {
+  "name": "Accurate Slugs",
+  "use": null
+ },
+ "10512": {
+  "name": "Hi-Impact Mithril Slugs",
+  "use": null
+ },
+ "8069": {
+  "name": "Crafted Solid Shot",
+  "use": null
+ },
+ "3033": {
+  "name": "Solid Shot",
+  "use": null
+ },
+ "8068": {
+  "name": "Crafted Heavy Shot",
+  "use": null
+ },
+ "5568": {
+  "name": "Smooth Pebble",
+  "use": null
+ },
+ "2519": {
+  "name": "Heavy Shot",
+  "use": null
+ },
+ "8067": {
+  "name": "Crafted Light Shot",
+  "use": null
+ },
+ "4960": {
+  "name": "Flash Pellet",
+  "use": null
+ },
+ "2516": {
+  "name": "Light Shot",
+  "use": null
  }
 }

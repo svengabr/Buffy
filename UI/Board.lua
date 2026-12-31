@@ -69,6 +69,17 @@ function UI.IconOf(id)
   return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 
+-- The number on an icon (ammo runs into the thousands, wider than the icon)
+function UI.CountText(cell)
+  if cell.cast or cell.count == 0 then return "" end
+  return cell.count >= 1000 and ("%dk"):format(cell.count / 1000) or tostring(cell.count)
+end
+
+-- Whether a click uses nothing up: an imbue to cast, ammo to put in its slot
+function UI.Free(cell)
+  return cell.cast ~= nil or Entry(cell.id).ammo ~= nil
+end
+
 local function ItemName(id)
   local spells = Entry(id).spells
   if spells then return ns.Try(C_Spell and C_Spell.GetSpellName, spells[1]) or ("spell:" .. spells[1]) end
@@ -623,7 +634,7 @@ local function CreateCell(parent)
     if button ~= "LeftButton" then return end
     if ns.Try(rawget(_G, "IsShiftKeyDown")) then
       UI.SearchOrLink(self.cell.id)
-    elseif UI.Locked() and not self.cell.cast then
+    elseif UI.Locked() and not UI.Free(self.cell) then
       UI.AskFirstUse(self.cell.id)
     end
   end)
@@ -640,7 +651,7 @@ local function Paint(b, row, j)
   local missing = cell.count == 0 and not cell.active
   b.icon:SetDesaturated(missing)
   b.icon:SetAlpha(missing and (editing and 0.7 or 0.45) or 1)
-  b.count:SetText(not editing and not cell.cast and cell.count > 0 and tostring(cell.count) or "")
+  b.count:SetText(not editing and UI.CountText(cell) or "")
   local want = not editing and Wanted(row) == j
   if cell.active and not editing then
     SetFrame(b, C.up)
@@ -898,6 +909,9 @@ local function DrawRows(p, rows, g, size, compact)
     local shown = {}
     if compact then
       shown[1] = Wanted(row) or 1
+      if row.status == "stocked" and not row.load then
+        for j = #row.cells, 1, -1 do if row.cells[j].count > 0 then shown[1] = j end end
+      end
       for j, cell in ipairs(row.cells) do if cell.active then shown[1] = j end end
     else
       for j = 1, #row.cells do shown[j] = j end
@@ -1155,12 +1169,12 @@ function UI.Locked()
   return ns.Char().askFirstUse ~= false and unlocked ~= InstanceKey()
 end
 
--- The secure attributes of an icon: the item to use (or the imbue to cast, which uses nothing up and asks nothing) on
+-- The secure attributes of an icon: the item to use (or the imbue to cast; that and ammo use nothing up and ask nothing) on
 -- a left click, or nothing in edit mode or while locked
 -- (out of combat only)
 function UI.Arm(b)
   local cell = b.cell
-  local use = cell and not editing and (cell.cast or not UI.Locked())
+  local use = cell and not editing and (UI.Free(cell) or not UI.Locked())
   local hand = use and HandOf(b.rowKey)
   b:SetAttribute("type1", use and (cell.cast and "spell" or "item") or nil)
   b:SetAttribute("spell1", use and cell.cast or nil)

@@ -237,6 +237,33 @@ T.describe("Ready strip", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("warns a hunter about worse ammo in the slot, loads the better on a click without asking, on strip and board", function()
+    local BOW = 2
+    local items = { [1] = { classID = 2, subclassID = 5, equipLoc = "INVTYPE_2HWEAPON" }, [BOW] = { classID = 2, subclassID = 2 } }
+    local world = Started({ class = "HUNTER", gear = { [0] = 18042, [16] = 1, [18] = BOW }, items = items,
+      bags = { [18042] = 400, [274387] = 1200 } })
+    world.env.BuffyCharDB.forcedSpec, world.env.BuffyCharDB.askFirstUse = "HUNTER_MM", nil
+    world.Fire("READY_CHECK", "Someone", 30)
+    local ammo = ButtonOf(world, "AMMO")
+    T.eq({ ammo.entry.state, ammo.count:GetText(), ammo:GetAttribute("item1") }, { "bags", "1k", "item:274387" })
+    world.game.gear[0] = 274387
+    world.Fire("PLAYER_EQUIPMENT_CHANGED", 0)
+    world.RunTimers()
+    ammo = ButtonOf(world, "AMMO")
+    T.eq({ ammo.entry.state, ammo:GetAttribute("type1") or "none" }, { "stocked", "none" })
+    T.eq(ammo.edgeColor, world.ns.UI.COLORS.up)
+    T.eq(ButtonOf(world, "POTION").edgeColor, world.ns.UI.COLORS.missing)
+    world.env.SlashCmdList.BUFFY("")
+    world.RunTimers()
+    local seen = {}
+    for _, b in ipairs(world.ns.UI.Cells()) do
+      if b:IsShown() and b.rowKey == "AMMO" then seen[#seen + 1] = { b.cell.id, b.cell.active == true, b:GetAttribute("type1") or "none" } end
+    end
+    T.eq(seen[1], { 274387, true, "item" })
+    T.eq(#seen, 4)
+    T.eq(world.errors, {})
+  end)
+
   T.it("shows for every spec in the test mode", function()
     local world = Started()
     for _, key in ipairs(world.ns.Spec.All()) do

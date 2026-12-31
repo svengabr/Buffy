@@ -10,7 +10,7 @@
 --   classes / noClasses: only for / never for these classes
 --   engineer  needs Engineering; ammo "arrow" | "bullet"; situational: situational potions row
 --   zone      Natural flasks: their 2% only work in Mount Hyjal, Hyjal Summit and the Barrow Deeps
---   later     in the game's files but not to be had yet (Zul'Gurub, Zandalar Tribe): hidden until it is carried or up
+--   later     hidden until it is carried or up: not to be had yet (Zul'Gurub, Zandalar Tribe), or lesser ammo
 --   alt       other item IDs that count as the same item (healthstone ranks from talents)
 --   enchant   the weapon enchant ID it gives (to tell which oil is on a weapon), once known in game
 local _, ns = ...
@@ -208,6 +208,31 @@ Item(260818, { { group = "EXPLOSIVE" } }) -- EZ-Thro Mana Bomb
 Item(277499, { { group = "EXPLOSIVE" } }, { classes = { MAGE = true } }) -- Scroll of Greater Cryoblast
 Item(13180, { { group = "EXPLOSIVE" } }) -- Stratholme Holy Water
 
--- Ammunition
+-- Ammunition, by the damage it adds: the best of each quality (epic, rare, uncommon, common); the rest shows once carried
 Item(274387, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true } }) -- Swiftfeather Arrow
+Item(12654, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true } }) -- Doomshot
+Item(18042, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true } }) -- Thorium Headed Arrow
+Item(19316, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Ice Threaded Arrow
+Item(10579, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Explosive Arrow
+Item(11285, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true } }) -- Jagged Arrow
+Item(9399, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Precision Arrow
+Item(3464, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Feathered Arrow
+Item(3030, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Razor Arrow
+Item(2515, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Sharp Arrow
+Item(2512, { { group = "AMMO" } }, { ammo = "arrow", classes = { HUNTER = true }, later = true }) -- Rough Arrow
 Item(274388, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true } }) -- Swiftstrike Shot
+Item(13377, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true } }) -- Miniature Cannon Balls
+Item(11630, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Rockshard Pellets
+Item(15997, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true } }) -- Thorium Shells
+Item(19317, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Ice Threaded Bullet
+Item(10513, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Mithril Gyro-Shot
+Item(11284, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true } }) -- Accurate Slugs
+Item(10512, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Hi-Impact Mithril Slugs
+Item(8069, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Crafted Solid Shot
+Item(3033, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Solid Shot
+Item(8068, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Crafted Heavy Shot
+Item(5568, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Smooth Pebble
+Item(2519, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Heavy Shot
+Item(8067, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Crafted Light Shot
+Item(4960, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Flash Pellet
+Item(2516, { { group = "AMMO" } }, { ammo = "bullet", classes = { HUNTER = true }, later = true }) -- Light Shot

@@ -38,13 +38,16 @@ function Demo.State(base, specKey, opts, startedAt, pattern)
 
   local counts, auras, weapon = {}, {}, {}
   local turn, up, soon = 0, 0, 0
+  local loaded
   local looks = pattern or PATTERN
   for _, row in ipairs(rows) do
     local kind = GROUPS[row.groups[1]].kind
     local first, second = row.cells[1], row.cells[2]
     if kind == "stock" then
-      counts[first.id] = 5
-      if second then counts[second.id] = 2 end
+      local ammo = row.key == "AMMO"
+      counts[first.id] = ammo and 1200 or 5
+      if second then counts[second.id] = ammo and 400 or 2 end
+      if ammo then loaded = first.id end
     else
       turn = turn + 1
       local look = looks[(turn - 1) % #looks + 1]
@@ -71,6 +74,7 @@ function Demo.State(base, specKey, opts, startedAt, pattern)
 
   local state = Copy(base)
   state.auras, state.auraNames, state.weapon = auras, {}, weapon
+  state.ammo = loaded
   state.count = function(id) return counts[id] or 0 end
   state.itemSpell = function(id) return nil, -id end
   state.itemCooldown = nil -- (the potions then show the row's)

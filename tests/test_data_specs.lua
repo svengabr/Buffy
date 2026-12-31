@@ -43,16 +43,17 @@ T.describe("Data specs", function()
     end
   end)
 
-  T.it("gives every spec the optional rows BLASTED, SITUATIONAL, EXPLOSIVE, SCROLL, and AMMO only to hunters", function()
+  T.it("gives every spec the optional rows BLASTED, SITUATIONAL, EXPLOSIVE, SCROLL, and AMMO to hunters only, always on", function()
     for key, spec in pairs(SPECS) do
       for _, opt in ipairs({ "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL" }) do
         local row = Row(key, opt)
         T.truthy(row and row.optional, key .. " lacks optional " .. opt)
       end
       T.eq(Row(key, "AMMO") ~= nil, spec.class == "HUNTER", key .. " AMMO")
+      if spec.class == "HUNTER" then T.eq(Row(key, "AMMO").optional, nil) end
       for _, row in ipairs(spec.rows) do
         if row.optional then
-          T.truthy(Has({ "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL", "AMMO" }, row.key), key .. " optional " .. row.key)
+          T.truthy(Has({ "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL" }, row.key), key .. " optional " .. row.key)
         end
       end
     end

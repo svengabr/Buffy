@@ -31,6 +31,8 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
       the row turns green, with the name of the imbue in its tooltip. An oil on the same weapon lights its own row.
 - [ ] Ready check: the strip shows right above the ready check window (also with EllesmereUI), its icons work, it
       goes when the check is over and on a pull. `/buffy ready` shows it without a group.
+- [ ] Hunter: the Ammo row shows arrows with a bow or crossbow, bullets with a gun. The loaded ammo is green; with better
+      ammo in the bags that one is yellow, a click loads it and it turns green. The count is right, nothing is used up.
 - [ ] Rogue / warlock: poison or spellstone plus an oil on the same weapon light both rows separately.
 - [ ] Auction house open: shift-click an icon, Auctionator's shopping tab searches that item; the item is
       not used. Without the auction house: shift-click puts the item link into the chat line.

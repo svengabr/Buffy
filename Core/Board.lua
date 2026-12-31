@@ -4,6 +4,7 @@
 -- state = { now, auras = { [spellID] = { name, expires } }, auraNames = { [name] = { spellID, expires } },
 --   count = function(itemID) -> n, weapon = { WEAPON_MH|IMBUE_MH|WEAPON_OH|IMBUE_OH|MH|OH = { enchant, expires } },
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
+--   ammo = itemID in the ammo slot|nil,
 --   engineer = bool, itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
 --   wellFedName = string|nil,
 --   group = { [class] = true } of the others in the party or raid,
@@ -280,6 +281,18 @@ local function Status(row, occ, state)
     row.cooldown = def.cooldown and (state.cooldown or {})[def.cooldown] or nil
     for _, cell in ipairs(row.cells) do
       if cell.count > 0 then row.status = "stocked" end
+      -- (ammo: the one in the ammo slot is up)
+      if ns.Data.GROUPS.AMMO == def and cell.id == state.ammo and cell.count > 0 then cell.active = true end
+    end
+    -- better ammo in the bags than in the slot, or none in it (one Buffy does not know: the player's choice)
+    if ns.Data.GROUPS.AMMO == def then
+      for j, cell in ipairs(row.cells) do
+        if cell.active then break end
+        if cell.count > 0 then row.load = row.load or j end
+      end
+      local loaded = false
+      for _, cell in ipairs(row.cells) do loaded = loaded or cell.active == true end
+      if state.ammo and not loaded then row.load = nil end
     end
     return row
   end
@@ -303,7 +316,8 @@ local function Status(row, occ, state)
   return row
 end
 
--- Which icon of a row asks to be used: the first carried one when the row is ready, the first when it is missing
+-- Which icon of a row asks to be used: the first carried one when the row is ready, the first when it is missing;
+-- nil when nothing does
 function Board.Wanted(row)
   if row.status == "ready" then
     for j, cell in ipairs(row.cells) do if cell.count > 0 and cell.ready then return j end end
@@ -311,6 +325,7 @@ function Board.Wanted(row)
   elseif row.status == "missing" then
     return 1
   end
+  return row.load -- (ammo to put in the slot)
 end
 
 -- The cooldown on an icon: the item's own when it is carried (buff items have one too: 3 seconds between two

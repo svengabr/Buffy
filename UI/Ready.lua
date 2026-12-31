@@ -98,7 +98,7 @@ local function Button(i)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   b:HookScript("OnClick", function(self, button, down)
     if down or button ~= "LeftButton" or not self.cell then return end
-    if UI.Locked() and not self.cell.cast then UI.AskFirstUse(self.cell.id) end
+    if UI.Locked() and not UI.Free(self.cell) then UI.AskFirstUse(self.cell.id) end
   end)
   buttons[i] = b
   return b
@@ -158,8 +158,10 @@ local function Draw()
     b.icon:SetDesaturated(lacking)
     b.icon:SetAlpha(lacking and 0.45 or 1)
     -- (the time stands in its place on what is up)
-    b.count:SetText(not entry.expires and not entry.cell.cast and entry.cell.count > 0 and tostring(entry.cell.count) or "")
-    UI.SetEdges(b, STATE_COLOR[entry.state])
+    b.count:SetText(not entry.expires and UI.CountText(entry.cell) or "")
+    -- (loaded ammo is green as on the board)
+    b.edgeColor = entry.state == "stocked" and entry.cell.active and C.up or STATE_COLOR[entry.state]
+    UI.SetEdges(b, b.edgeColor)
     local mark = STATE_MARK[entry.state]
     if mark then b.mark:SetTexture(mark) end
     b.mark:SetShown(mark ~= nil)

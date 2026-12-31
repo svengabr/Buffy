@@ -16,7 +16,7 @@ local ROW_ORDER = { "FLASK", "STRENGTH", "AGICRIT", "AGILITY", "CRIT", "ATTACKPO
 ns.Data.ROW_ORDER = ROW_ORDER
 
 local ROW_GROUPS = { AGICRIT = { "AGILITY", "CRIT" }, HEALTHARMOR = { "HEALTH", "ARMOR" }, SITUATIONAL = { "POTION" } }
-local OPTIONAL = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true, AMMO = true }
+local OPTIONAL = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true }
 
 -- Picks of the optional rows where a guide names none
 local BLASTED_BY_ROLE = { TANK = { 8411, 8412, 8410 }, MELEE = { 8410, 8412 }, RANGED = { 8412 },

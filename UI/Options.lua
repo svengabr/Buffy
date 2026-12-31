@@ -212,7 +212,7 @@ local function BuildGeneral(panel)
   end
 end
 
-local OPTIONAL = { "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL", "AMMO" }
+local OPTIONAL = { "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL" }
 
 local function CarriedItems()
   local L, char = ns.L, ns.Char()
@@ -272,8 +272,6 @@ local function BuildRows(panel)
     local specKey = ns.Events.CurrentSpec()
     local spec = specKey and ns.Data.SPECS[specKey]
     self.SpecHead:SetText(L.OPT_SHOWN_ROWS:format(specKey and L["SPEC_" .. specKey] or L.NO_SPEC))
-    self.optional.AMMO:SetShown(spec ~= nil and spec.class == "HUNTER")
-    self.optional.AMMO.Label:SetShown(spec ~= nil and spec.class == "HUNTER")
     local n = 0
     for _, row in ipairs(spec and spec.rows or {}) do
       if not row.optional then

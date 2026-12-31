@@ -77,6 +77,13 @@ function State.Gear()
   return gear
 end
 
+-- The item in the ammo slot (0)
+local function Ammo()
+  local id = ns.Try(rawget(_G, "GetInventoryItemID"), "player", 0)
+  if ns.IsSecret(id) or type(id) ~= "number" or id == 0 then return nil end
+  return id
+end
+
 -- Temporary weapon enchants. Forever's C_Item.GetWeaponEnchantInfo(slot) lists every enchant of a weapon with
 -- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll, shaman imbue): keyed by group then
 -- ({ WEAPON_MH = { enchant, expires, icon }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
@@ -237,6 +244,7 @@ function State.Read()
     count = Count,
     weapon = weapon,
     gear = State.Gear(),
+    ammo = Ammo(),
     engineer = Engineer(),
     group = Group(),
     itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,

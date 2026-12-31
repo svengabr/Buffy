@@ -19,7 +19,7 @@ Every row is one stacking group, with the best item first and its alternatives n
 | Red cross | Missing: not up and not in your bags. |
 | No mark | Potions, healthstones, runes and explosives: how many you carry and their shared cooldown. |
 
-Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. At the auction house, Shift-click searches for the item with Auctionator.
+Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. Hunters see their arrows or bullets, whichever fit the weapon: the loaded ones are green, and a click loads better ones from the bags. At the auction house, Shift-click searches for the item with Auctionator.
 
 ## On a ready check
 

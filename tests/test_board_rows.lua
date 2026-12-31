@@ -152,9 +152,31 @@ T.describe("Board rows", function()
   end)
 
   T.it("gives arrows to bow users and bullets to gun users", function()
-    local opts = { optional = { AMMO = true } }
-    T.eq(Ids(RowOf(Build(State({ gear = { MH = "blade", ranged = "bow" } }), "HUNTER_MM", opts), "AMMO")), { 274387 })
-    T.eq(Ids(RowOf(Build(State({ gear = { MH = "blade", ranged = "gun" } }), "HUNTER_MM", opts), "AMMO")), { 274388 })
+    local bow, gun = { MH = "blade", ranged = "bow" }, { MH = "blade", ranged = "gun" }
+    T.eq(Ids(RowOf(Build(State({ gear = bow }), "HUNTER_MM", {}), "AMMO")), { 274387, 12654, 18042, 11285 })
+    T.eq(Ids(RowOf(Build(State({ gear = gun }), "HUNTER_MM", {}), "AMMO")), { 274388, 13377, 15997, 11284 })
+    T.eq(RowOf(Build(State({ gear = { MH = "blade" } }), "HUNTER_MM", {}), "AMMO"), nil)
+    T.eq(RowOf(Build(State({ gear = bow }), "HUNTER_MM", { hidden = { AMMO = true } }), "AMMO"), nil)
+    T.eq(RowOf(Build(State({ gear = bow }), "WARRIOR_FURY", {}), "AMMO"), nil)
+    -- lesser arrows only once carried, in their place
+    local count = function(id) return id == 3030 and 200 or 0 end
+    T.eq(Ids(RowOf(Build(State({ gear = bow, count = count }), "HUNTER_MM", {}), "AMMO")), { 274387, 12654, 18042, 11285, 3030 })
+  end)
+
+  T.it("marks the loaded ammo and asks for better one in the bags", function()
+    local function Ammo(ammo, bags)
+      local row = RowOf(Build(State({ gear = { MH = "blade", ranged = "bow" }, ammo = ammo,
+        count = function(id) return bags[id] or 0 end }), "HUNTER_MM", {}), "AMMO")
+      local loaded
+      for _, cell in ipairs(row.cells) do if cell.active then loaded = cell.id end end
+      local wanted = ns.Board.Wanted(row)
+      return { row.status, loaded or 0, wanted and row.cells[wanted].id or 0 }
+    end
+    T.eq(Ammo(nil, {}), { "missing", 0, 274387 })
+    T.eq(Ammo(274387, { [274387] = 800, [18042] = 400 }), { "stocked", 274387, 0 })
+    T.eq(Ammo(18042, { [274387] = 800, [18042] = 400 }), { "stocked", 18042, 274387 })
+    T.eq(Ammo(nil, { [18042] = 400 }), { "stocked", 0, 18042 })
+    T.eq(Ammo(999999, { [18042] = 400 }), { "stocked", 0, 0 }) -- (one Buffy does not know)
   end)
 
   T.it("offers a bear the guide's flasks only, no caster flasks", function()
