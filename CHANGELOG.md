@@ -2,10 +2,13 @@
 
 ## 0.10.0
 
-- **Ammo for hunters.** The Ammo row is now on by default: arrows with a bow or crossbow, bullets with a gun, from epic
+- **Ammo.** Hunters, warriors and rogues now have an Ammo row, on by default: arrows with a bow or crossbow, bullets with a gun, from epic
   to common, with how many you carry. Green is loaded, yellow is better ammo waiting in your bags, and a click loads it.
   Lesser ammo shows once you carry it. The strip on a ready check warns too, when your good ammo is not loaded or you
-  have none. Hide the row under Options → Rows.
+  have none. Warriors and rogues only pull with it, so for them any loaded ammo is fine. Hide the row under Options → Rows.
+- **For engineers:** the Explosives row (sapper charge, dynamite, bombs) is now on by default, and a new row reminds you
+  to bring a repair bot. The EZ-Thro versions made for everybody else show only once you carry them. Switch both rows
+  off under Options → Rows.
 
 ## 0.9.0
 

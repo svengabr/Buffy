@@ -40,6 +40,7 @@ ns.LocaleTables.koKR = {
   ROW_SITUATIONAL = "상황별 물약",
   ROW_RUNE = "생명석 & 룬",
   ROW_EXPLOSIVE = "폭발물",
+  ROW_REPAIRBOT = "수리 로봇",
   ROW_AMMO = "탄약",
   ROW_SHORT_FLASK = "영약",
   ROW_SHORT_STRENGTH = "힘",
@@ -76,6 +77,7 @@ ns.LocaleTables.koKR = {
   ROW_SHORT_SITUATIONAL = "상황별",
   ROW_SHORT_RUNE = "생명석, 룬",
   ROW_SHORT_EXPLOSIVE = "폭발물",
+  ROW_SHORT_REPAIRBOT = "수리 로봇",
   ROW_SHORT_AMMO = "탄약",
   -- specs
   SPEC_WARRIOR_ARMS = "무기 전사",

@@ -40,6 +40,7 @@ ns.LocaleTables.zhTW = {
   ROW_SITUATIONAL = "視情況使用的藥水",
   ROW_RUNE = "治療石與符文",
   ROW_EXPLOSIVE = "爆裂物",
+  ROW_REPAIRBOT = "修理機器人",
   ROW_AMMO = "彈藥",
   ROW_SHORT_FLASK = "精煉",
   ROW_SHORT_STRENGTH = "力量",
@@ -76,6 +77,7 @@ ns.LocaleTables.zhTW = {
   ROW_SHORT_SITUATIONAL = "視情況",
   ROW_SHORT_RUNE = "治療石/符文",
   ROW_SHORT_EXPLOSIVE = "爆裂物",
+  ROW_SHORT_REPAIRBOT = "修理機器人",
   ROW_SHORT_AMMO = "彈藥",
   -- specs
   SPEC_WARRIOR_ARMS = "武器戰士",

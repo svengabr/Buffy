@@ -24,6 +24,7 @@ G.IMBUE_OH = { kind = "weapon", hand = "OH", order = {} }
 G.POTION = { kind = "stock", cooldown = "POTION", order = {} }
 G.RUNE = { kind = "stock", cooldown = "RUNE", order = {} }
 G.EXPLOSIVE = { kind = "stock", cooldown = "EXPLOSIVE", order = {} }
+G.REPAIRBOT = { kind = "stock", order = {} }
 G.AMMO = { kind = "stock", order = {} }
 
 -- every guide names all the flasks that fit its spec: no other flask as an alternative

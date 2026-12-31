@@ -33,6 +33,10 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
       goes when the check is over and on a pull. `/buffy ready` shows it without a group.
 - [ ] Hunter: the Ammo row shows arrows with a bow or crossbow, bullets with a gun. The loaded ammo is green; with better
       ammo in the bags that one is yellow, a click loads it and it turns green. The count is right, nothing is used up.
+- [ ] Engineer: Explosives and Repair Bot rows are there without switching anything on; both can be switched off under
+      Options → Rows and stay off after a reload. Without Engineering neither shows.
+- [ ] Warrior / rogue with a bow, crossbow or gun: the Ammo row is there, any loaded ammo is fine; with a thrown weapon
+      it is not.
 - [ ] Rogue / warlock: poison or spellstone plus an oil on the same weapon light both rows separately.
 - [ ] Auction house open: shift-click an icon, Auctionator's shopping tab searches that item; the item is
       not used. Without the auction house: shift-click puts the item link into the chat line.

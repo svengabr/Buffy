@@ -2034,5 +2034,13 @@
  "2516": {
   "name": "Light Shot",
   "use": null
+ },
+ "18232": {
+  "name": "Field Repair Bot 74A",
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=22700/field-repair-bot-74a\" class=\"q2\">Unfolds into a Field Repair Bot that can repair damaged items and purchase unwanted goods. &nbsp;After 10 minutes its internal motor fails.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">"
+ },
+ "279949": {
+  "name": "Repair Bot",
+  "use": "<!--useEffect:0:1--><a href=\"/forever/spell=1307385/repair-bot\" class=\"q2\">Summons a Repair Bot that allows you and others nearby to buy reagents and repair gear. Requires a Campfire nearby. <br /><br />May be placed over a Reagent Bot to replace it. All camping features share a cooldown of 1 hour.</a>"
  }
 }

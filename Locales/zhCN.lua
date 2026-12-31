@@ -40,6 +40,7 @@ ns.LocaleTables.zhCN = {
   ROW_SITUATIONAL = "特定场合药水",
   ROW_RUNE = "治疗石和符文",
   ROW_EXPLOSIVE = "爆炸物",
+  ROW_REPAIRBOT = "修理机器人",
   ROW_AMMO = "弹药",
   ROW_SHORT_FLASK = "合剂",
   ROW_SHORT_STRENGTH = "力量",
@@ -76,6 +77,7 @@ ns.LocaleTables.zhCN = {
   ROW_SHORT_SITUATIONAL = "特定场合",
   ROW_SHORT_RUNE = "糖、符文",
   ROW_SHORT_EXPLOSIVE = "爆炸物",
+  ROW_SHORT_REPAIRBOT = "修理机器人",
   ROW_SHORT_AMMO = "弹药",
   -- specs
   SPEC_WARRIOR_ARMS = "武器战士",

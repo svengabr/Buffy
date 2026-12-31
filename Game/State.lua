@@ -84,6 +84,13 @@ local function Ammo()
   return id
 end
 
+-- Whether the character has an ammo slot at all, nil when the client does not tell
+local function UsesAmmo()
+  local uses = ns.Try(rawget(_G, "UnitUsesAmmo"), "player")
+  if ns.IsSecret(uses) or type(uses) ~= "boolean" then return nil end
+  return uses
+end
+
 -- Temporary weapon enchants. Forever's C_Item.GetWeaponEnchantInfo(slot) lists every enchant of a weapon with
 -- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll, shaman imbue): keyed by group then
 -- ({ WEAPON_MH = { enchant, expires, icon }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
@@ -121,7 +128,7 @@ local function Weapon(now)
 end
 
 -- Engineering (skill line 202): the profession list has holes (Forever hands out nil for each missing one)
-local function Engineer()
+function State.Engineer()
   local getProfessions, getInfo = rawget(_G, "GetProfessions"), rawget(_G, "GetProfessionInfo")
   if not (getProfessions and getInfo) then return false end
   local list = { n = 0 }
@@ -245,7 +252,8 @@ function State.Read()
     weapon = weapon,
     gear = State.Gear(),
     ammo = Ammo(),
-    engineer = Engineer(),
+    usesAmmo = UsesAmmo(),
+    engineer = State.Engineer(),
     group = Group(),
     itemName = function(id) return ns.Try(Api("C_Item", "GetItemNameByID"), id) end,
     itemSpell = State.ItemSpell,

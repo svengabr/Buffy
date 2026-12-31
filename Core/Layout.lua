@@ -14,7 +14,7 @@ ns.Layout = Layout
 Layout.SECTIONS = { "ELIXIRS", "FOOD", "WEAPON", "EXTRA", "STOCK" }
 local SECTION_OF = { FOOD = "FOOD", CHILI = "FOOD", ALCOHOL = "FOOD", WEAPON_MH = "WEAPON", WEAPON_OH = "WEAPON",
   IMBUE_MH = "WEAPON", IMBUE_OH = "WEAPON", BLASTED = "EXTRA", SCROLL = "EXTRA", POTION = "STOCK", SITUATIONAL = "STOCK",
-  RUNE = "STOCK", EXPLOSIVE = "STOCK", AMMO = "STOCK" }
+  RUNE = "STOCK", EXPLOSIVE = "STOCK", REPAIRBOT = "STOCK", AMMO = "STOCK" }
 
 Layout.SIZE, Layout.SIZE_MIN, Layout.SIZE_MAX = 1.15, 0.7, 1.6
 Layout.SPACING_X, Layout.SPACING_Y, Layout.SPACING_MAX = 3, 4, 10 -- the room around the icons: defaults, largest

@@ -40,6 +40,7 @@ ns.LocaleTables.enUS = {
   ROW_SITUATIONAL = "Situational Potions",
   ROW_RUNE = "Healthstone & Runes",
   ROW_EXPLOSIVE = "Explosives",
+  ROW_REPAIRBOT = "Repair Bot",
   ROW_AMMO = "Ammo",
   ROW_SHORT_FLASK = "Flask",
   ROW_SHORT_STRENGTH = "Strength",
@@ -76,6 +77,7 @@ ns.LocaleTables.enUS = {
   ROW_SHORT_SITUATIONAL = "Situational",
   ROW_SHORT_RUNE = "Stone, rune",
   ROW_SHORT_EXPLOSIVE = "Explosive",
+  ROW_SHORT_REPAIRBOT = "Repair bot",
   ROW_SHORT_AMMO = "Ammo",
   -- specs
   SPEC_WARRIOR_ARMS = "Arms Warrior",

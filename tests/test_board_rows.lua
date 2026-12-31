@@ -107,6 +107,26 @@ T.describe("Board rows", function()
     T.truthy(RowOf(Build(State(), "WARRIOR_FURY", { optional = { BLASTED = true } }), "BLASTED"))
   end)
 
+  T.it("gives engineers explosives and a repair bot by default, unless switched off", function()
+    local function Shown(over, optional)
+      local rows = Build(State(over), "WARRIOR_FURY", { optional = optional })
+      return { RowOf(rows, "EXPLOSIVE") ~= nil, RowOf(rows, "REPAIRBOT") ~= nil }
+    end
+    T.eq(Shown({ engineer = true }), { true, true })
+    T.eq(Shown({ engineer = true }, { EXPLOSIVE = false }), { false, true })
+    T.eq(Shown({ engineer = true }, { REPAIRBOT = false }), { true, false })
+    T.eq(Shown({}), { false, false })
+    T.eq(Shown({}, { EXPLOSIVE = true, REPAIRBOT = true }), { true, false }) -- (no bot without Engineering)
+    T.eq(Shown({ engineer = true, trueEngineer = false }), { false, false }) -- (test mode of somebody else)
+    local rows = Build(State({ engineer = true }), "WARRIOR_FURY", {})
+    T.eq(Ids(RowOf(rows, "REPAIRBOT")), { 18232, 279949 })
+    T.eq(RowOf(rows, "REPAIRBOT").status, "missing")
+    -- the EZ-Thro ones only once carried
+    T.truthy(not Has(Ids(RowOf(rows, "EXPLOSIVE")), 260816))
+    rows = Build(State({ engineer = true, count = function(id) return id == 260816 and 5 or 0 end }), "WARRIOR_FURY", {})
+    T.truthy(Has(Ids(RowOf(rows, "EXPLOSIVE")), 260816))
+  end)
+
   T.it("drops rows the player hid", function()
     T.eq(RowOf(Build(State(), "WARRIOR_FURY", { hidden = { PHYSICAL = true } }), "PHYSICAL"), nil)
   end)
@@ -157,16 +177,21 @@ T.describe("Board rows", function()
     T.eq(Ids(RowOf(Build(State({ gear = gun }), "HUNTER_MM", {}), "AMMO")), { 274388, 13377, 15997, 11284 })
     T.eq(RowOf(Build(State({ gear = { MH = "blade" } }), "HUNTER_MM", {}), "AMMO"), nil)
     T.eq(RowOf(Build(State({ gear = bow }), "HUNTER_MM", { hidden = { AMMO = true } }), "AMMO"), nil)
-    T.eq(RowOf(Build(State({ gear = bow }), "WARRIOR_FURY", {}), "AMMO"), nil)
+    -- warriors and rogues shoot too, the others cannot; and no row where the game has no ammo slot
+    T.eq(Ids(RowOf(Build(State({ gear = bow }), "WARRIOR_FURY", {}), "AMMO")), { 274387, 12654, 18042, 11285 })
+    T.eq(Ids(RowOf(Build(State({ gear = gun }), "ROGUE_COMBAT", {}), "AMMO")), { 274388, 13377, 15997, 11284 })
+    T.eq(RowOf(Build(State({ gear = { MH = "blade", ranged = "other" } }), "ROGUE_COMBAT", {}), "AMMO"), nil)
+    T.eq(RowOf(Build(State({ gear = bow }), "PALADIN_RET", {}), "AMMO"), nil)
+    T.eq(RowOf(Build(State({ gear = bow, usesAmmo = false }), "WARRIOR_FURY", {}), "AMMO"), nil)
     -- lesser arrows only once carried, in their place
     local count = function(id) return id == 3030 and 200 or 0 end
     T.eq(Ids(RowOf(Build(State({ gear = bow, count = count }), "HUNTER_MM", {}), "AMMO")), { 274387, 12654, 18042, 11285, 3030 })
   end)
 
   T.it("marks the loaded ammo and asks for better one in the bags", function()
-    local function Ammo(ammo, bags)
+    local function Ammo(ammo, bags, spec)
       local row = RowOf(Build(State({ gear = { MH = "blade", ranged = "bow" }, ammo = ammo,
-        count = function(id) return bags[id] or 0 end }), "HUNTER_MM", {}), "AMMO")
+        count = function(id) return bags[id] or 0 end }), spec or "HUNTER_MM", {}), "AMMO")
       local loaded
       for _, cell in ipairs(row.cells) do if cell.active then loaded = cell.id end end
       local wanted = ns.Board.Wanted(row)
@@ -176,6 +201,9 @@ T.describe("Board rows", function()
     T.eq(Ammo(274387, { [274387] = 800, [18042] = 400 }), { "stocked", 274387, 0 })
     T.eq(Ammo(18042, { [274387] = 800, [18042] = 400 }), { "stocked", 18042, 274387 })
     T.eq(Ammo(nil, { [18042] = 400 }), { "stocked", 0, 18042 })
+    -- (a warrior only pulls with it: any loaded ammo will do, an empty slot will not)
+    T.eq(Ammo(18042, { [274387] = 800, [18042] = 400 }, "WARRIOR_FURY"), { "stocked", 18042, 0 })
+    T.eq(Ammo(nil, { [18042] = 400 }, "WARRIOR_FURY"), { "stocked", 0, 18042 })
     T.eq(Ammo(999999, { [18042] = 400 }), { "stocked", 0, 0 }) -- (one Buffy does not know)
   end)
 

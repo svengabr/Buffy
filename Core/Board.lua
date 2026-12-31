@@ -4,8 +4,8 @@
 -- state = { now, auras = { [spellID] = { name, expires } }, auraNames = { [name] = { spellID, expires } },
 --   count = function(itemID) -> n, weapon = { WEAPON_MH|IMBUE_MH|WEAPON_OH|IMBUE_OH|MH|OH = { enchant, expires } },
 --   gear = { MH = "blade"|"blunt"|"staff"|"other"|nil, OH = same|"shield"|"held"|nil, twoHand, ranged = "bow"|"gun"|"other"|nil },
---   ammo = itemID in the ammo slot|nil,
---   engineer = bool, itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
+--   ammo = itemID in the ammo slot|nil, usesAmmo = bool|nil (false: the game gives this character no ammo slot),
+--   engineer = bool, trueEngineer = bool|nil (the player's own profession while the test mode sets engineer), itemName = function(itemID) -> string|nil, itemSpell = function(itemID) -> name, spellID,
 --   wellFedName = string|nil,
 --   group = { [class] = true } of the others in the party or raid,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } },
@@ -13,7 +13,7 @@
 --   known = function(spellID) -> bool (nil: every spell counts as known), spellIcon = function(spellID) -> fileID|nil }
 -- An entry of Data/Items.lua with `spells` is cast, not carried (a shaman's weapon imbues): its cell has cast = the
 -- highest rank the player knows, and a row waiting for one is "missing", never "ready".
--- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool,
+-- opts = { optional = { [rowKey] = true|false (nil: the default, Board.OptionalOn) }, hidden = { [rowKey] = true }, onlyCarried = bool,
 --   custom = { [rowKey] = { order, added, removed } } (the player's own changes, Core/Custom.lua) }
 local _, ns = ...
 
@@ -59,6 +59,7 @@ local function Fits(item, row, class, state)
     if not WeaponFits(item, hand, state.gear or {}) then return false end
   end
   if item.ammo then
+    if state.usesAmmo == false then return false end
     local ranged = (state.gear or {}).ranged
     if not ((item.ammo == "arrow" and ranged == "bow") or (item.ammo == "bullet" and ranged == "gun")) then
       return false
@@ -274,7 +275,7 @@ end
 -- Row status: stock rows (potions, runes, explosives, ammo: nothing to keep up) are "stocked" while anything
 -- is carried; buff and weapon rows "active" when every group is held, "ready" when a carried icon would fill a
 -- free one; "missing" otherwise
-local function Status(row, occ, state)
+local function Status(row, occ, state, class)
   local def = ns.Data.GROUPS[row.groups[1]]
   row.status = "missing"
   if def.kind == "stock" then
@@ -284,7 +285,8 @@ local function Status(row, occ, state)
       -- (ammo: the one in the ammo slot is up)
       if ns.Data.GROUPS.AMMO == def and cell.id == state.ammo and cell.count > 0 then cell.active = true end
     end
-    -- better ammo in the bags than in the slot, or none in it (one Buffy does not know: the player's choice)
+    -- better ammo in the bags than in the slot, or none in it (one Buffy does not know: the player's choice;
+    -- warriors and rogues only pull with it: any will do)
     if ns.Data.GROUPS.AMMO == def then
       for j, cell in ipairs(row.cells) do
         if cell.active then break end
@@ -292,7 +294,7 @@ local function Status(row, occ, state)
       end
       local loaded = false
       for _, cell in ipairs(row.cells) do loaded = loaded or cell.active == true end
-      if state.ammo and not loaded then row.load = nil end
+      if state.ammo and (not loaded or class ~= "HUNTER") then row.load = nil end
     end
     return row
   end
@@ -379,12 +381,21 @@ local function CritLast(cells, ITEMS)
   return plain
 end
 
+-- Whether an optional row is on: what the player chose, else on for engineers where it is about their profession
+function Board.OptionalOn(rowKey, optional, engineer)
+  local chosen = (optional or {})[rowKey]
+  if chosen ~= nil then return chosen == true end
+  return engineer == true and ns.Data.ENGINEER_ROWS[rowKey] == true
+end
+
 function Board.Build(state, specKey, opts)
   local spec = ns.Data.SPECS[specKey]
   if not spec then return {} end
   opts = opts or {}
   local optional, hidden, custom = opts.optional or {}, opts.hidden or {}, opts.custom or {}
   local GROUPS = ns.Data.GROUPS
+  local engineer = state.trueEngineer
+  if engineer == nil then engineer = state.engineer end
   -- items the player added that Buffy does not know: one effect per row they were added to, that row's first group
   -- (for a buff the client's use spell tells when it is up; a stone put on both hands fills either)
   local own = { items = {}, order = {} }
@@ -404,7 +415,7 @@ function Board.Build(state, specKey, opts)
   local result = {}
   for _, row in ipairs(spec.rows) do
     local hand = HandOf(row)
-    local shown = not hidden[row.key] and (not row.optional or optional[row.key])
+    local shown = not hidden[row.key] and (not row.optional or Board.OptionalOn(row.key, optional, engineer))
     if shown and hand and not HandArmed(hand, state.gear or {}) then shown = false end
     if Provided(row.groups[1], state, spec.class) then shown = false end
     if shown then
@@ -429,7 +440,8 @@ function Board.Build(state, specKey, opts)
           local cell = { id = id, count = count, cast = rank or nil }
           if GROUPS[row.groups[1]].kind ~= "stock" then Judge(cell, item, row, occ) end
           if added[id] then cell.own = true end
-          if not item.later or count > 0 or cell.active or wanted[id] then cells[#cells + 1] = cell end
+          local later = item.later or (item.ezThro and state.engineer)
+          if not later or count > 0 or cell.active or wanted[id] then cells[#cells + 1] = cell end
         end
       end
       if mine.order and #mine.order > 0 then
@@ -446,7 +458,7 @@ function Board.Build(state, specKey, opts)
           end
           cells = carried
         end
-        local built = Status({ key = row.key, groups = row.groups, cells = cells }, occ, state)
+        local built = Status({ key = row.key, groups = row.groups, cells = cells }, occ, state, spec.class)
         for _, cell in ipairs(cells) do cell.cooldown = CellCooldown(cell, built, state) end
         result[#result + 1] = built
       end

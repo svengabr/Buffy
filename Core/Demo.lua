@@ -45,7 +45,7 @@ function Demo.State(base, specKey, opts, startedAt, pattern)
     local first, second = row.cells[1], row.cells[2]
     if kind == "stock" then
       local ammo = row.key == "AMMO"
-      counts[first.id] = ammo and 1200 or 5
+      counts[first.id] = ammo and 1200 or row.key == "REPAIRBOT" and 1 or 5
       if second then counts[second.id] = ammo and 400 or 2 end
       if ammo then loaded = first.id end
     else

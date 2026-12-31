@@ -12,11 +12,13 @@ local _, ns = ...
 local ROW_ORDER = { "FLASK", "STRENGTH", "AGICRIT", "AGILITY", "CRIT", "ATTACKPOWER", "SPELLPOWER", "SCHOOL_SHADOW",
   "SCHOOL_FIRE", "SCHOOL_FROST", "SCHOOL_NATURE", "SCHOOL_HOLY", "HEALING", "INTELLECT", "SPIRIT", "HEALTHARMOR",
   "HEALTH", "ARMOR", "MANAREGEN", "HEALTHREGEN", "PHYSICAL", "ENEMYDMG", "FOOD", "CHILI", "ALCOHOL", "BLASTED",
-  "WEAPON_MH", "WEAPON_OH", "IMBUE_MH", "IMBUE_OH", "SCROLL", "POTION", "SITUATIONAL", "RUNE", "EXPLOSIVE", "AMMO" }
+  "WEAPON_MH", "WEAPON_OH", "IMBUE_MH", "IMBUE_OH", "SCROLL", "POTION", "SITUATIONAL", "RUNE", "EXPLOSIVE", "REPAIRBOT", "AMMO" }
 ns.Data.ROW_ORDER = ROW_ORDER
 
 local ROW_GROUPS = { AGICRIT = { "AGILITY", "CRIT" }, HEALTHARMOR = { "HEALTH", "ARMOR" }, SITUATIONAL = { "POTION" } }
-local OPTIONAL = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true }
+local OPTIONAL = { BLASTED = true, SITUATIONAL = true, EXPLOSIVE = true, SCROLL = true, REPAIRBOT = true }
+-- (these are on by default for engineers)
+ns.Data.ENGINEER_ROWS = { EXPLOSIVE = true, REPAIRBOT = true }
 
 -- Picks of the optional rows where a guide names none
 local BLASTED_BY_ROLE = { TANK = { 8411, 8412, 8410 }, MELEE = { 8410, 8412 }, RANGED = { 8412 },
@@ -44,10 +46,11 @@ end
 
 local function Spec(key, class, role, path, picks)
   picks = Merge({ BLASTED = BLASTED_BY_ROLE[role], SCROLL = SCROLLS_BY_ROLE[role] or { 10305 }, EXPLOSIVE = EXPLOSIVES,
+    REPAIRBOT = { 18232, 279949 },
     SITUATIONAL = (role == "CASTER" or role == "HEALER") and SITUATIONAL_CASTER or SITUATIONAL }, picks)
   picks.HEALTHREGEN = HEALTHREGEN
   if not picks.HEALTHARMOR then picks.HEALTH = picks.HEALTH or HEALTH end
-  if class == "HUNTER" then picks.AMMO = picks.AMMO or { 274387, 274388 } end
+  if class == "HUNTER" or class == "WARRIOR" or class == "ROGUE" then picks.AMMO = picks.AMMO or { 274387, 274388 } end
   local rows = {}
   for _, rowKey in ipairs(ROW_ORDER) do
     if picks[rowKey] then

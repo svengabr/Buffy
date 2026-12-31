@@ -40,6 +40,7 @@ ns.LocaleTables.ruRU = {
   ROW_SITUATIONAL = "Зелья по ситуации",
   ROW_RUNE = "Камень и руны",
   ROW_EXPLOSIVE = "Взрывчатка",
+  ROW_REPAIRBOT = "Ремонтный робот",
   ROW_AMMO = "Боеприпасы",
   ROW_SHORT_FLASK = "Настой",
   ROW_SHORT_STRENGTH = "Сила",
@@ -76,6 +77,7 @@ ns.LocaleTables.ruRU = {
   ROW_SHORT_SITUATIONAL = "По ситуации",
   ROW_SHORT_RUNE = "Камень, руна",
   ROW_SHORT_EXPLOSIVE = "Взрывчатка",
+  ROW_SHORT_REPAIRBOT = "Рем. робот",
   ROW_SHORT_AMMO = "Боеприпасы",
   -- specs
   SPEC_WARRIOR_ARMS = "Воин (Оружие)",

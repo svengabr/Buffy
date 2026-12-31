@@ -8,7 +8,7 @@ local GROUPS, ITEMS = ns.Data.GROUPS, ns.Data.ITEMS
 local EXPECTED = { "FLASK", "STRENGTH", "AGILITY", "CRIT", "ATTACKPOWER", "SPELLPOWER", "HEALING", "INTELLECT",
   "SPIRIT", "HEALTH", "ARMOR", "MANAREGEN", "HEALTHREGEN", "PHYSICAL", "ENEMYDMG", "SCHOOL_SHADOW", "SCHOOL_FIRE",
   "SCHOOL_FROST", "SCHOOL_NATURE", "SCHOOL_HOLY", "FOOD", "CHILI", "ALCOHOL", "BLASTED", "WEAPON_MH", "WEAPON_OH",
-  "IMBUE_MH", "IMBUE_OH", "SCROLL", "POTION", "RUNE", "EXPLOSIVE", "AMMO" }
+  "IMBUE_MH", "IMBUE_OH", "SCROLL", "POTION", "RUNE", "EXPLOSIVE", "REPAIRBOT", "AMMO" }
 
 T.describe("Data items", function()
   T.it("has exactly the stacking groups of the design", function()

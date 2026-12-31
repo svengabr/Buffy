@@ -264,6 +264,69 @@ T.describe("Ready strip", function()
     T.eq(world.errors, {})
   end)
 
+  T.it("shows a warrior's ammo in the test mode of a character without an ammo slot, on strip and board", function()
+    local world = Started()
+    world.env.UnitUsesAmmo = function() return false end
+    world.ns.Events.Test("WARRIOR_FURY")
+    world.ns.ReadyStrip.Preview()
+    T.truthy(ButtonOf(world, "AMMO"))
+    if not world.ns.UI.IsShown() then world.env.SlashCmdList.BUFFY("") end
+    world.RunTimers()
+    local seen = false
+    for _, b in ipairs(world.ns.UI.Cells()) do if b.rowKey == "AMMO" then seen = true end end
+    T.truthy(seen, "board")
+    T.eq(world.errors, {})
+  end)
+
+  T.it("asks a rogue or warrior for ammo with a gun, not with a thrown weapon, also after a swap", function()
+    local GUN, THROWN = 2, 3
+    local items = { [1] = { classID = 2, subclassID = 7 }, [GUN] = { classID = 2, subclassID = 3 },
+      [THROWN] = { classID = 2, subclassID = 16, equipLoc = "INVTYPE_THROWN" } }
+    for class, spec in pairs({ ROGUE = "ROGUE_COMBAT", WARRIOR = "WARRIOR_FURY" }) do
+      -- (bullets still in the bags and in the slot)
+      local world = Started({ class = class, gear = { [0] = 15997, [16] = 1, [18] = THROWN }, items = items, bags = { [15997] = 200 } })
+      world.env.BuffyCharDB.forcedSpec = spec
+      world.Fire("READY_CHECK", "Someone", 30)
+      T.truthy(world.ns.ReadyStrip.Shown() and not ButtonOf(world, "AMMO"), class .. " thrown")
+      world.game.gear[18] = GUN
+      world.Fire("PLAYER_EQUIPMENT_CHANGED", 18)
+      world.RunTimers()
+      T.eq(ButtonOf(world, "AMMO").entry.cell.id, 15997, class .. " gun")
+      world.game.gear[18] = THROWN
+      world.Fire("PLAYER_EQUIPMENT_CHANGED", 18)
+      world.RunTimers()
+      T.eq(ButtonOf(world, "AMMO"), nil, class .. " thrown again")
+      T.eq(world.errors, {})
+    end
+  end)
+
+  T.it("switches an engineer's rows off and on again in the options, and shows neither to others", function()
+    local world = Started({ professions = { { name = "Engineering", skillLine = 202 } } })
+    local ns = world.ns
+    local function Rows()
+      local rows = ns.Events.ReadRows("SHAMAN_ENH")
+      return { RowOf(rows, "EXPLOSIVE") ~= nil, RowOf(rows, "REPAIRBOT") ~= nil }
+    end
+    T.eq(Rows(), { true, true })
+    ns.UI.ShowOptions("rows")
+    local bot = ns.UI.Options().Panels.rows.optional.REPAIRBOT
+    T.truthy(bot:IsShown() and bot:GetChecked())
+    bot:SetChecked(false)
+    bot:GetScript("OnClick")(bot)
+    T.eq(Rows(), { true, false })
+    T.eq(world.env.BuffyCharDB.optional.REPAIRBOT, false)
+    bot:SetChecked(true)
+    bot:GetScript("OnClick")(bot)
+    T.eq(Rows(), { true, true })
+    T.eq(world.errors, {})
+    local other = Started()
+    local rows = other.ns.Events.ReadRows("SHAMAN_ENH")
+    T.eq({ RowOf(rows, "EXPLOSIVE"), RowOf(rows, "REPAIRBOT") }, {})
+    other.ns.UI.ShowOptions("rows")
+    T.truthy(not other.ns.UI.Options().Panels.rows.optional.REPAIRBOT:IsShown())
+    T.eq(other.errors, {})
+  end)
+
   T.it("shows for every spec in the test mode", function()
     local world = Started()
     for _, key in ipairs(world.ns.Spec.All()) do

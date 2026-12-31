@@ -19,7 +19,7 @@ Every row is one stacking group, with the best item first and its alternatives n
 | Red cross | Missing: not up and not in your bags. |
 | No mark | Potions, healthstones, runes and explosives: how many you carry and their shared cooldown. |
 
-Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. Hunters see their arrows or bullets, whichever fit the weapon: the loaded ones are green, and a click loads better ones from the bags. At the auction house, Shift-click searches for the item with Auctionator.
+Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. Hunters, warriors and rogues see their arrows or bullets, whichever fit the weapon: the loaded ones are green, and a click loads others from the bags. At the auction house, Shift-click searches for the item with Auctionator.
 
 ## On a ready check
 
@@ -40,7 +40,7 @@ The arrow folds it in two steps: first to one icon per row with its time left or
 
 With `/buffy` (and on a ready check or on entering a raid, if you switch that on in the options), the board shows on its own in the same place, without the character window (the game doesn't let addons open it). Press C and it docks. If it showed by itself, it goes away on the pull; otherwise it hides on the pull and comes back after the fight. The BuffY key binding opens the real character window, like C.
 
-Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls.
+Under Options → Rows you hide whole rows or add rows for situational potions, explosives, Blasted Lands buffs and scrolls. Engineers have the explosives and a repair bot row from the start.
 
 ## In combat
 

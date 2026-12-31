@@ -212,7 +212,7 @@ local function BuildGeneral(panel)
   end
 end
 
-local OPTIONAL = { "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL" }
+local OPTIONAL = { "BLASTED", "SITUATIONAL", "EXPLOSIVE", "SCROLL", "REPAIRBOT" }
 
 local function CarriedItems()
   local L, char = ns.L, ns.Char()
@@ -245,11 +245,13 @@ local function BuildRows(panel)
   panel.optional = {}
   for i, key in ipairs(OPTIONAL) do
     local check = Check(panel, "",
-      function() return (ns.Char().optional or {})[key] end,
+      function() return ns.Board.OptionalOn(key, ns.Char().optional, ns.State.Engineer()) end,
       function(on)
         local char = ns.Char()
         char.optional = char.optional or {}
-        char.optional[key] = on or nil
+        -- (off is kept only where on is the default for engineers)
+        if not on and not ns.Data.ENGINEER_ROWS[key] then on = nil end
+        char.optional[key] = on
       end)
     local column, line = (i - 1) % 2, math.floor((i - 1) / 2)
     check:SetPoint("TOPLEFT", optionalHead, "BOTTOMLEFT", column * 240 - 4, -6 - line * 24)
@@ -271,6 +273,9 @@ local function BuildRows(panel)
     self.Carried:SetText(CarriedText())
     local specKey = ns.Events.CurrentSpec()
     local spec = specKey and ns.Data.SPECS[specKey]
+    local engineer = ns.State.Engineer()
+    self.optional.REPAIRBOT:SetShown(engineer)
+    self.optional.REPAIRBOT.Label:SetShown(engineer)
     self.SpecHead:SetText(L.OPT_SHOWN_ROWS:format(specKey and L["SPEC_" .. specKey] or L.NO_SPEC))
     local n = 0
     for _, row in ipairs(spec and spec.rows or {}) do

@@ -107,10 +107,12 @@ function Spec.Find(text, nameOf)
 end
 
 -- Gear a spec would wear (as State.Gear gives it), so a test of another class shows its weapon rows: a weapon
--- in each hand where the spec has an off-hand row, a staff for druids, healers and casters, a bow for hunters
+-- in each hand where the spec has an off-hand row, a staff for druids, healers and casters, a bow for who can
+-- shoot one
 function Spec.TypicalGear(key)
   local spec = ns.Data.SPECS[key]
-  local gear = { twoHand = false, ranged = spec.class == "HUNTER" and "bow" or nil }
+  local gear = { twoHand = false, ranged = nil }
+  for _, row in ipairs(spec.rows) do if row.key == "AMMO" then gear.ranged = "bow" end end
   for _, row in ipairs(spec.rows) do
     if row.key == "WEAPON_OH" or row.key == "IMBUE_OH" then gear.MH, gear.OH = "blade", "blade" end
   end

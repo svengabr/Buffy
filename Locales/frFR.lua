@@ -40,6 +40,7 @@ ns.LocaleTables.frFR = {
   ROW_SITUATIONAL = "Potions situationnelles",
   ROW_RUNE = "Pierre de soins & runes",
   ROW_EXPLOSIVE = "Explosifs",
+  ROW_REPAIRBOT = "Robot réparateur",
   ROW_AMMO = "Munitions",
   ROW_SHORT_FLASK = "Flacon",
   ROW_SHORT_STRENGTH = "Force",
@@ -76,6 +77,7 @@ ns.LocaleTables.frFR = {
   ROW_SHORT_SITUATIONAL = "Situationnel",
   ROW_SHORT_RUNE = "Pierre, rune",
   ROW_SHORT_EXPLOSIVE = "Explosif",
+  ROW_SHORT_REPAIRBOT = "Robot rép.",
   ROW_SHORT_AMMO = "Munitions",
   -- specs
   SPEC_WARRIOR_ARMS = "Guerrier Armes",

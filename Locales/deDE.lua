@@ -40,6 +40,7 @@ ns.LocaleTables.deDE = {
   ROW_SITUATIONAL = "Situative Tränke",
   ROW_RUNE = "Gesundheitsstein & Runen",
   ROW_EXPLOSIVE = "Sprengstoffe",
+  ROW_REPAIRBOT = "Reparaturbot",
   ROW_AMMO = "Munition",
   ROW_SHORT_FLASK = "Fläschchen",
   ROW_SHORT_STRENGTH = "Stärke",
@@ -76,6 +77,7 @@ ns.LocaleTables.deDE = {
   ROW_SHORT_SITUATIONAL = "Situativ",
   ROW_SHORT_RUNE = "Stein, Rune",
   ROW_SHORT_EXPLOSIVE = "Sprengstoff",
+  ROW_SHORT_REPAIRBOT = "Rep.-Bot",
   ROW_SHORT_AMMO = "Munition",
   -- specs
   SPEC_WARRIOR_ARMS = "Waffen-Krieger",
