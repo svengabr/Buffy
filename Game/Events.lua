@@ -90,9 +90,20 @@ local function HostShown()
   return host ~= nil and ns.Try(host.IsShown, host) == true
 end
 
+-- The rows of a spec from the game as it is now, whatever the board shows (UI/Ready.lua); every row has its icons,
+-- also what is not carried. change (optional): function(state, opts) -> the state to use instead
+function Events.ReadRows(specKey, change)
+  local state, opts = ns.State.Read(), Events.BoardOptions()
+  opts.onlyCarried = false
+  opts.custom = ns.Custom.Of(ns.Account().custom, specKey)
+  if test and specKey == test then state.gear, state.engineer, state.known = ns.Spec.TypicalGear(test), true, nil end
+  if change then state = change(state, opts) end
+  return ns.Board.Build(state, specKey, opts), state.now
+end
+
 local function Draw()
   local state, opts = ns.State.Read(), Events.BoardOptions()
-  if test then state.gear, state.engineer = ns.Spec.TypicalGear(test), true end
+  if test then state.gear, state.engineer, state.known = ns.Spec.TypicalGear(test), true, nil end
   -- (/buffy shots: made-up consumables, Core/Demo.lua)
   if ns.Demo and ns.Demo.on then state = ns.Demo.State(state, Events.CurrentSpec(), opts, ns.Demo.startedAt) end
   opts.custom = ns.Custom.Of(ns.Account().custom, Events.CurrentSpec())

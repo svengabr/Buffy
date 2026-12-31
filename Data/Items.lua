@@ -131,6 +131,20 @@ Item(277502, { { group = "IMBUE_MH" } }, { family = "critscroll", classes = { MA
 Item(277500, { { group = "IMBUE_MH" } }, { family = "firescroll", classes = { MAGE = true }, weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Flame
 Item(277501, { { group = "IMBUE_MH" } }, { family = "frostscroll", classes = { MAGE = true }, weapon = "staff", hands = { MH = true } }) -- Scroll of Imbue Greater Frost
 
+-- Weapon imbues a shaman casts (no item): keyed by the negative ID of the highest rank, spells = every rank, highest
+-- first. Main hand only: Forever has no dual wield for shamans. They stack with an oil or stone, and last 60 minutes.
+-- (Ranks checked against Wowhead's Forever data on 2026-12-31.)
+local function Cast(family, spells)
+  local id = -spells[1]
+  ns.Data.ITEMS[id] = { id = id, effects = { { group = "IMBUE_MH" } }, family = family, classes = { SHAMAN = true },
+    hands = { MH = true }, spells = spells }
+  table.insert(ns.Data.GROUPS.IMBUE_MH.order, id)
+end
+Cast("windfury", { 16362, 10486, 8235, 8232 }) -- Windfury Weapon
+Cast("flametongue", { 16342, 16341, 16339, 8030, 8027, 8024 }) -- Flametongue Weapon
+Cast("rockbiter", { 16316, 16315, 16314, 10399, 8019, 8018, 8017 }) -- Rockbiter Weapon
+Cast("frostbrand", { 16356, 16355, 10456, 8038, 8033 }) -- Frostbrand Weapon
+
 -- Scrolls
 Item(10305, { { group = "SCROLL", spell = 12175 } }, { family = "armor" }) -- Scroll of Protection IV
 Item(277493, { { group = "SCROLL", spell = 1302303 } }, { family = "int" }) -- Scroll of Cat Familiar

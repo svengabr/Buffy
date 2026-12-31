@@ -8,7 +8,10 @@
 --   wellFedName = string|nil,
 --   group = { [class] = true } of the others in the party or raid,
 --   cooldown = { POTION|RUNE|EXPLOSIVE = { start, duration } },
---   itemCooldown = function(itemID) -> { start, duration }|nil }
+--   itemCooldown = function(itemID) -> { start, duration }|nil,
+--   known = function(spellID) -> bool (nil: every spell counts as known), spellIcon = function(spellID) -> fileID|nil }
+-- An entry of Data/Items.lua with `spells` is cast, not carried (a shaman's weapon imbues): its cell has cast = the
+-- highest rank the player knows, and a row waiting for one is "missing", never "ready".
 -- opts = { optional = { [rowKey] = true }, hidden = { [rowKey] = true }, onlyCarried = bool,
 --   custom = { [rowKey] = { order, added, removed } } (the player's own changes, Core/Custom.lua) }
 local _, ns = ...
@@ -61,6 +64,13 @@ local function Fits(item, row, class, state)
     end
   end
   return true
+end
+
+-- The highest rank of a cast entry the player knows, nil when none
+local function KnownRank(item, state)
+  for _, spell in ipairs(item.spells) do
+    if not state.known or state.known(spell) then return spell end
+  end
 end
 
 -- The row an item lands in for a spec: the row whose picks name it, else the row covering its main group,
@@ -193,7 +203,11 @@ function Board.Occupy(state, class, extra)
     if enchant then
       local holder = { weapon = GROUPS[group].hand, expires = Time(enchant.expires) }
       for _, id in ipairs(GROUPS[group].order) do
-        if ITEMS[id].enchant ~= nil and ITEMS[id].enchant == enchant.enchant then holder.item, holder.weapon = id, nil end
+        local item = ITEMS[id]
+        -- (which imbue a shaman cast shows in the enchant's picture: the spell's own)
+        local cast = item.spells and item.classes[class] and enchant.icon and state.spellIcon
+          and state.spellIcon(item.spells[1]) == enchant.icon
+        if cast or (item.enchant ~= nil and item.enchant == enchant.enchant) then holder.item, holder.weapon = id, nil end
       end
       occ[group] = holder
     end
@@ -283,15 +297,26 @@ local function Status(row, occ, state)
     row.status = "active"
   else
     for _, cell in ipairs(row.cells) do
-      if cell.ready then row.status = "ready" end
+      if cell.ready and not cell.cast then row.status = "ready" end
     end
   end
   return row
 end
 
+-- Which icon of a row asks to be used: the first carried one when the row is ready, the first when it is missing
+function Board.Wanted(row)
+  if row.status == "ready" then
+    for j, cell in ipairs(row.cells) do if cell.count > 0 and cell.ready then return j end end
+    for j, cell in ipairs(row.cells) do if cell.count > 0 then return j end end
+  elseif row.status == "missing" then
+    return 1
+  end
+end
+
 -- The cooldown on an icon: the item's own when it is carried (buff items have one too: 3 seconds between two
 -- elixirs), the row's shared one on potions and the like that are not
 local function CellCooldown(cell, row, state)
+  if cell.cast then return nil end
   if cell.count == 0 or not state.itemCooldown then return row.cooldown end
   for _, id in ipairs({ cell.id, unpack((ns.Data.ITEMS[cell.id] or {}).alt or {}) }) do
     if (state.count(id) or 0) > 0 then return state.itemCooldown(id) end
@@ -380,10 +405,13 @@ function Board.Build(state, specKey, opts)
       end
       for _, id in ipairs(ids) do
         local item = ITEMS[id]
-        if not removed[id] and (wanted[id] or Fits(item, row, spec.class, state)) then
-          local count = 0
-          for _, each in ipairs({ id, unpack(item.alt or {}) }) do count = count + (state.count(each) or 0) end
-          local cell = { id = id, count = count }
+        local rank = item.spells and KnownRank(item, state)
+        if not removed[id] and (wanted[id] or Fits(item, row, spec.class, state)) and (rank or not item.spells) then
+          local count = rank and 1 or 0
+          if not rank then
+            for _, each in ipairs({ id, unpack(item.alt or {}) }) do count = count + (state.count(each) or 0) end
+          end
+          local cell = { id = id, count = count, cast = rank or nil }
           if GROUPS[row.groups[1]].kind ~= "stock" then Judge(cell, item, row, occ) end
           if added[id] then cell.own = true end
           if not item.later or count > 0 or cell.active or wanted[id] then cells[#cells + 1] = cell end

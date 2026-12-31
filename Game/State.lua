@@ -78,8 +78,8 @@ function State.Gear()
 end
 
 -- Temporary weapon enchants. Forever's C_Item.GetWeaponEnchantInfo(slot) lists every enchant of a weapon with
--- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll): keyed by group then
--- ({ WEAPON_MH = { enchant, expires }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
+-- its type (2 temporary: oil or stone; 3 imbue: poison, spellstone, imbue scroll, shaman imbue): keyed by group then
+-- ({ WEAPON_MH = { enchant, expires, icon }, IMBUE_MH = ... }). The older global (one per hand) gives MH and OH,
 -- and Core/Board.lua guesses the group. The second value counts the enchants the game hides.
 local IMBUE = 3
 local function Weapon(now)
@@ -89,11 +89,13 @@ local function Weapon(now)
     for slot, hand in pairs({ [0] = "MH", [1] = "OH" }) do
       for _, info in ipairs(ns.Try(list, slot) or {}) do
         if type(info) ~= "table" then info = {} end
+        local icon = info.enchantIconID
+        if ns.IsSecret(icon) then icon = nil end
         if ns.AnySecret(info.hasEnchant, info.enchantType, info.timeLeft, info.enchantID) then
           hidden = hidden + 1
         elseif info.hasEnchant then
           local group = (info.enchantType == IMBUE and "IMBUE_" or "WEAPON_") .. hand
-          weapon[group] = { enchant = info.enchantID,
+          weapon[group] = { enchant = info.enchantID, icon = icon,
             expires = type(info.timeLeft) == "number" and now + info.timeLeft / 1000 or nil }
         end
       end
@@ -159,6 +161,12 @@ local function ItemCooldown(id)
   local start, duration = ns.Try(Api("C_Container", "GetItemCooldown"), id)
   if ns.AnySecret(start, duration) or type(start) ~= "number" or type(duration) ~= "number" then return nil end
   return duration > 0 and { start = start, duration = duration } or nil
+end
+
+-- Whether the player knows a spell (this very rank)
+local function Known(spell)
+  return ns.Try(Api("C_SpellBook", "IsSpellKnown"), spell) == true
+    or ns.Try(Api("C_SpellBook", "IsSpellInSpellBook"), spell) == true
 end
 
 -- The shared cooldown of each stock group, read from the first carried item of the group
@@ -236,6 +244,8 @@ function State.Read()
     wellFedName = ns.Try(Api("C_Spell", "GetSpellName"), 19705),
     cooldown = Cooldowns(),
     itemCooldown = ItemCooldown,
+    known = Known,
+    spellIcon = function(id) return ns.Try(Api("C_Spell", "GetSpellTexture"), id) end,
   }
 end
 

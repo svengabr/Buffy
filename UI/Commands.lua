@@ -82,6 +82,8 @@ local COMMANDS = {
   reset = function() ns.UI.ResetPosition() end,
   debug = Debug,
   scan = Scan,
+  ready = function() ns.ReadyStrip.Preview() end,
+  ["ready test"] = function() ns.ReadyStrip.Preview(true) end,
   shots = function() ns.Shots.Run() end,
   help = function() ns.Print(ns.L.HELP) end,
 }

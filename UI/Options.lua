@@ -175,7 +175,7 @@ local function BuildGeneral(panel)
 
   local last = languageLabel
   for i, def in ipairs({
-    { "OPT_AUTO_RAID", Auto("raid") }, { "OPT_AUTO_READY", Auto("readyCheck") }, { "OPT_AUTO_CHECK", Auto("raidCheck") }, { "OPT_AUTO_PULL", Auto("closeOnPull") },
+    { "OPT_AUTO_RAID", Auto("raid") }, { "OPT_READY_STRIP", Auto("readyStrip") }, { "OPT_AUTO_READY", Auto("readyCheck") }, { "OPT_AUTO_CHECK", Auto("raidCheck") }, { "OPT_AUTO_PULL", Auto("closeOnPull") },
     { "OPT_ASK_FIRST", function() return ns.Char().askFirstUse ~= false end,
       function(on) ns.Char().askFirstUse = OffOrNil(on); Refresh() end },
   }) do

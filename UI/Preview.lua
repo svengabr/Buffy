@@ -161,7 +161,7 @@ function Preview.Draw(p, key)
       -- (dark behind the icon: a dimmed one would let the frame's colour through)
       Rect(p, "ARTWORK", left + spot.x, spot.y, g.icon, g.icon, { 0.04, 0.035, 0.025 }, 1, 2)
       local icon = Texture(p, "OVERLAY", left + spot.x, spot.y, g.icon, g.icon)
-      icon:SetTexture(ns.Try(C_Item and C_Item.GetItemIconByID, row.ids[j]) or "Interface\\Icons\\INV_Misc_QuestionMark")
+      icon:SetTexture(UI.IconOf(row.ids[j]))
       icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
       local dim = j > 1 or status == "missing"
       icon:SetDesaturated(dim)

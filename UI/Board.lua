@@ -26,7 +26,7 @@ local SOON = 600 -- seconds left from which a time turns orange
 
 -- colours carry state only: green up, yellow carried but not used, red missing, orange running out, blue own item
 local C = {
-  up = { 0.31, 0.86, 0.31 }, bags = { 1, 0.82, 0.29 }, missing = { 1, 0.35, 0.29 }, soon = { 1, 0.65, 0.23 },
+  up = { 0.31, 0.86, 0.31 }, bags = { 1, 0.82, 0.29 }, missing = { 1, 0.35, 0.29 }, soon = { 1, 0.52, 0.05 },
   own = { 0.5, 0.77, 1 }, text = { 0.96, 0.94, 0.89 }, soft = { 0.79, 0.75, 0.67 }, dim = { 0.6, 0.56, 0.48 },
   brass = { 0.79, 0.64, 0.29 }, line = { 0.23, 0.2, 0.14 }, slot = { 0.3, 0.26, 0.19 },
 }
@@ -59,7 +59,19 @@ local function HandOf(rowKey)
   return rowKey:match("_(MH)$") or rowKey:match("_(OH)$")
 end
 
+local function Entry(id) return ns.Data.ITEMS[id] or {} end
+
+-- The picture of an item, or of a spell of Data/Items.lua (a shaman's weapon imbue)
+function UI.IconOf(id)
+  local spells = Entry(id).spells
+  local icon
+  if spells then icon = ns.Try(C_Spell and C_Spell.GetSpellTexture, spells[1]) else icon = ns.Try(C_Item and C_Item.GetItemIconByID, id) end
+  return icon or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
 local function ItemName(id)
+  local spells = Entry(id).spells
+  if spells then return ns.Try(C_Spell and C_Spell.GetSpellName, spells[1]) or ("spell:" .. spells[1]) end
   local getName = C_Item and C_Item.GetItemNameByID
   return ns.Try(getName, id) or ("item:" .. id)
 end
@@ -419,7 +431,9 @@ local function CellTooltip(self)
   local item = ns.Data.ITEMS[cell.id]
   local L = ns.L
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-  if not (GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, cell.id)) then
+  if cell.cast then
+    pcall(GameTooltip.SetSpellByID, GameTooltip, cell.cast)
+  elseif not (GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, cell.id)) then
     pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. cell.id)
   end
   GameTooltip:AddLine(" ")
@@ -429,7 +443,9 @@ local function CellTooltip(self)
     GameTooltip:Show()
     return
   end
-  if cell.count > 0 then
+  if cell.cast then
+    GameTooltip:AddLine(self.viewOnly and L.COMBAT_VIEW_ONLY or L.CLICK_CAST, 0.4, 0.8, 1)
+  elseif cell.count > 0 then
     GameTooltip:AddLine(L.IN_BAGS:format(cell.count), 1, 1, 1)
     local hand = HandOf(self.rowKey)
     if self.viewOnly then
@@ -456,7 +472,7 @@ local function CellTooltip(self)
   if cell.own then GameTooltip:AddLine(L.OWN_ITEM, C.own[1], C.own[2], C.own[3]) end
   if item and item.zone then GameTooltip:AddLine(L.ZONE_NOTE, 0.7, 0.7, 0.7, true) end
   if (ns.Try(rawget(_G, "UnitLevel"), "player") or 60) < 60 then GameTooltip:AddLine(L.LEVEL_NOTE, 0.6, 0.6, 0.6, true) end
-  GameTooltip:AddLine(L.SHIFT_SEARCH, 0.4, 0.8, 1)
+  if not cell.cast then GameTooltip:AddLine(L.SHIFT_SEARCH, 0.4, 0.8, 1) end
   GameTooltip:Show()
 end
 
@@ -468,6 +484,7 @@ local function Shown(name)
 end
 
 function UI.SearchOrLink(id)
+  if Entry(id).spells then return end
   local Ci = rawget(_G, "C_Item") or {}
   local name, link = ns.Try(Ci.GetItemInfo, id)
   name = ns.Try(Ci.GetItemNameByID, id) or name
@@ -501,6 +518,8 @@ end
 local function SetFrame(b, c, a)
   for _, t in ipairs(b.edges) do t:SetColorTexture(c[1], c[2], c[3], a or 1) end
 end
+
+UI.EdgesOf, UI.SetEdges = Frame, SetFrame -- (UI/Ready.lua)
 
 local Drag -- the edit mode's dragging (below)
 
@@ -604,7 +623,7 @@ local function CreateCell(parent)
     if button ~= "LeftButton" then return end
     if ns.Try(rawget(_G, "IsShiftKeyDown")) then
       UI.SearchOrLink(self.cell.id)
-    elseif UI.Locked() then
+    elseif UI.Locked() and not self.cell.cast then
       UI.AskFirstUse(self.cell.id)
     end
   end)
@@ -612,25 +631,16 @@ local function CreateCell(parent)
   return b
 end
 
--- Which icon of a row asks to be used: the first carried one when the row is ready, the first when it is missing
-local function Wanted(row)
-  if row.status == "ready" then
-    for j, cell in ipairs(row.cells) do if cell.count > 0 and cell.ready then return j end end
-    for j, cell in ipairs(row.cells) do if cell.count > 0 then return j end end
-  elseif row.status == "missing" then
-    return 1
-  end
-end
+local Wanted = ns.Board.Wanted
 
 -- Colours, count, frame, marks and cooldown of an icon (safe in combat)
 local function Paint(b, row, j)
   local cell = b.cell
-  local icon = ns.Try(C_Item and C_Item.GetItemIconByID, cell.id) or "Interface\\Icons\\INV_Misc_QuestionMark"
-  b.icon:SetTexture(icon)
+  b.icon:SetTexture(UI.IconOf(cell.id))
   local missing = cell.count == 0 and not cell.active
   b.icon:SetDesaturated(missing)
   b.icon:SetAlpha(missing and (editing and 0.7 or 0.45) or 1)
-  b.count:SetText(not editing and cell.count > 0 and tostring(cell.count) or "")
+  b.count:SetText(not editing and not cell.cast and cell.count > 0 and tostring(cell.count) or "")
   local want = not editing and Wanted(row) == j
   if cell.active and not editing then
     SetFrame(b, C.up)
@@ -1145,14 +1155,16 @@ function UI.Locked()
   return ns.Char().askFirstUse ~= false and unlocked ~= InstanceKey()
 end
 
--- The secure attributes of an icon: the item to use on a left click, or nothing in edit mode or while locked
+-- The secure attributes of an icon: the item to use (or the imbue to cast, which uses nothing up and asks nothing) on
+-- a left click, or nothing in edit mode or while locked
 -- (out of combat only)
 function UI.Arm(b)
   local cell = b.cell
-  local use = cell and not editing and not UI.Locked()
+  local use = cell and not editing and (cell.cast or not UI.Locked())
   local hand = use and HandOf(b.rowKey)
-  b:SetAttribute("type1", use and "item" or nil)
-  b:SetAttribute("item1", use and ("item:" .. cell.id) or nil)
+  b:SetAttribute("type1", use and (cell.cast and "spell" or "item") or nil)
+  b:SetAttribute("spell1", use and cell.cast or nil)
+  b:SetAttribute("item1", use and not cell.cast and ("item:" .. cell.id) or nil)
   b:SetAttribute("target-slot1", hand and HAND_SLOT[hand] or nil)
 end
 
@@ -1163,6 +1175,7 @@ function UI.AskFirstUse(id)
   local function Yes()
     unlocked = InstanceKey()
     Draw()
+    if ns.ReadyStrip then ns.ReadyStrip.Refresh() end
   end
   if type(popups) ~= "table" or not show then return Yes() end
   popups.BUFFY_FIRST_USE = popups.BUFFY_FIRST_USE or {
@@ -1345,6 +1358,14 @@ function UI.PickerItems(rowKey, query)
   local function Offer(id, carried)
     if seen[id] or shown[id] then return end
     seen[id] = true
+    local entry, spec = Entry(id), ns.Data.SPECS[lastSpec or ""]
+    if entry.spells then -- (cast: only for the class that has it)
+      local name = ItemName(id)
+      if spec and entry.classes[spec.class] and (query == "" or name:lower():find(query, 1, true)) then
+        list[#list + 1] = { id = id, name = name, count = 1, cast = true }
+      end
+      return
+    end
     local name = ns.Try(C_Item and C_Item.GetItemNameByID, id)
     if not name then
       ns.Try(C_Item and C_Item.RequestLoadItemDataByID, id)
@@ -1380,10 +1401,10 @@ local function FillPicker()
     local line, entry = picker.lines[i], list[i]
     line.entry = entry
     if entry then
-      line.icon:SetTexture(ns.Try(C_Item and C_Item.GetItemIconByID, entry.id) or "Interface\\Icons\\INV_Misc_QuestionMark")
+      line.icon:SetTexture(UI.IconOf(entry.id))
       line.icon:SetDesaturated(entry.count == 0)
       line.name:SetText(entry.name)
-      line.sub:SetText(entry.count > 0 and ns.L.IN_BAGS:format(entry.count) or ns.L.NONE_IN_BAGS)
+      line.sub:SetText(entry.cast and "" or entry.count > 0 and ns.L.IN_BAGS:format(entry.count) or ns.L.NONE_IN_BAGS)
       line:Show()
     else
       line:Hide()

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+- **Your consumables on a ready check.** A strip above the ready check window shows one line of icons, one per row of your
+  board: green is up (with the time left), orange and pulsing runs out soon, yellow is still in your bags, red is missing. Click an icon to use
+  it. It goes when the check is over or a fight starts. `/buffy ready` shows it at any time,
+  `/buffy ready test` with made-up buffs in every state; switch it off under
+  Options → General. Rows you hide under Options → Rows are left out here too.
+- **Weapon imbues for Enhancement Shamans:** Windfury, Flametongue, Rockbiter and Frostbrand Weapon have a row of their
+  own next to the oil, on the board and on the strip. It is red while no imbue is up, and a click casts it.
+
 ## 0.8.0
 
 - **BuffY speaks seven more languages:** French, Spanish, Italian, Brazilian Portuguese, Korean, and simplified and

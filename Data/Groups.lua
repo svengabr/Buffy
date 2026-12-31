@@ -19,7 +19,7 @@ for _, key in ipairs({ "FLASK", "STRENGTH", "AGILITY", "CRIT", "ATTACKPOWER", "S
 end
 G.WEAPON_MH = { kind = "weapon", hand = "MH", order = {} } -- oil or stone
 G.WEAPON_OH = { kind = "weapon", hand = "OH", order = {} }
-G.IMBUE_MH = { kind = "weapon", hand = "MH", order = {} }  -- poison, spellstone, firestone, imbue scroll
+G.IMBUE_MH = { kind = "weapon", hand = "MH", order = {} }  -- poison, spellstone, firestone, imbue scroll, shaman imbue
 G.IMBUE_OH = { kind = "weapon", hand = "OH", order = {} }
 G.POTION = { kind = "stock", cooldown = "POTION", order = {} }
 G.RUNE = { kind = "stock", cooldown = "RUNE", order = {} }

@@ -21,6 +21,10 @@ Every row is one stacking group, with the best item first and its alternatives n
 
 Oils, stones and poisons go straight onto the right weapon when you click them. So that a stray click uses nothing, the first click in each instance or zone asks first; after a yes the icons work as usual. You can switch that off under Options → General. At the auction house, Shift-click searches for the item with Auctionator.
 
+## On a ready check
+
+A strip above the ready check window shows your own consumables and weapon buffs, poisons and shaman imbues included: green is up, pulsing orange runs out soon, yellow is in your bags, red is missing. Click an icon to use it. Try it with `/buffy ready`, or switch it off under Options → General.
+
 ## What it recommends
 
 - The lists cover all 28 specs and follow the Wowhead guides for WoW Forever. BuffY tells a bear from a cat by the gear. If you play something else today, pick the spec in the options.
@@ -87,6 +91,8 @@ It can't show the weapon oils and stones of other players, because the game does
 | `/buffy raid test` | The raid check with 20 made-up players, `/buffy raid test 40` with 40 |
 | `/buffy test` | See the board as another spec: pick one from the list, or type `/buffy test holy priest`, `/buffy test next`, `/buffy test off` |
 | `/buffy scan` | List consumables in your bags that BuffY doesn't know |
+| `/buffy ready` | Show your consumables as on a ready check |
+| `/buffy ready test` | The same with made-up buffs: some up, some running out, some missing |
 | `/buffy debug` | Print what BuffY read: talents, spec, buffs, weapon enchants |
 | `/buffy raid debug` | Print what BuffY reads about the raid and the buffs on your target |
 | `/buffy shots` | Take screenshots of BuffY with made-up consumables on a plain background |

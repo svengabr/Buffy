@@ -147,7 +147,8 @@ Spec("SHAMAN_ENH", "SHAMAN", "MELEE", "shaman/enhancement/enchants-consumables-p
   FLASK = { 13512 }, AGICRIT = { 13452 }, STRENGTH = { 9206, 12451 }, SPELLPOWER = { 13454 },
   HEALTHARMOR = { 250329 }, MANAREGEN = { 250341 }, INTELLECT = { 9179, 250328 }, SPIRIT = SAGES,
   ATTACKPOWER = { 12820, 246948, 12460 }, BLASTED = { 8410 }, SCHOOL_NATURE = { 250343 }, SCHOOL_FIRE = { 6373 }, SCHOOL_SHADOW = { 9264 },
-  POTION = { 13444 }, RUNE = { 12662, 20520, 9421 }, WEAPON_MH = { 3824 }, FOOD = { 250067 }, CHILI = { 12217 } })
+  POTION = { 13444 }, RUNE = { 12662, 20520, 9421 }, WEAPON_MH = { 3824 }, FOOD = { 250067 }, CHILI = { 12217 },
+  IMBUE_MH = { -16362, -16342, -16316, -16356 } }) -- (cast, beside the oil; Windfury first as in wowsims/forever)
 Spec("SHAMAN_RESTO", "SHAMAN", "HEALER", "shaman/restoration/enchants-consumables-pve-healer", HEALER)
 
 -- Mage

@@ -27,6 +27,10 @@ What the tests cannot see. Tick off in WoW Forever, note anything odd with the o
 - [ ] Left-click an agility elixir: it is drunk (the bug ElixirBoard had).
 - [ ] Left-click a sharpening stone / oil on the Weapon row: it goes straight onto the main hand.
 - [ ] Rogue: Instant Poison on the Imbue row, Deadly Poison on the Off Hand Imbue row.
+- [ ] Enhancement shaman without an imbue: the Imbue row is red; a click casts Windfury Weapon on the main hand and
+      the row turns green, with the name of the imbue in its tooltip. An oil on the same weapon lights its own row.
+- [ ] Ready check: the strip shows right above the ready check window (also with EllesmereUI), its icons work, it
+      goes when the check is over and on a pull. `/buffy ready` shows it without a group.
 - [ ] Rogue / warlock: poison or spellstone plus an oil on the same weapon light both rows separately.
 - [ ] Auction house open: shift-click an icon, Auctionator's shopping tab searches that item; the item is
       not used. Without the auction house: shift-click puts the item link into the chat line.
